@@ -1,0 +1,43 @@
+name: Release
+
+# Ein Tag v<version> auf main (bzw. v<version>-alpha.N auf develop) erzeugt ein GitHub-Release
+# mit dist/familienplaner-plus.js als Asset. Version in package.json und CHANGELOG-Abschnitt müssen passen.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Prüfen
+        run: |
+          set -euo pipefail
+          npm run check
+          npm test
+          version=$(node -p 'require("./package.json").version')
+          test "v$version" = "$TAG" || { echo "package.json ($version) passt nicht zu $TAG"; exit 1; }
+          case "$TAG" in
+            *-*) branch=develop ;;
+            *)   branch=main ;;
+          esac
+          git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch" || { echo "$TAG liegt nicht auf $branch"; exit 1; }
+          awk -v v="$version" '$0 == "## " v { f=1; next } f && /^## / { exit } f { print }' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "Kein CHANGELOG-Abschnitt '## $version'"; exit 1; }
+      - name: Release erstellen
+        run: |
+          set -euo pipefail
+          pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
+          gh release create "$TAG" dist/familienplaner-plus.js --verify-tag $pre --title "$TAG" --notes-file notes.md

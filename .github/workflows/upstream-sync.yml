@@ -1,0 +1,89 @@
+name: Upstream sync
+
+# Prüft täglich, ob Waechti/Familienplaner neue Commits hat, und öffnet dann einen PR auf develop
+# (Merge-Commit, Bundle neu gebaut, Testergebnis im PR). Bei Konflikten wird stattdessen ein Issue eröffnet.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: develop
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Upstream holen
+        id: fetch
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/Waechti/Familienplaner.git
+          git fetch --no-tags upstream main
+          sha=$(git rev-parse --short upstream/main)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "branch=upstream-sync/$sha" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Nichts Neues von upstream."; echo "new=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "upstream-sync/$sha" >/dev/null; then
+            echo "Sync-Branch existiert bereits."; echo "new=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "new=true" >> "$GITHUB_OUTPUT"
+      - name: Mergen, bauen, testen
+        id: merge
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${{ steps.fetch.outputs.branch }}"
+          subject=$(git log -1 --format=%s upstream/main)
+          if ! git merge --no-ff upstream/main -m "Merge upstream: $subject"; then
+            git merge --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          npm run build
+          if ! git diff --quiet; then git commit -am "Bundle für upstream ${{ steps.fetch.outputs.sha }} neu gebaut"; fi
+          if npm run check && npm test > test.log 2>&1; then echo "tests=bestanden" >> "$GITHUB_OUTPUT"; else echo "tests=FEHLGESCHLAGEN" >> "$GITHUB_OUTPUT"; fi
+          tail -40 test.log || true
+          git push -u origin HEAD || exit 1
+      - name: PR öffnen
+        if: steps.fetch.outputs.new == 'true' && steps.merge.outputs.conflict != 'true'
+        run: |
+          set -euo pipefail
+          br="${{ steps.fetch.outputs.branch }}"
+          {
+            echo "Automatischer Sync mit [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner) bis \`${{ steps.fetch.outputs.sha }}\`."
+            echo
+            echo "**Tests im Sync-Lauf: ${{ steps.merge.outputs.tests }}**"
+            echo
+            echo "### Neue Upstream-Commits"
+            git log --format='- %h %s' develop..upstream/main
+            echo
+            echo "Vor dem Merge: Upstream-Changelog lesen, Erweiterungen am Tablet prüfen, **Merge-Commit** verwenden (nicht squash)."
+          } > body.md
+          gh pr create --base develop --head "$br" --title "Upstream-Sync ${{ steps.fetch.outputs.sha }}" --body-file body.md
+          # PRs des GITHUB_TOKEN starten keine CI – deshalb CI für den Branch explizit anstossen
+          gh workflow run ci.yml --ref "$br"
+      - name: Konflikt melden
+        if: steps.merge.outputs.conflict == 'true'
+        run: |
+          gh issue create --title "Upstream-Sync ${{ steps.fetch.outputs.sha }}: Merge-Konflikt" \
+            --body "Upstream \`${{ steps.fetch.outputs.sha }}\` lässt sich nicht automatisch in develop mergen. Bitte lokal: \`git fetch upstream && git merge upstream/main\` auf einem Branch von develop."

@@ -1,0 +1,16 @@
+{
+  "name": "familienplaner-plus",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "description": "Fork des Familienplaners für Home Assistant mit Terminbearbeitung im Dashboard",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check && node --check dist/familienplaner-plus.js && node --check dist/familienplaner-card.js",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}
