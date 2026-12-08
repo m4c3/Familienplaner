@@ -11,6 +11,8 @@
 - Bearbeiten wird nur angeboten, wenn der Kalender es in Home Assistant erlaubt (`supported_features`), sonst steht «kann hier nicht bearbeitet werden» im Dialog.
 - Serientermine: Änderungen und Löschen betreffen nur den einen Termin, kein Verschieben.
 - Deutsch und Englisch, helles und dunkles Design.
+- Termin-Dialog kompakt: alle Personen in einer Zeile, Ort/Notiz einklappbar, «Speichern» immer sichtbar.
+- **Kompakte Ansicht** mit `kompakt: true` in der Karten-Konfiguration: Termine einzeilig («15:00 Kino»), Abfall-Hinweis als kleines Schild unter dem Datum, flachere Kopfzeile (Wetter ohne Heute/Morgen-Details, kleinere Knöpfe). Ohne die Option bleibt das Original-Design.
 
 ## 2.0.0-alpha.1
 

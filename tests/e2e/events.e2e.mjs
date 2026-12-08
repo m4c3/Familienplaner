@@ -15,6 +15,7 @@ const errors = [];
 before(async () => {
   browser = await chromium.launch({ args: ["--lang=de-DE"] });
   page = await browser.newPage({ viewport: { width: 1280, height: 860 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  await page.clock.setFixedTime(new Date(2026, 11, 8, 16, 0));
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(PAGE);
@@ -192,4 +193,45 @@ test("Tablet hochkant mit vier Personen und Familie: Dialog ohne Scrollen, Perso
     return { scroll: dl.scrollHeight > dl.clientHeight, rows: tops.size };
   });
   assert.deepEqual(d, { scroll: false, rows: 1 });
+});
+
+test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfzeile", async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(PAGE);
+  await chip("Yoga").waitFor();
+  const normal = await page.evaluate(() => {
+    const r = document.querySelector("familienplaner-card").shadowRoot;
+    return { header: r.querySelector(".main").getBoundingClientRect().top, chip: r.querySelector('[data-act="ev"]').getBoundingClientRect().height, alertsOutside: !!r.querySelector("#app > .alerts") };
+  });
+  await page.goto(PAGE + "?kompakt=1");
+  await chip("Yoga").waitFor();
+  await shot("14-kompakt");
+  const kompakt = await page.evaluate(() => {
+    const r = document.querySelector("familienplaner-card").shadowRoot;
+    return {
+      header: r.querySelector(".main").getBoundingClientRect().top,
+      chip: r.querySelector('[data-act="ev"]').getBoundingClientRect().height,
+      alertInWhen: !!r.querySelector(".when .alerts .al"),
+      alertsOutside: !!r.querySelector("#app > .alerts"),
+    };
+  });
+  assert.ok(normal.alertsOutside, "ohne kompakt: Abfall-Hinweis als eigene Zeile (upstream)");
+  assert.equal(kompakt.alertInWhen, true);
+  assert.equal(kompakt.alertsOutside, false);
+  assert.ok(kompakt.chip < normal.chip * 0.75, `Termin nicht flacher: ${kompakt.chip} vs ${normal.chip}`);
+  assert.ok(kompakt.header < normal.header, `Kalender beginnt nicht weiter oben: ${kompakt.header} vs ${normal.header}`);
+  // Termin-Dialog funktioniert auch im kompakten Modus
+  await page.locator('[data-act="fpp-new"]').click();
+  await dialog().waitFor();
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+});
+
+test("Kompakt hochkant (Tablet)", async () => {
+  await page.setViewportSize({ width: 800, height: 1280 });
+  await page.goto(PAGE + "?kompakt=1&viele=1");
+  await chip("Yoga").waitFor();
+  await shot("15-kompakt-hochkant");
+  await page.goto(PAGE + "?viele=1");
+  await chip("Yoga").waitFor();
+  await shot("16-normal-hochkant");
 });
