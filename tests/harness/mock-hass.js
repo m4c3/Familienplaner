@@ -14,6 +14,7 @@
     "calendar.papa": { name: "Papa", feat: 7 },
     "calendar.papa_arbeit": { name: "Papa Arbeit", feat: 0 },
     "calendar.kind": { name: "Kind", feat: 7 },
+    "calendar.leonie": { name: "Leonie", feat: 7 },
     "calendar.essensplan": { name: "Essensplan", feat: 7 },
   };
   let uidSeq = 1;
@@ -24,6 +25,7 @@
     "calendar.papa_arbeit": [{ uid: "a1", summary: "Meeting", start: { dateTime: iso(day(1, 9)) }, end: { dateTime: iso(day(1, 10)) } }],
     "calendar.kind": [{ uid: "k1", summary: "Schwimmen", recurrence_id: "r1", start: { dateTime: iso(day(2, 15)) }, end: { dateTime: iso(day(2, 16)) } }],
     "calendar.essensplan": [],
+    "calendar.leonie": [],
   };
   const toRest = (ev) => ({ ...ev });
   const fromWs = (e, uid) => ({

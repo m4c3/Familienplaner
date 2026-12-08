@@ -11,19 +11,25 @@
 <script src="mock-hass.js"></script>
 <script src="../../dist/familienplaner-plus.js"></script>
 <script>
+  const q = new URLSearchParams(location.search);
+  // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
+  const mehr = q.get("viele") ? [
+    { name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false },
+  ] : [];
   const card = document.createElement("familienplaner-card");
   card.setConfig({
     personen: [
       { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: false },
       { name: "Papa", farbe: "#e8590c", kalender: ["calendar.papa", "calendar.papa_arbeit"], bilder: false },
       { name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false },
+      ...mehr,
     ],
     familie: { name: "Familie", farbe: "#1971c2", kalender: ["calendar.familie"] },
     essensplan: "calendar.essensplan",
     countdowns: "", bilderliste: "", geburtstage: [], bring: [],
     personen_hinzufuegen: false,
-    dunkel: new URLSearchParams(location.search).get("dunkel") || "hell",
-    sprache: new URLSearchParams(location.search).get("sprache") || "de",
+    dunkel: q.get("dunkel") || "hell",
+    sprache: q.get("sprache") || "de",
   });
   card.hass = createMockHass();
   document.body.appendChild(card);
