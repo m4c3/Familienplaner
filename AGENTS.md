@@ -17,7 +17,7 @@
 - `dist/familienplaner-plus.js`: generiertes Bundle (`npm run build`), wird committet und ist die von HACS geladene Datei (`hacs.json`). Element-Name bleibt `custom:familienplaner-card`, bestehende Dashboards laufen unverändert weiter. Nicht gleichzeitig mit der Original-Karte installieren.
 - Erweiterungen hängen sich an die Upstream-Klasse (`customElements.get("familienplaner-card")`) und überschreiben nur Methoden aus `UPSTREAM_CONTRACT` in `src/00-core.js`. Neue Abhängigkeit von einer Upstream-Methode → in den Vertrag aufnehmen. Fehlt eine Methode, schaltet sich Plus ab statt die Karte zu brechen, und der Vertragstest schlägt fehl.
 - Kalender schreiben nur über die HA-WebSocket-API (`calendar/event/create|update|delete`). Bearbeiten nur anbieten, wenn `supported_features` der Entität es meldet (1 = anlegen, 2 = löschen, 4 = ändern). Nichts annehmen, was eine bestimmte Integration angeblich kann.
-- Keine Build-Abhängigkeiten und keine npm-Pakete zur Laufzeit. Vanilla JS wie upstream. Tests nur mit Node-Bordmitteln (`node:test`).
+- Keine Laufzeit-Abhängigkeiten, Vanilla JS wie upstream. Unit-Tests mit `node:test` ohne Pakete (`npm test`); Browsertests mit Playwright als einziger Entwicklungs-Abhängigkeit (`npm run e2e`, Testseite `tests/harness/` mit simuliertem hass, Bildschirmfotos als CI-Artefakt).
 - Neue Oberflächentexte: Deutsch und Englisch in der Erweiterung selbst (das Upstream-Wörterbuch ist nicht erreichbar).
 
 ## Sicherheit und Daten
@@ -28,7 +28,7 @@
 ## Entwicklung
 - Branches: `main` = nur getestete Releases, `develop` = Integration, Feature-Branches von `develop` mit PR zurück auf `develop`. Kein Force-Push auf `main`/`develop`.
 - Upstream-Sync: täglicher Workflow öffnet PRs `upstream-sync/<sha>` auf `develop`. Mit **Merge-Commit** mergen (nicht squash), sonst geht die Herkunft verloren und der nächste Sync kollidiert. Lokal: `git fetch upstream && git merge upstream/main`. Das Remote `upstream` hat keine Push-URL.
-- Vor jedem Commit: `npm run build && npm run check && npm test`. CI prüft dasselbe, dazu die HACS-Validierung (upstream-Workflow `validate.yml`, unverändert).
+- Vor jedem Commit: `npm run build && npm run check && npm test`, bei Oberflächenänderungen auch `npm run e2e`. CI prüft dasselbe, dazu die HACS-Validierung (upstream-Workflow `validate.yml`, unverändert).
 - Für jeden Fehler einen Regressionstest. Kalenderlogik (Zeitzonen, ganztägig mit exklusivem Ende, Sommerzeit, Serientermine) mit Tests absichern.
 - Allgemein nützliche Erweiterungen so bauen, dass sie upstream angeboten werden können (unabhängig vom Kalender-Typ, keine fork-spezifischen Abhängigkeiten).
 

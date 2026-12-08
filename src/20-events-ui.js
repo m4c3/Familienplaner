@@ -1,0 +1,266 @@
+// Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
+// Hängt sich an drei Upstream-Stellen: _header (Knopf «Termin»), _click (Knopf auswerten),
+// _openEvent (Termin-Dialog um «Bearbeiten» und «Löschen» ergänzen).
+(() => {
+  const P = globalThis.__FP_PLUS__;
+  if (!P || !P.active || !P.events) return;
+  const E = P.events;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Texte ----------
+  const TXT = {
+    de: {
+      btn: "Termin", newTitle: "Neuer Termin", editTitle: "Termin bearbeiten", title: "Was?", titlePh: "z. B. Zahnarzt",
+      who: "Für wen?", cal: "Kalender", allDay: "Ganztägig", start: "Beginn", end: "Ende", location: "Ort", notes: "Notiz",
+      save: "Speichern", saving: "Speichere …", cancel: "Abbrechen", edit: "Bearbeiten", del: "Löschen",
+      delQ: (t) => `«${t}» wirklich löschen?`, delQSeries: (t) => `Diesen einen Termin der Serie «${t}» löschen?`,
+      readOnly: "Dieser Kalender kann hier nicht bearbeitet werden.", noTargets: "Kein beschreibbarer Kalender gefunden.",
+      series: "Serientermin: Änderungen gelten nur für diesen einen Termin.",
+      move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
+      errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
+      errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
+      errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
+    },
+    en: {
+      btn: "Event", newTitle: "New event", editTitle: "Edit event", title: "What?", titlePh: "e.g. Dentist",
+      who: "For whom?", cal: "Calendar", allDay: "All day", start: "Start", end: "End", location: "Location", notes: "Note",
+      save: "Save", saving: "Saving …", cancel: "Cancel", edit: "Edit", del: "Delete",
+      delQ: (t) => `Really delete “${t}”?`, delQSeries: (t) => `Delete this one occurrence of “${t}”?`,
+      readOnly: "This calendar can't be edited here.", noTargets: "No writable calendar found.",
+      series: "Recurring event: changes apply to this occurrence only.",
+      move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
+      errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
+      errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",
+      errMoveDel: "The event was created in the new calendar but not deleted in the old one",
+    },
+  };
+  // Gleiche Regel wie upstream _applyLang: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
+  const lang = (card) => {
+    const want = String(card._config?.sprache || "auto").toLowerCase();
+    const ha = String(card._hass?.locale?.language || card._hass?.language || globalThis.navigator?.language || "de").toLowerCase();
+    return want === "de" || want === "en" ? want : ha.startsWith("de") ? "de" : "en";
+  };
+  const T = (card) => TXT[lang(card)];
+
+  // ---------- Stil (einmal pro Karte in den Shadow-Root) ----------
+  const STYLE = `
+  .fpp-form { display:flex; flex-direction:column; gap:14px; }
+  .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
+  .fpp-f input, .fpp-f select, .fpp-f textarea { font-weight:400; }
+  .dlg-b .fpp-f select { width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
+  .fpp-who { display:flex; flex-wrap:wrap; gap:8px; }
+  .fpp-who button { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:700; font-size:16px; }
+  .fpp-who button::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--c); }
+  .fpp-who button.on { background:color-mix(in srgb, var(--c) 30%, var(--paper)); box-shadow:0 0 0 2px var(--c); }
+  .fpp-when { display:grid; grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr); gap:10px; align-items:center; }
+  .fpp-when > span { font-size:14px; font-weight:600; color:var(--ink2); }
+  .fpp-form.allday .fpp-tm { display:none; }
+  .fpp-form.allday .fpp-when { grid-template-columns:auto minmax(0,1fr); }
+  .fpp-note { margin:0; font-size:13px; color:var(--ink3); }
+  .fpp-form .flash { color:#b0413e; font-weight:600; min-height:1em; }
+  .fpp-ro { flex:1; font-size:13px; color:var(--ink3); }
+  @media (max-width: 520px) { .fpp-when { grid-template-columns:1fr 1fr; } .fpp-when > span { grid-column:1 / -1; margin-bottom:-4px; } .fpp-form.allday .fpp-when { grid-template-columns:1fr; } }
+  `;
+  const ensureStyle = (card) => {
+    const root = card.shadowRoot;
+    if (!root || root.getElementById?.("fpp-style")) return;
+    const st = document.createElement("style");
+    st.id = "fpp-style";
+    st.textContent = STYLE;
+    root.appendChild(st);
+  };
+
+  // ---------- Knopf in der Kopfzeile ----------
+  // Steht vor dem Upstream-Knopf «Essen». Fehlt dieser Anker, wird nichts eingefügt (Test prüft den Anker).
+  const HEADER_ANCHOR = '<button class="homebtn" data-act="essen"';
+  const injectHeaderButton = (html, label) => {
+    const i = html.indexOf(HEADER_ANCHOR);
+    if (i < 0) return html;
+    const btn = `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>\n            `;
+    return html.slice(0, i) + btn + html.slice(i);
+  };
+
+  P.patch("_header", (orig) => function (...args) {
+    const html = orig.apply(this, args);
+    try {
+      if (!E.targets(this).length) return html;
+      ensureStyle(this);
+      return injectHeaderButton(html, T(this).btn);
+    } catch (err) { console.warn("Familienplaner Plus: Kopfzeile", err); return html; }
+  });
+
+  P.patch("_click", (orig) => function (e) {
+    const el = e?.target?.closest?.("[data-act]");
+    if (el && el.dataset.act === "fpp-new" && !this._lpFired && !this._swiped) {
+      const day = this._view === "tag" ? this._anchor : null;
+      return openForm(this, null, null, day);
+    }
+    return orig.call(this, e);
+  });
+
+  // ---------- Bestehender Termin: Bearbeiten / Löschen ----------
+  P.patch("_openEvent", (orig) => function (e, key) {
+    orig.call(this, e, key);
+    try {
+      const t = T(this), perm = E.permissions(this._hass, e);
+      const foot = this.shadowRoot.querySelector("#modal .dlg-f");
+      const hint = foot?.querySelector(".hint");
+      if (!foot) return;
+      if (!perm.edit && !perm.del) { if (hint) { hint.className = "fpp-ro"; hint.textContent = t.readOnly; } return; }
+      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}<span class="sp"></span>`;
+      if (hint) hint.outerHTML = btns; else foot.insertAdjacentHTML("afterbegin", btns);
+      this._mh = { ...(this._mh || {}), "fpp-edit": () => openForm(this, e, key), "fpp-del": () => confirmDelete(this, e) };
+    } catch (err) { console.warn("Familienplaner Plus: Termin-Dialog", err); }
+  });
+
+  // ---------- Formular ----------
+  function openForm(card, orig, origKey, day) {
+    const t = T(card);
+    const targets = E.targets(card);
+    const perm = orig ? E.permissions(card._hass, orig) : null;
+    // Beim Bearbeiten: Ziel = bisheriger Kalender, auch wenn er nicht in targets steht (kein CREATE-Recht)
+    let key = orig ? origKey : (targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
+    let cal = orig ? orig.cal : null;
+    if (!orig && !targets.length) { card._modal(`<div class="dlg-b"><p class="q">${esc(t.noTargets)}</p></div><div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">OK</button></div>`); return; }
+    const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day);
+    // Bei Serienterminen oder ohne Lösch-Recht bleibt der Termin in seinem Kalender
+    const fixed = !!orig && !perm.move;
+    const who = (k) => {
+      const c = card._config;
+      return k === "familie" ? c.familie : c.personen[+String(k).slice(1)];
+    };
+    const calsFor = (k) => {
+      const tg = targets.find((x) => x.key === k);
+      const list = tg ? [...tg.cals] : [];
+      if (orig && k === origKey && !list.some((c) => c.id === orig.cal)) list.unshift({ id: orig.cal, name: card._hass.states[orig.cal]?.attributes?.friendly_name || orig.cal });
+      return list;
+    };
+    const whoList = fixed ? [{ key: origKey, name: who(origKey)?.name || "", farbe: who(origKey)?.farbe }] : [...targets];
+    if (orig && !whoList.some((x) => x.key === origKey)) whoList.unshift({ key: origKey, name: who(origKey)?.name || "", farbe: who(origKey)?.farbe });
+    if (!cal) cal = calsFor(key)[0]?.id;
+
+    const calOptions = () => {
+      const list = fixed ? calsFor(key).filter((c) => c.id === orig.cal) : calsFor(key);
+      return list.map((c) => `<option value="${esc(c.id)}" ${c.id === cal ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+    };
+    const notes = () => [
+      orig?.rid ? `<p class="fpp-note">${esc(t.series)}</p>` : "",
+      orig && cal !== orig.cal ? `<p class="fpp-note">${esc(t.move)}</p>` : "",
+    ].join("");
+    const color = () => who(key)?.farbe || "var(--ink2)";
+
+    ensureStyle(card);
+    card._modal(`
+      <div class="dlg-h" style="--c:${esc(color())}"><span class="bar"></span><h2>${esc(orig ? t.editTitle : t.newTitle)}</h2></div>
+      <div class="dlg-b fpp-form ${f.allDay ? "allday" : ""}">
+        <label class="fpp-f">${esc(t.title)}<input id="fpp-title" type="text" maxlength="200" autofocus placeholder="${esc(t.titlePh)}" value="${esc(f.title)}"></label>
+        <div class="fpp-f">${esc(t.who)}<div class="fpp-who">${whoList.map((x) => `<button type="button" data-m="fpp-who" data-k="${esc(x.key)}" class="${x.key === key ? "on" : ""}" style="--c:${esc(x.farbe || "var(--ink2)")}">${esc(x.name)}</button>`).join("")}</div></div>
+        <label class="fpp-f fpp-calrow">${esc(t.cal)}<select id="fpp-cal">${calOptions()}</select></label>
+        <label class="chk"><input id="fpp-allday" type="checkbox" ${f.allDay ? "checked" : ""}><span>${esc(t.allDay)}</span></label>
+        <div class="fpp-when">
+          <span>${esc(t.start)}</span><input id="fpp-d1" type="date" value="${esc(f.date)}"><input id="fpp-t1" class="fpp-tm" type="time" value="${esc(f.from)}">
+          <span>${esc(t.end)}</span><input id="fpp-d2" type="date" value="${esc(f.dateEnd)}"><input id="fpp-t2" class="fpp-tm" type="time" value="${esc(f.to)}">
+        </div>
+        <label class="fpp-f">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
+        <label class="fpp-f">${esc(t.notes)}<textarea id="fpp-desc" rows="3">${esc(f.description)}</textarea></label>
+        <div class="fpp-notes">${notes()}</div>
+        <div class="flash" role="alert"></div>
+      </div>
+      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="fpp-save">${esc(t.save)}</button></div>`);
+
+    const m = card.shadowRoot.querySelector("#modal");
+    const $ = (id) => m.querySelector("#" + id);
+    const form = m.querySelector(".fpp-form");
+    const calRow = m.querySelector(".fpp-calrow");
+    const sync = () => {
+      calRow.style.display = $("fpp-cal").options.length > 1 ? "" : "none";
+      m.querySelector(".fpp-notes").innerHTML = notes();
+      m.querySelector(".dlg-h").style.setProperty("--c", color());
+    };
+    sync();
+    $("fpp-allday").addEventListener("change", (ev) => form.classList.toggle("allday", ev.target.checked));
+    $("fpp-cal").addEventListener("change", (ev) => { cal = ev.target.value; sync(); });
+    // Beginn verschoben → Ende mitverschieben (gleiche Dauer)
+    const prevStart = () => [$("fpp-d1").value, $("fpp-t1").value];
+    let last = prevStart();
+    const shift = () => {
+      const [d0, t0] = last, [d1, t1] = prevStart();
+      const toMs = (d, tm) => new Date(`${d}T${tm || "00:00"}:00`).getTime();
+      const delta = toMs(d1, t1) - toMs(d0, t0);
+      if (!isNaN(delta) && delta) {
+        const end = new Date(toMs($("fpp-d2").value, $("fpp-t2").value) + delta);
+        if (!isNaN(end)) { $("fpp-d2").value = E.ymd(end); $("fpp-t2").value = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`; }
+      }
+      last = prevStart();
+    };
+    $("fpp-d1").addEventListener("change", shift);
+    $("fpp-t1").addEventListener("change", shift);
+
+    const flash = (msg) => { const el = m.querySelector(".flash"); if (el) el.textContent = msg; };
+    card._mh = {
+      "fpp-who": (el) => {
+        if (fixed) return;
+        key = el.dataset.k;
+        m.querySelectorAll(".fpp-who button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
+        const list = calsFor(key);
+        cal = (orig && list.some((c) => c.id === orig.cal) ? orig.cal : list[0]?.id) || null;
+        $("fpp-cal").innerHTML = calOptions();
+        sync();
+      },
+      "fpp-save": async (el) => {
+        const vals = {
+          title: $("fpp-title").value, allDay: $("fpp-allday").checked,
+          date: $("fpp-d1").value, dateEnd: $("fpp-d2").value, from: $("fpp-t1").value, to: $("fpp-t2").value,
+          location: $("fpp-loc").value, description: $("fpp-desc").value,
+        };
+        const r = E.buildEvent(vals, !!orig && orig.cal === cal);
+        if (r.error) return flash(t[r.error]);
+        if (!cal) return flash(t.noTargets);
+        el.disabled = true; el.textContent = t.saving;
+        const ops = E.planSave(orig, cal, r.event);
+        let done = 0;
+        try {
+          for (const op of ops) { await card._hass.callWS(op); done++; }
+        } catch (err) {
+          // Nach halbem Verschieben (neu angelegt, alt nicht gelöscht) nicht nochmals speichern lassen: sonst Duplikat
+          if (!done) { el.disabled = false; el.textContent = t.save; }
+          const why = err?.message || err?.code || String(err);
+          flash(`${done && ops.length > 1 ? t.errMoveDel : t.errSave}: ${why}`);
+          if (!done) return;
+        }
+        if (!orig) try { localStorage.setItem("fpp-last", key); } catch (e2) {}
+        refresh(card, [cal, orig?.cal]);
+        if (done === ops.length) card._modal("");
+      },
+    };
+  }
+
+  function confirmDelete(card, e) {
+    const t = T(card);
+    card._mh = {
+      ok: async (el) => {
+        el.disabled = true;
+        try {
+          for (const op of E.planDelete(e)) await card._hass.callWS(op);
+        } catch (err) {
+          el.disabled = false;
+          const f = card.shadowRoot.querySelector("#modal .flash");
+          if (f) f.textContent = `${t.errDel}: ${err?.message || err?.code || err}`;
+          return;
+        }
+        refresh(card, [e.cal]);
+        card._modal("");
+      },
+    };
+    card._modal(`<div class="dlg-b"><p class="q">${esc(e.rid ? t.delQSeries(e.title) : t.delQ(e.title))}</p><div class="flash" role="alert"></div></div>
+      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="ok">${esc(t.del)}</button></div>`);
+  }
+
+  function refresh(card, cals) {
+    [...new Set(cals.filter(Boolean))].forEach((id) => card._calInvalidate(id));
+    card._refreshCalendars(true);
+  }
+
+  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT };
+})();

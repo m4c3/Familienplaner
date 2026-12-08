@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familienplaner Plus – Testseite</title>
+<style>html, body { margin: 0; height: 100%; background: #eef1f5; } familienplaner-card { display: block; height: 100vh; }</style>
+</head>
+<body>
+<!-- Testseite ohne Home Assistant: simuliertes hass + gebautes Bundle. Öffnen per file:// oder npm run e2e. -->
+<script src="mock-hass.js"></script>
+<script src="../../dist/familienplaner-plus.js"></script>
+<script>
+  const card = document.createElement("familienplaner-card");
+  card.setConfig({
+    personen: [
+      { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: false },
+      { name: "Papa", farbe: "#e8590c", kalender: ["calendar.papa", "calendar.papa_arbeit"], bilder: false },
+      { name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false },
+    ],
+    familie: { name: "Familie", farbe: "#1971c2", kalender: ["calendar.familie"] },
+    essensplan: "calendar.essensplan",
+    countdowns: "", bilderliste: "", geburtstage: [], bring: [],
+    personen_hinzufuegen: false,
+    dunkel: new URLSearchParams(location.search).get("dunkel") || "hell",
+    sprache: new URLSearchParams(location.search).get("sprache") || "de",
+  });
+  card.hass = createMockHass();
+  document.body.appendChild(card);
+</script>
+</body>
+</html>

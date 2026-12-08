@@ -1,0 +1,192 @@
+// Termine anlegen/bearbeiten/löschen: Logik und Upstream-Ankerstellen.
+// Läuft mit TZ=Europe/Berlin (siehe package.json), damit Sommer-/Winterzeit-Offsets prüfbar sind.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { loadCard } from "./helpers/load.mjs";
+
+const BUNDLE = new URL("../dist/familienplaner-plus.js", import.meta.url).pathname;
+const UPSTREAM_SRC = readFileSync(new URL("../dist/familienplaner-card.js", import.meta.url), "utf8");
+const { ctx } = loadCard(BUNDLE);
+const E = ctx.__FP_PLUS__.events;
+const UI = ctx.__FP_PLUS__.ui;
+const plain = (o) => JSON.parse(JSON.stringify(o)); // Objekte aus dem vm-Kontext vergleichbar machen
+
+test("Zeitzone der Tests ist Europe/Berlin", () => {
+  assert.equal(new Date(2026, 6, 1).getTimezoneOffset(), -120);
+});
+
+// ---------- buildEvent ----------
+const base = { title: "Zahnarzt", allDay: false, date: "2026-07-01", dateEnd: "2026-07-01", from: "10:00", to: "11:00", location: "", description: "" };
+
+test("Termin mit Uhrzeit im Sommer: Offset +02:00", () => {
+  assert.deepEqual(plain(E.buildEvent(base)), { event: { summary: "Zahnarzt", dtstart: "2026-07-01T10:00:00+02:00", dtend: "2026-07-01T11:00:00+02:00" } });
+});
+
+test("Termin mit Uhrzeit im Winter: Offset +01:00", () => {
+  const r = E.buildEvent({ ...base, date: "2026-12-10", dateEnd: "2026-12-10" });
+  assert.equal(r.event.dtstart, "2026-12-10T10:00:00+01:00");
+});
+
+test("Termin über die Zeitumstellung hinweg", () => {
+  const r = E.buildEvent({ ...base, date: "2026-10-24", dateEnd: "2026-10-25", from: "22:00", to: "09:00" });
+  assert.equal(r.event.dtstart, "2026-10-24T22:00:00+02:00");
+  assert.equal(r.event.dtend, "2026-10-25T09:00:00+01:00");
+});
+
+test("Ganztägig: Ende exklusiv (ein Tag)", () => {
+  const r = E.buildEvent({ ...base, allDay: true });
+  assert.deepEqual(plain(r.event), { summary: "Zahnarzt", dtstart: "2026-07-01", dtend: "2026-07-02" });
+});
+
+test("Ganztägig über mehrere Tage und über Monatsende", () => {
+  const r = E.buildEvent({ ...base, allDay: true, date: "2026-07-30", dateEnd: "2026-08-02" });
+  assert.equal(r.event.dtstart, "2026-07-30");
+  assert.equal(r.event.dtend, "2026-08-03");
+});
+
+test("Titel wird getrimmt, Ort und Notiz nur wenn gefüllt", () => {
+  const r = E.buildEvent({ ...base, title: "  Zahnarzt  ", location: " Praxis ", description: "" });
+  assert.equal(r.event.summary, "Zahnarzt");
+  assert.equal(r.event.location, "Praxis");
+  assert.equal("description" in r.event, false);
+});
+
+test("Beim Ändern werden geleerte Felder als leerer Text geschickt", () => {
+  const r = E.buildEvent(base, true);
+  assert.equal(r.event.location, "");
+  assert.equal(r.event.description, "");
+});
+
+test("Fehler: fehlender Titel, Ende vor Beginn, ungültige Werte", () => {
+  assert.equal(E.buildEvent({ ...base, title: "  " }).error, "errTitle");
+  assert.equal(E.buildEvent({ ...base, to: "10:00" }).error, "errEnd");
+  assert.equal(E.buildEvent({ ...base, to: "09:00" }).error, "errEnd");
+  assert.equal(E.buildEvent({ ...base, allDay: true, dateEnd: "2026-06-30" }).error, "errEnd");
+  assert.equal(E.buildEvent({ ...base, date: "" }).error, "errDate");
+  assert.equal(E.buildEvent({ ...base, from: "" }).error, "errTime");
+});
+
+for (const key of ["errTitle", "errDate", "errTime", "errEnd"]) {
+  test(`Fehlertext ${key} existiert auf Deutsch und Englisch`, () => {
+    assert.ok(UI.TXT.de[key] && UI.TXT.en[key]);
+  });
+}
+
+test("Deutsch und Englisch haben dieselben Textschlüssel", () => {
+  assert.deepEqual(Object.keys(UI.TXT.en).sort(), Object.keys(UI.TXT.de).sort());
+});
+
+// ---------- fromEvent / defaults ----------
+test("fromEvent: ganztägig mit exklusivem Ende → inklusives Enddatum im Formular", () => {
+  const f = E.fromEvent({ title: "Ferien", allDay: true, start: new Date(2026, 6, 6), end: new Date(2026, 6, 11) });
+  assert.equal(f.date, "2026-07-06");
+  assert.equal(f.dateEnd, "2026-07-10");
+  assert.deepEqual(plain(E.buildEvent(f).event), { summary: "Ferien", dtstart: "2026-07-06", dtend: "2026-07-11" });
+});
+
+test("fromEvent: Termin mit Uhrzeit bleibt beim Speichern unverändert", () => {
+  const e = { title: "Elternabend", allDay: false, start: new Date(2026, 8, 3, 19, 30), end: new Date(2026, 8, 3, 21, 0), location: "Schule", description: "Raum 4" };
+  const r = E.buildEvent(E.fromEvent(e), true);
+  assert.deepEqual(plain(r.event), { summary: "Elternabend", dtstart: "2026-09-03T19:30:00+02:00", dtend: "2026-09-03T21:00:00+02:00", location: "Schule", description: "Raum 4" });
+});
+
+test("defaults: heute ab nächster voller Stunde, künftiger Tag 9–10 Uhr", () => {
+  const now = new Date(2026, 6, 1, 14, 20);
+  assert.deepEqual(plain(E.defaults(now)), { title: "", allDay: false, date: "2026-07-01", dateEnd: "2026-07-01", from: "15:00", to: "16:00", location: "", description: "" });
+  const d = E.defaults(now, new Date(2026, 6, 5));
+  assert.equal(d.date, "2026-07-05"); assert.equal(d.from, "09:00"); assert.equal(d.to, "10:00");
+});
+
+test("defaults: spät abends endet der Termin um 23:59 statt am Folgetag", () => {
+  const d = E.defaults(new Date(2026, 6, 1, 22, 30));
+  assert.equal(d.from, "23:00"); assert.equal(d.to, "23:59"); assert.equal(d.date, "2026-07-01");
+});
+
+// ---------- planSave / planDelete ----------
+const ev = { summary: "X", dtstart: "2026-07-01", dtend: "2026-07-02" };
+
+test("planSave: neuer Termin wird angelegt", () => {
+  assert.deepEqual(plain(E.planSave(null, "calendar.mama", ev)), [{ type: "calendar/event/create", entity_id: "calendar.mama", event: ev }]);
+});
+
+test("planSave: gleicher Kalender → update, Serientermin mit recurrence_id", () => {
+  assert.deepEqual(plain(E.planSave({ cal: "calendar.mama", uid: "u1" }, "calendar.mama", ev)),
+    [{ type: "calendar/event/update", entity_id: "calendar.mama", uid: "u1", event: ev }]);
+  assert.deepEqual(plain(E.planSave({ cal: "calendar.mama", uid: "u1", rid: "20260701" }, "calendar.mama", ev)),
+    [{ type: "calendar/event/update", entity_id: "calendar.mama", uid: "u1", recurrence_id: "20260701", event: ev }]);
+});
+
+test("planSave: anderer Kalender → erst anlegen, dann im alten löschen", () => {
+  assert.deepEqual(plain(E.planSave({ cal: "calendar.mama", uid: "u1" }, "calendar.familie", ev)), [
+    { type: "calendar/event/create", entity_id: "calendar.familie", event: ev },
+    { type: "calendar/event/delete", entity_id: "calendar.mama", uid: "u1" },
+  ]);
+});
+
+test("planDelete: einzelner Termin und Serientermin", () => {
+  assert.deepEqual(plain(E.planDelete({ cal: "calendar.mama", uid: "u1" })), [{ type: "calendar/event/delete", entity_id: "calendar.mama", uid: "u1" }]);
+  assert.deepEqual(plain(E.planDelete({ cal: "calendar.mama", uid: "u1", rid: "r" })), [{ type: "calendar/event/delete", entity_id: "calendar.mama", uid: "u1", recurrence_id: "r" }]);
+});
+
+// ---------- Rechte (supported_features) ----------
+const hass = {
+  states: {
+    "calendar.mama": { attributes: { friendly_name: "Mama", supported_features: 7 } },
+    "calendar.arbeit": { attributes: { friendly_name: "Arbeit", supported_features: 0 } },
+    "calendar.familie": { attributes: { friendly_name: "Familie", supported_features: 7 } },
+    "calendar.nur_neu": { attributes: { friendly_name: "Nur neu", supported_features: 1 } },
+    "calendar.abholung": { attributes: { friendly_name: "Abholung" } },
+  },
+};
+
+test("permissions: richtet sich nach supported_features", () => {
+  assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.mama", uid: "u" })), { edit: true, del: true, move: true });
+  assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.arbeit", uid: "u" })), { edit: false, del: false, move: false });
+  assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.abholung", uid: "u" })), { edit: false, del: false, move: false });
+  assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.mama" })), { edit: false, del: false, move: false }, "ohne uid nicht bearbeitbar");
+  assert.equal(E.permissions(hass, { cal: "calendar.mama", uid: "u", rid: "r" }).move, false, "Serientermine nicht verschieben");
+});
+
+test("targets: nur Personen/Familie mit Kalender, der Anlegen erlaubt", () => {
+  const card = {
+    _hass: hass,
+    _config: {
+      familie: { name: "Familie", farbe: "#1", kalender: ["calendar.familie"] },
+      personen: [
+        { name: "Mama", farbe: "#2", kalender: ["calendar.mama", "calendar.arbeit"] },
+        { name: "Papa", farbe: "#3", kalender: ["calendar.arbeit"] },
+        { name: "Kind", farbe: "#4", kalender: ["calendar.nur_neu", "calendar.abholung"] },
+      ],
+    },
+    _cals: (list) => list || [],
+  };
+  assert.deepEqual(plain(E.targets(card)), [
+    { key: "familie", name: "Familie", farbe: "#1", fam: true, cals: [{ id: "calendar.familie", name: "Familie" }] },
+    { key: "p0", name: "Mama", farbe: "#2", fam: false, cals: [{ id: "calendar.mama", name: "Mama" }] },
+    { key: "p2", name: "Kind", farbe: "#4", fam: false, cals: [{ id: "calendar.nur_neu", name: "Nur neu" }] },
+  ]);
+});
+
+// ---------- Upstream-Ankerstellen der Oberfläche ----------
+test("Kopfzeile: Anker «Essen» existiert upstream, Knopf wird davor eingefügt", () => {
+  assert.ok(UPSTREAM_SRC.includes(UI.HEADER_ANCHOR), "Upstream-Kopfzeile geändert – HEADER_ANCHOR anpassen");
+  const html = `<div class="wx">${UI.HEADER_ANCHOR} title="Essen"></button></div>`;
+  const out = UI.injectHeaderButton(html, "Termin");
+  assert.ok(out.indexOf('data-act="fpp-new"') < out.indexOf('data-act="essen"'));
+  assert.equal(UI.injectHeaderButton("<div></div>", "Termin"), "<div></div>", "ohne Anker unverändert");
+});
+
+test("Termin-Dialog upstream: Fusszeile mit .hint, die ersetzt wird", () => {
+  const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
+  assert.ok(m, "_openEvent nicht gefunden");
+  assert.match(m[0], /<div class="dlg-f">[\s\S]*<span class="hint">/);
+});
+
+test("Upstream-Klick: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
+  assert.match(UPSTREAM_SRC, /case "ev": \{[^}]*this\._openEvent\(ev, el\.dataset\.key\)/);
+});
+
+test("Upstream normalisiert Termine mit uid, rid und cal", () => {
+  assert.match(UPSTREAM_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
+});
