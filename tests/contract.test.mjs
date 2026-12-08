@@ -38,3 +38,11 @@ test("patch() verweigert Methoden ausserhalb des Vertrags", () => {
   const { ctx } = loadCard(BUNDLE);
   assert.throws(() => ctx.__FP_PLUS__.patch("_gibtEsNicht", (o) => o), /UPSTREAM_CONTRACT/);
 });
+
+test("Playwright-Version passt zum Container-Image der CI", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const img = /mcr\.microsoft\.com\/playwright:v([\d.]+)-/.exec(ci);
+  assert.ok(img, "Playwright-Image in ci.yml nicht gefunden");
+  assert.equal(pkg.devDependencies.playwright, img[1]);
+});
