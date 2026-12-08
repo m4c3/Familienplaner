@@ -13,7 +13,7 @@ mkdirSync(SHOTS, { recursive: true });
 let browser, page;
 const errors = [];
 before(async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ["--lang=de-DE"] });
   page = await browser.newPage({ viewport: { width: 1280, height: 860 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -26,7 +26,8 @@ const calls = () => page.evaluate(() => window.__calls.filter((c) => c.type.star
 const clearCalls = () => page.evaluate(() => { window.__calls.length = 0; });
 const chip = (title) => page.locator('[data-act="ev"]', { hasText: title }).first();
 const dialog = () => page.locator("#modal .dlg");
-const shot = (name) => page.screenshot({ path: SHOTS + name + ".png" });
+// Einblend-Animationen abwarten, damit die Fotos den Endzustand zeigen
+const shot = async (name) => { await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + name + ".png" }); };
 
 test("Karte lädt ohne Fehler, Knopf «Termin» in der Kopfzeile", async () => {
   await chip("Yoga").waitFor();
