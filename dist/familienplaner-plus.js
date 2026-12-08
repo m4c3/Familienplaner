@@ -4789,7 +4789,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
   // ---------- Texte ----------
   const TXT = {
     de: {
-      btn: "Termin", newTitle: "Neuer Termin", editTitle: "Termin bearbeiten", title: "Was?", titlePh: "z. B. Zahnarzt",
+      btn: "Termin", newTitle: "Neuer Termin", editTitle: "Termin bearbeiten", title: "Titel", titlePh: "Was? z. B. Zahnarzt", when: "Wann?", more: "Ort oder Notiz",
       who: "Für wen?", cal: "Kalender", allDay: "Ganztägig", start: "Beginn", end: "Ende", location: "Ort", notes: "Notiz",
       save: "Speichern", saving: "Speichere …", cancel: "Abbrechen", edit: "Bearbeiten", del: "Löschen",
       delQ: (t) => `«${t}» wirklich löschen?`, delQSeries: (t) => `Diesen einen Termin der Serie «${t}» löschen?`,
@@ -4801,7 +4801,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
       errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
     },
     en: {
-      btn: "Event", newTitle: "New event", editTitle: "Edit event", title: "What?", titlePh: "e.g. Dentist",
+      btn: "Event", newTitle: "New event", editTitle: "Edit event", title: "Title", titlePh: "What? e.g. Dentist", when: "When?", more: "Location or note",
       who: "For whom?", cal: "Calendar", allDay: "All day", start: "Start", end: "End", location: "Location", notes: "Note",
       save: "Save", saving: "Saving …", cancel: "Cancel", edit: "Edit", del: "Delete",
       delQ: (t) => `Really delete “${t}”?`, delQSeries: (t) => `Delete this one occurrence of “${t}”?`,
@@ -4823,22 +4823,30 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
 
   // ---------- Stil (einmal pro Karte in den Shadow-Root) ----------
   const STYLE = `
-  .fpp-form { display:flex; flex-direction:column; gap:14px; }
+  .fpp-form { display:flex; flex-direction:column; gap:12px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
   .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }
-  .fpp-f input, .fpp-f select, .fpp-f textarea { font-weight:400; }
+  /* kompakter als upstream (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
+  .dlg-b.fpp-form input:not([type=checkbox]), .dlg-b.fpp-form select, .dlg-b.fpp-form textarea { font-size:16px; padding:9px 12px; min-height:44px; font-weight:400; }
+  .dlg-b.fpp-form select { width:100%; font:inherit; font-size:16px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .fpp-notes:empty, .fpp-form .flash:empty { display:none; }
-  .dlg-b .fpp-f select { width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
-  .fpp-who { display:flex; flex-wrap:wrap; gap:8px; }
-  .fpp-who button { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:700; font-size:16px; }
-  .fpp-who button::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--c); }
+  .fpp-who { display:flex; flex-wrap:wrap; gap:6px; }
+  .fpp-who button { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:6px 12px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:700; font-size:15px; }
+  .fpp-who button::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); }
   .fpp-who button.on { background:color-mix(in srgb, var(--c) 30%, var(--paper)); box-shadow:0 0 0 2px var(--c); }
-  .fpp-when { display:grid; grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr); gap:10px; align-items:center; }
+  .fpp-whenhead { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; font-weight:600; color:var(--ink2); margin-bottom:-4px; }
+  .fpp-whenhead .chk { padding:4px 10px; font-weight:600; color:var(--ink); }
+  .fpp-when { display:grid; grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr); gap:8px 10px; align-items:center; }
   .fpp-when > span { font-size:14px; font-weight:600; color:var(--ink2); }
   .fpp-form.allday .fpp-tm { display:none; }
   .fpp-form.allday .fpp-when { grid-template-columns:auto minmax(0,1fr); }
+  .fpp-extra { display:none; }
+  .fpp-form.more .fpp-extra { display:flex; }
+  .fpp-form.more .fpp-morebtn { display:none; }
+  .fpp-morebtn { align-self:flex-start; padding:8px 4px; font-size:15px; font-weight:600; color:var(--ink2); background:none; }
   .fpp-note { margin:0; font-size:13px; color:var(--ink3); }
-  .fpp-form .flash { color:#b0413e; font-weight:600; min-height:1em; }
+  .fpp-form .flash { color:#b0413e; font-weight:600; }
+  .dlg-f.fpp-foot { position:sticky; bottom:0; background:var(--paper); z-index:1; }
   .fpp-ro { flex:1; font-size:13px; color:var(--ink3); }
   @media (max-width: 520px) { .fpp-when { grid-template-columns:1fr 1fr; } .fpp-when > span { grid-column:1 / -1; margin-bottom:-4px; } .fpp-form.allday .fpp-when { grid-template-columns:1fr; } }
   `;
@@ -4933,21 +4941,22 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     ensureStyle(card);
     card._modal(`
       <div class="dlg-h" style="--c:${esc(color())}"><span class="bar"></span><h2>${esc(orig ? t.editTitle : t.newTitle)}</h2></div>
-      <div class="dlg-b fpp-form ${f.allDay ? "allday" : ""}">
-        <label class="fpp-f">${esc(t.title)}<input id="fpp-title" type="text" maxlength="200" autofocus placeholder="${esc(t.titlePh)}" value="${esc(f.title)}"></label>
+      <div class="dlg-b fpp-form ${f.allDay ? "allday" : ""} ${f.location || f.description ? "more" : ""}">
+        <input id="fpp-title" type="text" maxlength="200" autofocus aria-label="${esc(t.title)}" placeholder="${esc(t.titlePh)}" value="${esc(f.title)}">
         <div class="fpp-f">${esc(t.who)}<div class="fpp-who">${whoList.map((x) => `<button type="button" data-m="fpp-who" data-k="${esc(x.key)}" class="${x.key === key ? "on" : ""}" style="--c:${esc(x.farbe || "var(--ink2)")}">${esc(x.name)}</button>`).join("")}</div></div>
         <label class="fpp-f fpp-calrow">${esc(t.cal)}<select id="fpp-cal">${calOptions()}</select></label>
-        <label class="chk"><input id="fpp-allday" type="checkbox" ${f.allDay ? "checked" : ""}><span>${esc(t.allDay)}</span></label>
+        <div class="fpp-whenhead"><span>${esc(t.when)}</span><label class="chk"><input id="fpp-allday" type="checkbox" ${f.allDay ? "checked" : ""}><span>${esc(t.allDay)}</span></label></div>
         <div class="fpp-when">
-          <span>${esc(t.start)}</span><input id="fpp-d1" type="date" value="${esc(f.date)}"><input id="fpp-t1" class="fpp-tm" type="time" value="${esc(f.from)}">
-          <span>${esc(t.end)}</span><input id="fpp-d2" type="date" value="${esc(f.dateEnd)}"><input id="fpp-t2" class="fpp-tm" type="time" value="${esc(f.to)}">
+          <span>${esc(t.start)}</span><input id="fpp-d1" type="date" aria-label="${esc(t.start)}" value="${esc(f.date)}"><input id="fpp-t1" class="fpp-tm" type="time" aria-label="${esc(t.start)}" value="${esc(f.from)}">
+          <span>${esc(t.end)}</span><input id="fpp-d2" type="date" aria-label="${esc(t.end)}" value="${esc(f.dateEnd)}"><input id="fpp-t2" class="fpp-tm" type="time" aria-label="${esc(t.end)}" value="${esc(f.to)}">
         </div>
-        <label class="fpp-f">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
-        <label class="fpp-f">${esc(t.notes)}<textarea id="fpp-desc" rows="3">${esc(f.description)}</textarea></label>
+        <button type="button" class="fpp-morebtn" data-m="fpp-more">＋ ${esc(t.more)}</button>
+        <label class="fpp-f fpp-extra">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
+        <label class="fpp-f fpp-extra">${esc(t.notes)}<textarea id="fpp-desc" rows="2">${esc(f.description)}</textarea></label>
         <div class="fpp-notes">${notes()}</div>
         <div class="flash" role="alert"></div>
       </div>
-      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="fpp-save">${esc(t.save)}</button></div>`);
+      <div class="dlg-f fpp-foot"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="fpp-save">${esc(t.save)}</button></div>`);
 
     const m = card.shadowRoot.querySelector("#modal");
     const $ = (id) => m.querySelector("#" + id);
@@ -4979,6 +4988,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
 
     const flash = (msg) => { const el = m.querySelector(".flash"); if (el) el.textContent = msg; };
     card._mh = {
+      "fpp-more": () => { form.classList.add("more"); $("fpp-loc").focus(); },
       "fpp-who": (el) => {
         if (fixed) return;
         key = el.dataset.k;

@@ -79,6 +79,8 @@ test("Termin-Dialog zeigt Bearbeiten und Löschen, Titel ändern = update", asyn
   await page.locator('[data-m="fpp-edit"]').click();
   assert.equal(await page.locator("#fpp-title").inputValue(), "Zahnarzt");
   await page.locator("#fpp-title").fill("Zahnarzt Kontrolle");
+  assert.equal(await page.locator("#fpp-loc").isVisible(), false, "Ort eingeklappt, solange leer");
+  await page.locator('[data-m="fpp-more"]').click();
   await page.locator("#fpp-loc").fill("Praxis Dr. Beispiel");
   await page.locator('[data-m="fpp-save"]').click();
   await chip("Zahnarzt Kontrolle").waitFor();
@@ -92,6 +94,7 @@ test("Verschieben zu Mama: Hinweis, dann anlegen bei Mama und löschen beim Kind
   await clearCalls();
   await chip("Zahnarzt Kontrolle").click();
   await page.locator('[data-m="fpp-edit"]').click();
+  assert.equal(await page.locator("#fpp-loc").isVisible(), true, "Ort ausgeklappt, weil gefüllt");
   await page.locator('[data-m="fpp-who"]', { hasText: "Mama" }).click();
   assert.match(await page.locator(".fpp-notes").innerText(), /verschoben/);
   await shot("05-verschieben");
@@ -164,6 +167,10 @@ test("Handy-Format", async () => {
   await page.locator('[data-act="fpp-new"]').click();
   await dialog().waitFor();
   await shot("12-handy-dialog");
+  // «Speichern» ist ohne Scrollen sichtbar
+  assert.ok(await page.locator('[data-m="fpp-save"]').isVisible());
+  const inView = await page.locator('[data-m="fpp-save"]').evaluate((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });
+  assert.ok(inView, "Speichern-Knopf ausserhalb des Bildschirms");
   // Nichts ragt rechts aus dem Dialog
   const over = await page.evaluate(() => {
     const m = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg");
@@ -171,4 +178,18 @@ test("Handy-Format", async () => {
     return [...m.querySelectorAll("input, select, textarea, button")].filter((el) => el.getBoundingClientRect().right > r.right + 1).map((el) => el.id || el.textContent);
   });
   assert.deepEqual(over, []);
+});
+
+test("Tablet hochkant mit fünf Personen: Dialog ohne Scrollen, Personen in einer Zeile", async () => {
+  await page.setViewportSize({ width: 600, height: 960 });
+  await page.goto(PAGE + "?viele=1");
+  await page.locator('[data-act="fpp-new"]').click();
+  await dialog().waitFor();
+  await shot("13-tablet-hochkant");
+  const d = await page.evaluate(() => {
+    const dl = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg");
+    const tops = new Set([...dl.querySelectorAll(".fpp-who button")].map((b) => Math.round(b.getBoundingClientRect().top)));
+    return { scroll: dl.scrollHeight > dl.clientHeight, rows: tops.size };
+  });
+  assert.deepEqual(d, { scroll: false, rows: 1 });
 });
