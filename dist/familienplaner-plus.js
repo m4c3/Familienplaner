@@ -4823,6 +4823,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
 
   // ---------- Stil (einmal pro Karte in den Shadow-Root) ----------
   const STYLE = `
+  .dlg:has(> .fpp-form) { width:min(600px, calc(100vw - 32px)); }
   .fpp-form { display:flex; flex-direction:column; gap:12px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
   .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }

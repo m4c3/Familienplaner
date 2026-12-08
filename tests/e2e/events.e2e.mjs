@@ -180,7 +180,7 @@ test("Handy-Format", async () => {
   assert.deepEqual(over, []);
 });
 
-test("Tablet hochkant mit fünf Personen: Dialog ohne Scrollen, Personen in einer Zeile", async () => {
+test("Tablet hochkant mit vier Personen und Familie: Dialog ohne Scrollen, Personen in einer Zeile", async () => {
   await page.setViewportSize({ width: 600, height: 960 });
   await page.goto(PAGE + "?viele=1");
   await page.locator('[data-act="fpp-new"]').click();

@@ -12,10 +12,9 @@
 <script src="../../dist/familienplaner-plus.js"></script>
 <script>
   const q = new URLSearchParams(location.search);
-  // ?viele=1: fünf Personen plus Familie (typische Familie mit Grosseltern), für Platztests
+  // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
   const mehr = q.get("viele") ? [
-    { name: "Oma", farbe: "#7048e8", kalender: ["calendar.oma"], bilder: false },
-    { name: "Leonie", farbe: "#0c8599", kalender: ["calendar.leonie"], bilder: false },
+    { name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false },
   ] : [];
   const card = document.createElement("familienplaner-card");
   card.setConfig({
