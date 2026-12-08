@@ -201,7 +201,7 @@ test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfz
   await chip("Yoga").waitFor();
   const normal = await page.evaluate(() => {
     const r = document.querySelector("familienplaner-card").shadowRoot;
-    return { header: r.querySelector(".hd").getBoundingClientRect().height, chip: r.querySelector('[data-act="ev"]').getBoundingClientRect().height, alertsOutside: !!r.querySelector("#app > .alerts") };
+    return { header: r.querySelector(".main").getBoundingClientRect().top, chip: r.querySelector('[data-act="ev"]').getBoundingClientRect().height, alertsOutside: !!r.querySelector("#app > .alerts") };
   });
   await page.goto(PAGE + "?kompakt=1");
   await chip("Yoga").waitFor();
@@ -209,7 +209,7 @@ test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfz
   const kompakt = await page.evaluate(() => {
     const r = document.querySelector("familienplaner-card").shadowRoot;
     return {
-      header: r.querySelector(".hd").getBoundingClientRect().height,
+      header: r.querySelector(".main").getBoundingClientRect().top,
       chip: r.querySelector('[data-act="ev"]').getBoundingClientRect().height,
       alertInWhen: !!r.querySelector(".when .alerts .al"),
       alertsOutside: !!r.querySelector("#app > .alerts"),
@@ -219,7 +219,7 @@ test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfz
   assert.equal(kompakt.alertInWhen, true);
   assert.equal(kompakt.alertsOutside, false);
   assert.ok(kompakt.chip < normal.chip * 0.75, `Termin nicht flacher: ${kompakt.chip} vs ${normal.chip}`);
-  assert.ok(kompakt.header < normal.header, `Kopfzeile nicht flacher: ${kompakt.header} vs ${normal.header}`);
+  assert.ok(kompakt.header < normal.header, `Kalender beginnt nicht weiter oben: ${kompakt.header} vs ${normal.header}`);
   // Termin-Dialog funktioniert auch im kompakten Modus
   await page.locator('[data-act="fpp-new"]').click();
   await dialog().waitFor();
