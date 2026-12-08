@@ -24,3 +24,23 @@ jobs:
         run: npm test
       - name: JSON gültig
         run: node -e 'for (const f of ["package.json","hacs.json"]) JSON.parse(require("fs").readFileSync(f,"utf8"))'
+
+  e2e:
+    name: Browsertest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Bildschirmfotos
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bildschirmfotos
+          path: test-results/
+          retention-days: 14

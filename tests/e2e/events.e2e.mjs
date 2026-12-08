@@ -1,0 +1,174 @@
+// Browsertest: Termine anlegen, bearbeiten, verschieben, löschen auf der Testseite (tests/harness).
+// Start: npm run e2e  (braucht Chromium: npx playwright install --with-deps chromium)
+// Bildschirmfotos landen in test-results/ (nicht im Repo).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
+const PAGE = new URL("../harness/index.html", import.meta.url).href;
+const SHOTS = new URL("../../test-results/", import.meta.url).pathname;
+mkdirSync(SHOTS, { recursive: true });
+
+let browser, page;
+const errors = [];
+before(async () => {
+  browser = await chromium.launch({ args: ["--lang=de-DE"] });
+  page = await browser.newPage({ viewport: { width: 1280, height: 860 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(PAGE);
+  await page.locator('[data-act="fpp-new"]').waitFor();
+});
+after(async () => { await browser?.close(); });
+
+const calls = () => page.evaluate(() => window.__calls.filter((c) => c.type.startsWith("calendar/event/")));
+const clearCalls = () => page.evaluate(() => { window.__calls.length = 0; });
+const chip = (title) => page.locator('[data-act="ev"]', { hasText: title }).first();
+const dialog = () => page.locator("#modal .dlg");
+// Einblend-Animationen abwarten, damit die Fotos den Endzustand zeigen
+const shot = async (name) => { await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + name + ".png" }); };
+
+test("Karte lädt ohne Fehler, Knopf «Termin» in der Kopfzeile", async () => {
+  await chip("Yoga").waitFor();
+  assert.equal(await page.locator('[data-act="fpp-new"]').innerText(), "Termin");
+  await shot("01-woche");
+  assert.deepEqual(errors.filter((e) => !/fonts\.googleapis|ERR_|net::/.test(e)), []);
+});
+
+test("Neuer Termin für Kind wird im Kalender des Kindes angelegt und erscheint", async () => {
+  await clearCalls();
+  await page.locator('[data-act="fpp-new"]').click();
+  await dialog().waitFor();
+  await shot("02-neu-leer");
+  await page.locator("#fpp-title").fill("Zahnarzt");
+  await page.locator('[data-m="fpp-who"]', { hasText: "Kind" }).click();
+  // Papa hat zwei Kalender, davon einer schreibgeschützt → bei Kind keine Kalenderauswahl
+  assert.equal(await page.locator(".fpp-calrow").isVisible(), false);
+  await page.locator("#fpp-t1").fill("10:00");
+  await page.locator("#fpp-t1").dispatchEvent("change");
+  await page.locator("#fpp-t2").fill("10:45");
+  await shot("03-neu-ausgefuellt");
+  await page.locator('[data-m="fpp-save"]').click();
+  await chip("Zahnarzt").waitFor();
+  const c = await calls();
+  assert.equal(c.length, 1);
+  assert.equal(c[0].type, "calendar/event/create");
+  assert.equal(c[0].entity_id, "calendar.kind");
+  assert.equal(c[0].event.summary, "Zahnarzt");
+  assert.match(c[0].event.dtstart, /T10:00:00\+0[12]:00$/);
+  assert.match(c[0].event.dtend, /T10:45:00\+0[12]:00$/);
+  assert.equal(await page.locator("#modal .dlg").count(), 0, "Dialog geschlossen");
+});
+
+test("Pflichtfeld: ohne Titel wird nicht gespeichert", async () => {
+  await clearCalls();
+  await page.locator('[data-act="fpp-new"]').click();
+  await page.locator('[data-m="fpp-save"]').click();
+  assert.equal(await page.locator("#modal .flash").innerText(), "Bitte einen Titel eingeben.");
+  assert.equal((await calls()).length, 0);
+  await page.locator('#modal [data-m="close"].btn').click();
+});
+
+test("Termin-Dialog zeigt Bearbeiten und Löschen, Titel ändern = update", async () => {
+  await clearCalls();
+  await chip("Zahnarzt").click();
+  await page.locator('[data-m="fpp-edit"]').waitFor();
+  assert.equal(await page.locator('[data-m="fpp-del"]').count(), 1);
+  await shot("04-termin-dialog");
+  await page.locator('[data-m="fpp-edit"]').click();
+  assert.equal(await page.locator("#fpp-title").inputValue(), "Zahnarzt");
+  await page.locator("#fpp-title").fill("Zahnarzt Kontrolle");
+  await page.locator("#fpp-loc").fill("Praxis Dr. Beispiel");
+  await page.locator('[data-m="fpp-save"]').click();
+  await chip("Zahnarzt Kontrolle").waitFor();
+  const c = await calls();
+  assert.deepEqual(c.map((x) => x.type), ["calendar/event/update"]);
+  assert.equal(c[0].entity_id, "calendar.kind");
+  assert.equal(c[0].event.location, "Praxis Dr. Beispiel");
+});
+
+test("Verschieben zu Mama: Hinweis, dann anlegen bei Mama und löschen beim Kind", async () => {
+  await clearCalls();
+  await chip("Zahnarzt Kontrolle").click();
+  await page.locator('[data-m="fpp-edit"]').click();
+  await page.locator('[data-m="fpp-who"]', { hasText: "Mama" }).click();
+  assert.match(await page.locator(".fpp-notes").innerText(), /verschoben/);
+  await shot("05-verschieben");
+  await page.locator('[data-m="fpp-save"]').click();
+  await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
+  const c = await calls();
+  assert.deepEqual(c.map((x) => `${x.type} ${x.entity_id}`), ["calendar/event/create calendar.mama", "calendar/event/delete calendar.kind"]);
+  const store = await page.evaluate(() => ({ mama: window.__store["calendar.mama"].map((e) => e.summary), kind: window.__store["calendar.kind"].map((e) => e.summary) }));
+  assert.ok(store.mama.includes("Zahnarzt Kontrolle"));
+  assert.ok(!store.kind.includes("Zahnarzt Kontrolle"));
+});
+
+test("Schreibgeschützter Kalender: kein Bearbeiten, Hinweis statt Google-Text", async () => {
+  await chip("Meeting").click();
+  await dialog().waitFor();
+  assert.equal(await page.locator('[data-m="fpp-edit"]').count(), 0);
+  assert.equal(await page.locator('[data-m="fpp-del"]').count(), 0);
+  assert.match(await page.locator("#modal .fpp-ro").innerText(), /nicht bearbeitet/);
+  await shot("06-schreibgeschuetzt");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+});
+
+test("Serientermin: nur dieser Termin, Person nicht wechselbar", async () => {
+  await chip("Schwimmen").click();
+  await page.locator('[data-m="fpp-edit"]').click();
+  assert.match(await page.locator(".fpp-notes").innerText(), /Serientermin/);
+  assert.equal(await page.locator('[data-m="fpp-who"]').count(), 1);
+  await shot("07-serie");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+});
+
+test("Fehler der Integration wird angezeigt, Dialog bleibt offen", async () => {
+  await clearCalls();
+  await page.evaluate(() => { window.__failNext = "calendar/event/create"; });
+  await page.locator('[data-act="fpp-new"]').click();
+  await page.locator("#fpp-title").fill("Wird nicht gespeichert");
+  await page.locator('[data-m="fpp-save"]').click();
+  await page.locator("#modal .flash", { hasText: "Server sagt nein" }).waitFor();
+  assert.equal(await page.locator('[data-m="fpp-save"]').isEnabled(), true);
+  await shot("08-fehler");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+});
+
+test("Löschen mit Rückfrage", async () => {
+  await clearCalls();
+  await chip("Zahnarzt Kontrolle").click();
+  await page.locator('[data-m="fpp-del"]').click();
+  assert.match(await page.locator("#modal .q").innerText(), /wirklich löschen/);
+  await shot("09-loeschen");
+  await page.locator('#modal [data-m="ok"]').click();
+  await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
+  await page.waitForFunction(() => ![...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll('[data-act="ev"]')].some((e) => e.textContent.includes("Zahnarzt")));
+  assert.deepEqual((await calls()).map((x) => `${x.type} ${x.entity_id}`), ["calendar/event/delete calendar.mama"]);
+});
+
+test("Englisch und dunkles Design", async () => {
+  await page.goto(PAGE + "?sprache=en&dunkel=dunkel");
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  assert.equal(await page.locator('[data-act="fpp-new"]').innerText(), "Event");
+  await page.locator('[data-act="fpp-new"]').click();
+  assert.equal(await page.locator("#modal h2").innerText(), "New event");
+  await shot("10-englisch-dunkel");
+});
+
+test("Handy-Format", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(PAGE);
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  await shot("11-handy-woche");
+  await page.locator('[data-act="fpp-new"]').click();
+  await dialog().waitFor();
+  await shot("12-handy-dialog");
+  // Nichts ragt rechts aus dem Dialog
+  const over = await page.evaluate(() => {
+    const m = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg");
+    const r = m.getBoundingClientRect();
+    return [...m.querySelectorAll("input, select, textarea, button")].filter((el) => el.getBoundingClientRect().right > r.right + 1).map((el) => el.id || el.textContent);
+  });
+  assert.deepEqual(over, []);
+});

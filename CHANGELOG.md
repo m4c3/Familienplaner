@@ -5,6 +5,13 @@
 
 ## Unreleased
 
+### Verbesserungen
+- **Termine direkt im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls mehrere beschreibbar), ganztägig oder mit Uhrzeit, Ort, Notiz.
+- **Termine bearbeiten und löschen** im Termin-Dialog, Löschen mit Rückfrage. Verschieben zu einer anderen Person bzw. in einen anderen Kalender (neu anlegen + alt löschen, mit Hinweis).
+- Bearbeiten wird nur angeboten, wenn der Kalender es in Home Assistant erlaubt (`supported_features`), sonst steht «kann hier nicht bearbeitet werden» im Dialog.
+- Serientermine: Änderungen und Löschen betreffen nur den einen Termin, kein Verschieben.
+- Deutsch und Englisch, helles und dunkles Design.
+
 ## 2.0.0-alpha.1
 
 Basiert auf Familienplaner 1.17.0.

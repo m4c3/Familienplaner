@@ -1,0 +1,72 @@
+// Simuliertes Home Assistant für die Testseite (Browser, klassisches Script).
+// Kalender und Termine liegen im Speicher; alle WebSocket-Aufrufe landen in window.__calls.
+// Alle Namen und Termine sind erfunden.
+(() => {
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const iso = (d) => { const o = -d.getTimezoneOffset(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${o >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
+  const day = (n, h, m = 0) => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n, h, m); };
+
+  // supported_features: 1 = anlegen, 2 = löschen, 4 = ändern
+  const CALS = {
+    "calendar.familie": { name: "Familie", feat: 7 },
+    "calendar.mama": { name: "Mama", feat: 7 },
+    "calendar.papa": { name: "Papa", feat: 7 },
+    "calendar.papa_arbeit": { name: "Papa Arbeit", feat: 0 },
+    "calendar.kind": { name: "Kind", feat: 7 },
+    "calendar.essensplan": { name: "Essensplan", feat: 7 },
+  };
+  let uidSeq = 1;
+  const store = {
+    "calendar.familie": [{ uid: "f1", summary: "Ausflug", start: { date: ymd(day(1, 0)) }, end: { date: ymd(day(2, 0)) } }],
+    "calendar.mama": [{ uid: "m1", summary: "Yoga", start: { dateTime: iso(day(0, 18)) }, end: { dateTime: iso(day(0, 19)) }, location: "Studio" }],
+    "calendar.papa": [],
+    "calendar.papa_arbeit": [{ uid: "a1", summary: "Meeting", start: { dateTime: iso(day(1, 9)) }, end: { dateTime: iso(day(1, 10)) } }],
+    "calendar.kind": [{ uid: "k1", summary: "Schwimmen", recurrence_id: "r1", start: { dateTime: iso(day(2, 15)) }, end: { dateTime: iso(day(2, 16)) } }],
+    "calendar.essensplan": [],
+  };
+  const toRest = (ev) => ({ ...ev });
+  const fromWs = (e, uid) => ({
+    uid, summary: e.summary, location: e.location, description: e.description,
+    start: /T/.test(e.dtstart) ? { dateTime: e.dtstart } : { date: e.dtstart },
+    end: /T/.test(e.dtend) ? { dateTime: e.dtend } : { date: e.dtend },
+  });
+
+  const states = {};
+  for (const [id, c] of Object.entries(CALS)) states[id] = { entity_id: id, state: "off", attributes: { friendly_name: c.name, supported_features: c.feat } };
+
+  window.__calls = [];
+  window.__store = store;
+  window.__failNext = null; // z. B. "calendar/event/delete" → nächster Aufruf dieses Typs schlägt fehl
+
+  window.createMockHass = () => ({
+    states,
+    entities: {},
+    user: { is_admin: true, name: "Test" },
+    language: "de",
+    locale: { language: "de" },
+    connection: { subscribeMessage: async () => () => {} },
+    async callApi(method, path) {
+      const m = /^calendars\/([^?]+)\?start=([^&]+)&end=(.+)$/.exec(path);
+      if (method === "GET" && m) {
+        const s = new Date(decodeURIComponent(m[2])), e = new Date(decodeURIComponent(m[3]));
+        const t = (x) => new Date(x.dateTime || x.date + "T00:00:00");
+        return (store[m[1]] || []).filter((ev) => t(ev.end) > s && t(ev.start) < e).map(toRest);
+      }
+      return [];
+    },
+    async callService() { return {}; },
+    async callWS(msg) {
+      window.__calls.push(JSON.parse(JSON.stringify(msg)));
+      if (window.__failNext && window.__failNext === msg.type) { window.__failNext = null; throw { code: "unknown_error", message: "Server sagt nein" }; }
+      const list = store[msg.entity_id];
+      switch (msg.type) {
+        case "calendar/event/create": list.push(fromWs(msg.event, "n" + uidSeq++)); return null;
+        case "calendar/event/update": { const i = list.findIndex((x) => x.uid === msg.uid); if (i < 0) throw { message: "not found" }; list[i] = { ...fromWs(msg.event, msg.uid), recurrence_id: list[i].recurrence_id }; return null; }
+        case "calendar/event/delete": { const i = list.findIndex((x) => x.uid === msg.uid); if (i < 0) throw { message: "not found" }; list.splice(i, 1); return null; }
+        case "todo/item/list": return { items: [] };
+        default: return {};
+      }
+    },
+  });
+})();
