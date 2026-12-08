@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build und Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Bundle aktuell, Syntax gültig
+        run: npm run check
+      - name: Tests
+        run: npm test
+      - name: JSON gültig
+        run: node -e 'for (const f of ["package.json","hacs.json"]) JSON.parse(require("fs").readFileSync(f,"utf8"))'
