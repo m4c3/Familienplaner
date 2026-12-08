@@ -37,6 +37,9 @@
   const states = {};
   for (const [id, c] of Object.entries(CALS)) states[id] = { entity_id: id, state: "off", attributes: { friendly_name: c.name, supported_features: c.feat } };
 
+  states["sensor.abfall"] = { entity_id: "sensor.abfall", state: ymd(day(1, 0)), attributes: { termine: [{ d: ymd(day(1, 0)), t: "Grüngut" }] } };
+  states["weather.home"] = { entity_id: "weather.home", state: "cloudy", attributes: { friendly_name: "Wetter", temperature: 3 } };
+
   window.__calls = [];
   window.__store = store;
   window.__failNext = null; // z. B. "calendar/event/delete" → nächster Aufruf dieses Typs schlägt fehl

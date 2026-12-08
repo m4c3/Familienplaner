@@ -190,3 +190,20 @@ test("Upstream-Klick: Termine öffnen über data-act=\"ev\" und _openEvent", () 
 test("Upstream normalisiert Termine mit uid, rid und cal", () => {
   assert.match(UPSTREAM_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
 });
+
+// ---------- kompakt ----------
+test("Kompakt: Abfall-Hinweis wird hinter das Datum verschoben", () => {
+  const K = ctx.__FP_PLUS__.kompakt;
+  const al = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
+  const hd = '<header class="hd"><div class="when"><div class="clock">16:00</div>\n<div class="date">Dienstag</div>\n</div></header>';
+  assert.equal(K.moveAlerts(hd + al, al), hd.replace('<div class="date">Dienstag</div>', '<div class="date">Dienstag</div>' + al));
+  assert.equal(K.moveAlerts(hd, ""), hd, "ohne Hinweis unverändert");
+  assert.equal(K.moveAlerts("<header></header>" + al, al), "<header></header>" + al, "ohne Datum unverändert");
+});
+
+test("Kompakt: upstream hängt den Abfall-Hinweis ans Ende der Kopfzeile, Datum als <div class=\"date\">", () => {
+  const m = /    _header\(\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
+  assert.ok(m);
+  assert.match(m[0], /<\/header>\s*\$\{this\._alertBar\(\)\}`;\s*\n    \}/);
+  assert.match(m[0], /<div class="date">/);
+});
