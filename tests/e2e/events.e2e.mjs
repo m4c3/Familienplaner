@@ -160,7 +160,15 @@ test("Handy-Format", async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(PAGE);
   await page.locator('[data-act="fpp-new"]').waitFor();
+  await shot("11-handy-woche");
   await page.locator('[data-act="fpp-new"]').click();
   await dialog().waitFor();
-  await shot("11-handy");
+  await shot("12-handy-dialog");
+  // Nichts ragt rechts aus dem Dialog
+  const over = await page.evaluate(() => {
+    const m = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg");
+    const r = m.getBoundingClientRect();
+    return [...m.querySelectorAll("input, select, textarea, button")].filter((el) => el.getBoundingClientRect().right > r.right + 1).map((el) => el.id || el.textContent);
+  });
+  assert.deepEqual(over, []);
 });

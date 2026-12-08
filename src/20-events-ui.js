@@ -47,7 +47,9 @@
   const STYLE = `
   .fpp-form { display:flex; flex-direction:column; gap:14px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
+  .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }
   .fpp-f input, .fpp-f select, .fpp-f textarea { font-weight:400; }
+  .fpp-notes:empty, .fpp-form .flash:empty { display:none; }
   .dlg-b .fpp-f select { width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .fpp-who { display:flex; flex-wrap:wrap; gap:8px; }
   .fpp-who button { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:700; font-size:16px; }
