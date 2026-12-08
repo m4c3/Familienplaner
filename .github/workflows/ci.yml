@@ -28,6 +28,10 @@ jobs:
   e2e:
     name: Browsertest
     runs-on: ubuntu-latest
+    # Offizielles Image mit Chromium und Systembibliotheken: spart ~3 Minuten Installation pro Lauf.
+    # Version muss exakt zur playwright-Version in package.json passen (Test prüft das).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -35,7 +39,6 @@ jobs:
           node-version: "26"
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - name: Bildschirmfotos
         if: always()

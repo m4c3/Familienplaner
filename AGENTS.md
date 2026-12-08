@@ -17,7 +17,7 @@
 - `dist/familienplaner-plus.js`: generiertes Bundle (`npm run build`), wird committet und ist die von HACS geladene Datei (`hacs.json`). Element-Name bleibt `custom:familienplaner-card`, bestehende Dashboards laufen unverändert weiter. Nicht gleichzeitig mit der Original-Karte installieren.
 - Erweiterungen hängen sich an die Upstream-Klasse (`customElements.get("familienplaner-card")`) und überschreiben nur Methoden aus `UPSTREAM_CONTRACT` in `src/00-core.js`. Neue Abhängigkeit von einer Upstream-Methode → in den Vertrag aufnehmen. Fehlt eine Methode, schaltet sich Plus ab statt die Karte zu brechen, und der Vertragstest schlägt fehl.
 - Kalender schreiben nur über die HA-WebSocket-API (`calendar/event/create|update|delete`). Bearbeiten nur anbieten, wenn `supported_features` der Entität es meldet (1 = anlegen, 2 = löschen, 4 = ändern). Nichts annehmen, was eine bestimmte Integration angeblich kann.
-- Keine Laufzeit-Abhängigkeiten, Vanilla JS wie upstream. Unit-Tests mit `node:test` ohne Pakete (`npm test`); Browsertests mit Playwright als einziger Entwicklungs-Abhängigkeit (`npm run e2e`, Testseite `tests/harness/` mit simuliertem hass, Bildschirmfotos als CI-Artefakt).
+- Keine Laufzeit-Abhängigkeiten, Vanilla JS wie upstream. Unit-Tests mit `node:test` ohne Pakete (`npm test`); Browsertests mit Playwright als einziger Entwicklungs-Abhängigkeit (`npm run e2e`, Testseite `tests/harness/` mit simuliertem hass, Bildschirmfotos als CI-Artefakt). Die CI nutzt das Playwright-Container-Image; beim Update von Playwright Version in `package.json` und Image-Tag in `ci.yml` gemeinsam ändern.
 - Neue Oberflächentexte: Deutsch und Englisch in der Erweiterung selbst (das Upstream-Wörterbuch ist nicht erreichbar).
 
 ## Sicherheit und Daten
