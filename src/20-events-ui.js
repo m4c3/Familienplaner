@@ -135,15 +135,16 @@
   });
 
   // ---------- Formular ----------
-  function openForm(card, orig, origKey, day) {
+  // opts: { key, at } – vorausgewählte Person/Familie und Uhrzeit (Antippen einer freien Stelle)
+  function openForm(card, orig, origKey, day, opts = {}) {
     const t = T(card);
     const targets = E.targets(card);
     const perm = orig ? E.permissions(card._hass, orig) : null;
     // Beim Bearbeiten: Ziel = bisheriger Kalender, auch wenn er nicht in targets steht (kein CREATE-Recht)
-    let key = orig ? origKey : (targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
+    let key = orig ? origKey : (targets.find((x) => x.key === opts.key) || targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
     let cal = orig ? orig.cal : null;
     if (!orig && !targets.length) { card._modal(`<div class="dlg-b"><p class="q">${esc(t.noTargets)}</p></div><div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">OK</button></div>`); return; }
-    const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day);
+    const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day, opts.at);
     // Bei Serienterminen oder ohne Lösch-Recht bleibt der Termin in seinem Kalender
     const fixed = !!orig && !perm.move;
     const who = (k) => {
@@ -284,5 +285,5 @@
     card._refreshCalendars(true);
   }
 
-  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT };
+  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT, openForm };
 })();

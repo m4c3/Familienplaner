@@ -39,11 +39,14 @@
     return list;
   }
 
-  // Formularwerte für einen neuen Termin: an einem künftigen Tag 9–10 Uhr, sonst ab der nächsten vollen Stunde
-  function defaults(now, day) {
-    const base = day && ymd(day) > ymd(now)
-      ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
+  // Formularwerte für einen neuen Termin. at = angetippte Uhrzeit in Stunden (z. B. 14.5), sonst:
+  // an einem anderen Tag 9–10 Uhr, heute ab der nächsten vollen Stunde.
+  function defaults(now, day, at) {
+    const base = day && at != null
+      ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(at), Math.round((at % 1) * 60))
+      : day && ymd(day) !== ymd(now)
+        ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
     const end = new Date(base.getTime() + 3600000);
     return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(base), from: hm(base), to: ymd(end) === ymd(base) ? hm(end) : "23:59", location: "", description: "" };
   }

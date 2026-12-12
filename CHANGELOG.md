@@ -3,6 +3,14 @@
 Änderungen dieses Forks. Änderungen der Original-Karte stehen in den Commits von
 [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner/commits/main).
 
+## Unreleased
+
+### Verbesserungen
+- **Termin durch Antippen:** Eine freie Stelle in der Spalte einer Person (Woche) bzw. im Familienband öffnet «Neuer Termin» mit dieser Person und diesem Tag. In der Tagesansicht wird zusätzlich die angetippte Uhrzeit übernommen (auf die halbe Stunde). Ohne beschreibbaren Kalender passiert nichts.
+
+### Fehlerbehebungen
+- Ein neuer Termin für einen vergangenen Tag bekam die Uhrzeit von heute und das heutige Datum vorgeschlagen. Jetzt 9–10 Uhr an diesem Tag.
+
 ## 2.0.0-alpha.2
 
 Basiert auf Familienplaner 1.17.0.

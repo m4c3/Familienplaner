@@ -39,11 +39,11 @@
 
 ## Roadmap
 1. **Fundament** – Fork, `develop`, CI, Upstream-Sync, Release-Workflow, Erweiterungsgerüst mit Vertragstest. *(erledigt mit 2.0.0-alpha.1)*
-2. **Termine anlegen, bearbeiten, löschen**
+2. **Termine anlegen, bearbeiten, löschen** *(erledigt, am eigenen HA mit CalDAV/SOGo getestet: anlegen, bearbeiten, ganztägig, verschieben, löschen, Serientermin)*
    - «+ Termin» und Tippen auf einen freien Bereich einer Personenspalte öffnet den Dialog.
    - Felder: Titel, Datum, von–bis oder ganztägig, Familienmitglied/Familie → Zielkalender (nur beschreibbare), Ort, Notiz.
    - Bestehender Termin: «Bearbeiten» und «Löschen» im Termin-Dialog statt des Hinweises auf Google Kalender.
    - Nach dem Speichern Cache des Kalenders leeren (`_calInvalidate`) und neu laden.
    - Test am eigenen HA mit CalDAV Complete (SOGo).
-3. **Feinschliff** – Serientermine (nur dieser / dieser und folgende), Verschieben zwischen Kalendern, Fehlermeldungen der Integration verständlich anzeigen, Englisch.
+3. **Feinschliff** – Serientermine «dieser und folgende» (bisher nur «nur dieser»), Fehlermeldungen der Integration verständlich anzeigen. *(Verschieben zwischen Kalendern und Englisch erledigt.)*
 4. **Upstream anbieten** – Issue/PR bei Waechti mit der kalenderunabhängigen Terminbearbeitung.

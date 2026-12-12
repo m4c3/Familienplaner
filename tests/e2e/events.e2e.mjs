@@ -593,3 +593,54 @@ test("Essen im dunklen Design: Hauptknöpfe gut lesbar", async () => {
   for (const x of r) assert.ok(x.k >= 4.5, `«${x.text}»: Kontrast ${x.k}:1`);
   await shot("28-essen-dunkel");
 });
+
+// ---------- Antippen einer freien Stelle ----------
+test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlich Uhrzeit, Termin bleibt Termin", async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(PAGE);
+  await page.evaluate(() => { localStorage.setItem("fp-view", "woche"); localStorage.removeItem("fpp-last"); });
+  await page.reload();
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  const form = () => page.evaluate(() => {
+    const r = document.querySelector("familienplaner-card").shadowRoot;
+    return { who: r.querySelector('#modal [data-m="fpp-who"].on')?.textContent.trim(), d1: r.querySelector("#fpp-d1")?.value, t1: r.querySelector("#fpp-t1")?.value, t2: r.querySelector("#fpp-t2")?.value };
+  });
+  const closeDlg = () => page.evaluate(() => { const m = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal"); m.innerHTML = ""; });
+
+  // Woche: Kind, übermorgen (2026-12-10), freie Zelle
+  const cell = page.locator('.pcell[data-fpp-key="p2"][data-fpp-day="2026-12-10"]');
+  const box = await cell.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6);
+  assert.deepEqual(await form(), { who: "Kind", d1: "2026-12-10", t1: "09:00", t2: "10:00" });
+  await shot("29-antippen-woche");
+  await closeDlg();
+
+  // Familienband morgen (Ausflug) → Familie
+  const band = page.locator('.band[data-fpp-day="2026-12-09"]');
+  const bb = await band.boundingBox();
+  await page.mouse.click(bb.x + bb.width - 10, bb.y + bb.height / 2);
+  assert.equal((await form()).who, "Familie");
+  await closeDlg();
+
+  // Termin in der Zelle öffnet weiterhin den Termin
+  await chip("Yoga").click();
+  assert.match(await dialog().innerText(), /Yoga/);
+  assert.equal(await page.locator("#fpp-title").count(), 0);
+  await closeDlg();
+
+  // Tag: Papa, 14:00–14:30 antippen → 14:00
+  await page.evaluate(() => localStorage.setItem("fp-view", "tag"));
+  await page.reload();
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  const col = page.locator('.tcol[data-fpp-key="p1"]');
+  const h0 = +(await col.getAttribute("data-fpp-h0"));
+  await col.scrollIntoViewIfNeeded();
+  const cb = await col.boundingBox();
+  await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector('.tcol[data-fpp-key="p1"]').scrollIntoView({ block: "start" }));
+  const cb2 = await col.boundingBox();
+  await page.mouse.click(cb2.x + cb2.width / 2, cb2.y + (14 - h0) * 60 + 10);
+  assert.deepEqual(await form(), { who: "Papa", d1: "2026-12-08", t1: "14:00", t2: "15:00" });
+  await shot("29-antippen-tag");
+  await closeDlg();
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+});

@@ -4632,7 +4632,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -4703,11 +4703,14 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     return list;
   }
 
-  // Formularwerte für einen neuen Termin: an einem künftigen Tag 9–10 Uhr, sonst ab der nächsten vollen Stunde
-  function defaults(now, day) {
-    const base = day && ymd(day) > ymd(now)
-      ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
+  // Formularwerte für einen neuen Termin. at = angetippte Uhrzeit in Stunden (z. B. 14.5), sonst:
+  // an einem anderen Tag 9–10 Uhr, heute ab der nächsten vollen Stunde.
+  function defaults(now, day, at) {
+    const base = day && at != null
+      ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(at), Math.round((at % 1) * 60))
+      : day && ymd(day) !== ymd(now)
+        ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
     const end = new Date(base.getTime() + 3600000);
     return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(base), from: hm(base), to: ymd(end) === ymd(base) ? hm(end) : "23:59", location: "", description: "" };
   }
@@ -4913,15 +4916,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   });
 
   // ---------- Formular ----------
-  function openForm(card, orig, origKey, day) {
+  // opts: { key, at } – vorausgewählte Person/Familie und Uhrzeit (Antippen einer freien Stelle)
+  function openForm(card, orig, origKey, day, opts = {}) {
     const t = T(card);
     const targets = E.targets(card);
     const perm = orig ? E.permissions(card._hass, orig) : null;
     // Beim Bearbeiten: Ziel = bisheriger Kalender, auch wenn er nicht in targets steht (kein CREATE-Recht)
-    let key = orig ? origKey : (targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
+    let key = orig ? origKey : (targets.find((x) => x.key === opts.key) || targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
     let cal = orig ? orig.cal : null;
     if (!orig && !targets.length) { card._modal(`<div class="dlg-b"><p class="q">${esc(t.noTargets)}</p></div><div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">OK</button></div>`); return; }
-    const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day);
+    const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day, opts.at);
     // Bei Serienterminen oder ohne Lösch-Recht bleibt der Termin in seinem Kalender
     const fixed = !!orig && !perm.move;
     const who = (k) => {
@@ -5062,7 +5066,92 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     card._refreshCalendars(true);
   }
 
-  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT };
+  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT, openForm };
+})();
+// ---- src/22-antippen.js ----
+// Familienplaner Plus – Termin durch Antippen einer freien Stelle anlegen.
+// Woche: freie Fläche in der Spalte einer Person (bzw. im Familienband) → «Neuer Termin» für diese
+// Person und diesen Tag. Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
+// Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
+// upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+(() => {
+  const P = globalThis.__FP_PLUS__;
+  if (!P || !P.active || !P.events || !P.ui?.openForm) return;
+  const E = P.events;
+
+  const slot = (key, day, extra = "") => ` data-act="fpp-slot" data-fpp-key="${key}" data-fpp-day="${day}"${extra}`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+  // Woche: Zeilen der Reihe nach = Tage ab Beginn des sichtbaren Bereichs; pcell der Reihe nach = Personen
+  const markWeek = (html, start) => {
+    const parts = html.split('<div class="wrow ');
+    return parts.map((row, k) => {
+      if (!k) return row;
+      const day = E.ymd(addDays(start, k - 1));
+      let i = 0;
+      row = row.replace(/<div class="pcell( hid)?"/g, (m, hid) => (hid ? (i++, m) : `${m}${slot("p" + i++, day)}`));
+      return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m}${slot("familie", day)}`);
+    }).join('<div class="wrow ');
+  };
+
+  // Tag: Spalten = Familie (falls Kalender) + sichtbare Personen, wie upstream (colsDef)
+  const markDay = (html, day, keys) => {
+    const h0 = +(/<div class="hr"[^>]*><span>(\d+):00</.exec(html) || [])[1];
+    if (!Number.isFinite(h0)) return html;
+    const n = html.split('<div class="tcol"').length - 1;
+    if (n !== keys.length) return html; // upstream anders aufgebaut → lieber nichts markieren
+    let i = 0;
+    return html.replace(/<div class="tcol"/g, (m) => `${m}${slot(keys[i++], day, ` data-fpp-h0="${h0}"`)}`);
+  };
+
+  P.patch("_weekView", (orig) => function (...args) {
+    const html = orig.apply(this, args);
+    try { return markWeek(html, this._visibleRange()[0]); } catch (e) { return html; }
+  });
+
+  P.patch("_dayView", (orig) => function (...args) {
+    const html = orig.apply(this, args);
+    try {
+      const c = this._config;
+      const keys = [...(this._cals(c.familie.kalender).length ? ["familie"] : []), ...c.personen.map((p, i) => (this._hidden.has(p.name) ? null : "p" + i)).filter(Boolean)];
+      return markDay(html, E.ymd(this._anchor), keys);
+    } catch (e) { return html; }
+  });
+
+  P.patch("_click", (orig) => function (e) {
+    const el = e?.target?.closest?.("[data-act]");
+    if (!el || el.dataset.act !== "fpp-slot") return orig.call(this, e);
+    if (this._lpFired || this._swiped) return orig.call(this, e);
+    const key = el.dataset.fppKey;
+    if (!E.targets(this).some((t) => t.key === key)) return; // nicht beschreibbar
+    const [y, mo, d] = el.dataset.fppDay.split("-").map(Number);
+    let at;
+    if (el.dataset.fppH0 != null && e.clientY != null) {
+      const top = el.getBoundingClientRect().top;
+      at = Math.min(23.5, Math.max(0, Math.floor(((e.clientY - top) / 60 + +el.dataset.fppH0) * 2) / 2));
+    }
+    return P.ui.openForm(this, null, null, new Date(y, mo - 1, d), { key, at });
+  });
+
+  const STYLE = `
+  [data-act="fpp-slot"] { cursor:pointer; }
+  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
+  `;
+  P.patch("_draw", (orig) => function (...args) {
+    const r = orig.apply(this, args);
+    try {
+      const root = this.shadowRoot;
+      if (root && !root.getElementById("fpp-antippen")) {
+        const st = document.createElement("style");
+        st.id = "fpp-antippen";
+        st.textContent = STYLE;
+        root.appendChild(st);
+      }
+    } catch (err) { /* nur Optik */ }
+    return r;
+  });
+
+  P.antippen = { markWeek, markDay };
 })();
 // ---- src/25-mobil.js ----
 // Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
