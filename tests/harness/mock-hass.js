@@ -37,6 +37,8 @@
   const states = {};
   for (const [id, c] of Object.entries(CALS)) states[id] = { entity_id: id, state: "off", attributes: { friendly_name: c.name, supported_features: c.feat } };
 
+  states["counter.sterne_kind"] = { entity_id: "counter.sterne_kind", state: "3", attributes: { friendly_name: "Sterne Kind" } };
+  states["counter.sterne_leonie"] = { entity_id: "counter.sterne_leonie", state: "0", attributes: { friendly_name: "Sterne Konstantin" } };
   states["sensor.abfall"] = { entity_id: "sensor.abfall", state: ymd(day(1, 0)), attributes: { termine: [{ d: ymd(day(1, 0)), t: "Grüngut" }] } };
   states["weather.home"] = { entity_id: "weather.home", state: "partlycloudy", attributes: { friendly_name: "Wetter", temperature: 3 } };
 

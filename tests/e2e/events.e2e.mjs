@@ -308,3 +308,75 @@ test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", a
   await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0, { timeout: 3000 });
   await ctx2.close();
 });
+
+test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", async () => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await page.goto(PAGE + "?viele=1&sterne=1");
+  await chip("Yoga").waitFor();
+  const r = await page.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const side = root.querySelector(".side");
+    const tiles = [...side.children].filter((el) => el.getBoundingClientRect().width > 0);
+    return {
+      cls: side.className,
+      narrow: tiles.filter((el) => el.getBoundingClientRect().width < innerWidth * 0.8).map((el) => `${el.className} ${Math.round(el.getBoundingClientRect().width)}px`),
+      mealText: [...root.querySelectorAll(".dcell .meal.empty span")].some((s) => s.getBoundingClientRect().width > 0),
+      doc: document.documentElement.scrollWidth,
+    };
+  });
+  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Ämtli» zeigen");
+  assert.deepEqual(r.narrow, [], "schmale Kacheln");
+  assert.equal(r.mealText, false, "«Essen planen» in der Datumsspalte nur als Symbol");
+  assert.ok(r.doc <= 412);
+  await page.locator(".side").scrollIntoViewIfNeeded();
+  await shot("19-handy-kacheln");
+});
+
+// Avatar-Kreise über den Spalten müssen rund bleiben (Rückmeldung: oval)
+test("Avatar-Kreise sind rund (Desktop, Tablet, Handy; Woche und Tag; normal und kompakt)", async () => {
+  const bad = [];
+  for (const [w, h] of [[1280, 860], [800, 1280], [412, 915]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const view of ["woche", "tag"]) {
+      for (const kompakt of [false, true]) {
+        await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+        await page.goto(PAGE + "?viele=1" + (kompakt ? "&kompakt=1" : ""));
+        await page.locator('[data-act="fpp-new"]').waitFor();
+        await page.waitForTimeout(300);
+        const rings = await page.evaluate(() => [...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll(".av .ring")].map((r) => {
+          const a = r.getBoundingClientRect(), i = r.querySelector(".ini, img")?.getBoundingClientRect();
+          return { name: r.parentElement.querySelector(".nm")?.textContent, w: +a.width.toFixed(1), h: +a.height.toFixed(1), iw: i ? +i.width.toFixed(1) : null, ih: i ? +i.height.toFixed(1) : null };
+        }));
+        for (const r of rings) if (Math.abs(r.w - r.h) > 1 || (r.iw != null && Math.abs(r.iw - r.ih) > 1)) bad.push(`${w}px ${view}${kompakt ? " kompakt" : ""} ${r.name}: Ring ${r.w}×${r.h}, innen ${r.iw}×${r.ih}`);
+        if (w === 412) await shot(`20-avatare-${view}${kompakt ? "-kompakt" : ""}`);
+      }
+    }
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  assert.deepEqual(bad, []);
+});
+
+test("Avatar-Kreise: dunkles Design, Pixel-9-Pixeldichte, innerer Kreis mittig", async () => {
+  const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx3.newPage();
+  await p.clock.setFixedTime(new Date(2026, 11, 8, 16, 0));
+  const bad = [];
+  for (const view of ["woche", "tag"]) {
+    for (const kompakt of [false, true]) {
+      await p.goto(PAGE);
+      await p.evaluate((v) => localStorage.setItem("fp-view", v), view);
+      await p.goto(PAGE + "?viele=1&dunkel=dunkel" + (kompakt ? "&kompakt=1" : ""));
+      await p.locator('[data-act="fpp-new"]').waitFor();
+      await p.waitForTimeout(300);
+      const rings = await p.evaluate(() => [...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll(".av .ring")].map((r) => {
+        const a = r.getBoundingClientRect(), i = r.querySelector(".ini, img")?.getBoundingClientRect();
+        return { name: r.parentElement.querySelector(".nm")?.textContent, w: a.width, h: a.height, dx: i ? (i.left + i.width / 2) - (a.left + a.width / 2) : 0, dy: i ? (i.top + i.height / 2) - (a.top + a.height / 2) : 0 };
+      }));
+      for (const r of rings) if (Math.abs(r.w - r.h) > 1 || Math.abs(r.dx) > 1 || Math.abs(r.dy) > 1) bad.push(`${view}${kompakt ? " kompakt" : ""} ${r.name}: ${r.w.toFixed(1)}×${r.h.toFixed(1)}, Versatz ${r.dx.toFixed(1)}/${r.dy.toFixed(1)}`);
+      await p.screenshot({ path: SHOTS + `21-avatare-dunkel-${view}${kompakt ? "-kompakt" : ""}.png`, clip: { x: 0, y: 150, width: 412, height: 260 } });
+    }
+  }
+  await ctx3.close();
+  assert.deepEqual(bad, []);
+});

@@ -18,6 +18,11 @@
     .homebtn span { display:none; }
     .homebtn ha-icon { --mdc-icon-size:26px; }
     .wx .homebtn + .homebtn { margin-left:0; }
+    /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
+       «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
+    .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
+    /* Datumsspalte: leeres «Essen planen» nur als Symbol (Text brach als «Es-sen…» um) */
+    .dcell .meal.empty span { display:none; }
     /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
     :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
   }
