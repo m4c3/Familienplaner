@@ -25,6 +25,8 @@
 - **Handys:** Mit den Pfeilen rutschte «‹ Heute ›» allein in eine eigene Zeile. Jetzt stehen Zeitraum und Blättern oben nebeneinander, Tag/Woche/Monat darunter in voller Breite.
 - **Tagesansicht:** Überschnitten sich zwei Termine einer Person, wurden *alle* Termine dieser Person am Tag halb so schmal (Fehler im Original, auf Handys unlesbar: «Zah…»). Jetzt teilen sich nur die Termine den Platz, die sich wirklich überschneiden.
 - **Handys:** Lange Wörter in schmalen Terminen («Projektwoche», «Nachtschicht») ragten über den Kasten hinaus und in den Nachbartermin. Jetzt werden sie getrennt.
+- **Tagesansicht:** Bei kurzen Terminen (z. B. 30 Minuten) war die Uhrzeit angeschnitten. Jetzt stehen Titel und Uhrzeit in einer Zeile; ist der Termin dafür zu schmal, nur der Titel.
+- **Termin-Dialog:** Heisst der Kalender wie die Person, steht dort nur noch der Name statt «Mama · Mama».
 
 ## 2.0.0-alpha.1
 
