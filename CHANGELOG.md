@@ -3,7 +3,9 @@
 Änderungen dieses Forks. Änderungen der Original-Karte stehen in den Commits von
 [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner/commits/main).
 
-## Unreleased
+## 2.0.0-alpha.2
+
+Basiert auf Familienplaner 1.17.0.
 
 ### Verbesserungen
 - **Termine direkt im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls mehrere beschreibbar), ganztägig oder mit Uhrzeit, Ort, Notiz.
@@ -29,6 +31,11 @@
 - **Termin-Dialog:** Heisst der Kalender wie die Person, steht dort nur noch der Name statt «Mama · Mama».
 - **Kinderansicht (Handy):** «Belohnung wählen» unter dem Geschenk wurde am rechten Rand abgeschnitten (Fehler im Original). Jetzt rechtsbündig am Geschenk.
 - **Essen im dunklen Design:** «✨ Woche füllen» war dunkel auf dunklem Grund kaum lesbar (Fehler im Original).
+
+### Hinweise zum Update
+- Vorabversion: In HACS bei «Familienplaner Plus» → «Erneut herunterladen» die Version `v2.0.0-alpha.2` wählen (ggf. «Beta-Versionen anzeigen» aktivieren). Danach in der Companion-App den Frontend-Cache zurücksetzen.
+- Termine anlegen, bearbeiten und löschen geht nur in Kalendern, die das in Home Assistant erlauben (z. B. CalDAV, Local Calendar, Google). Dafür braucht der Benutzer Schreibrechte auf die Kalender-Entitäten.
+- Die kompakte Ansicht ist optional: `kompakt: true` in der Karten-Konfiguration.
 
 ## 2.0.0-alpha.1
 
