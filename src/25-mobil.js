@@ -1,4 +1,4 @@
-// Familienplaner Plus – schmale Bildschirme (Handys bis 700 px), immer aktiv.
+// Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
 // Mit dem zusätzlichen Knopf «Termin» wurde die Kopfzeile auf Handys (z. B. Pixel 9, ~412 px)
 // breiter als der Bildschirm: die ganze Karte rutschte seitlich. Hier: Knöpfe nur mit Symbol,
 // Wetter ohne Beschreibung, und nichts darf breiter als die Karte werden.
@@ -26,6 +26,15 @@
     /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
     :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
   }
+  /* Avatar-Kreise: upstream zeichnet den farbigen Ring als Hintergrund des äusseren Elements und die
+     Scheibe als inneres Element. Auf Handys mit krummer Pixeldichte (Pixel 9: 2,625) runden beide
+     unterschiedlich, der Ring wirkt einseitig dick und oval (ausgeblendete Personen nicht: deren Filter
+     erzwingt eine eigene Ebene). Hier kommen Ring und Scheibe aus einem Element: Scheibe + Schatten-Ring. */
+  .av .ring { padding:0; background:transparent !important; }
+  .av .ring > img, .av .ring > .ini { width:calc(100% - 6px); height:calc(100% - 6px); box-shadow:0 0 0 3px var(--c); }
+  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
+  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { width:calc(100% - 4px); height:calc(100% - 4px); box-shadow:0 0 0 2px var(--c); }
+  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
   @media (max-width: 380px) {
     .wxbox { display:none; }
   }
