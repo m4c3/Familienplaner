@@ -7,7 +7,7 @@
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView"];
 
   const Card = customElements.get(TAG);
   if (!Card) {

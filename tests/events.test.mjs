@@ -258,3 +258,44 @@ test("Tagesansicht: kurze Termine (≤ 40 px) bekommen fpp-kurz, längere nicht"
   assert.equal((out.match(/class="tev fpp-kurz/g) || []).length, 1);
   assert.match(out, /class="tev fpp-kurz [^"]*" data-act="ev" style="top:0px;height:27px/);
 });
+
+// ---------- Antippen einer freien Stelle ----------
+const A = ctx.__FP_PLUS__.antippen;
+
+test("defaults: angetippte Uhrzeit, halbe Stunde, spät abends bis 23:59", () => {
+  const now = new Date(2026, 6, 1, 14, 20);
+  const d = plain(E.defaults(now, new Date(2026, 6, 3), 14.5));
+  assert.deepEqual([d.date, d.from, d.to], ["2026-07-03", "14:30", "15:30"]);
+  const late = plain(E.defaults(now, new Date(2026, 6, 3), 23.5));
+  assert.deepEqual([late.from, late.to], ["23:30", "23:59"]);
+});
+
+test("defaults: vergangener Tag bekommt 9–10 Uhr an diesem Tag (nicht heute)", () => {
+  const d = plain(E.defaults(new Date(2026, 6, 10, 14, 20), new Date(2026, 6, 3)));
+  assert.deepEqual([d.date, d.from, d.to], ["2026-07-03", "09:00", "10:00"]);
+});
+
+test("Woche: freie Zellen bekommen Person und Tag, ausgeblendete und andere Elemente nicht", () => {
+  const row = (band) => `<div class="wrow now" style="x"><div class="dcell">d</div>${band ? '<div class="band" style="grid-column:2 / -1">b</div>' : ""}<div class="pcell" style="--c:red"></div><div class="pcell hid"></div><div class="pcell" style="--c:blue"></div></div>`;
+  const out = A.markWeek(`<div class="week"><div class="wbody">${row(true)}<div class="kwsep"></div>${row(false)}</div></div>`, new Date(2026, 6, 5));
+  const slots = [...out.matchAll(/data-fpp-key="([^"]+)" data-fpp-day="([^"]+)"/g)].map((m) => `${m[1]}@${m[2]}`);
+  assert.deepEqual(slots, ["familie@2026-07-05", "p0@2026-07-05", "p2@2026-07-05", "p0@2026-07-06", "p2@2026-07-06"]);
+  assert.match(out, /<div class="pcell hid"><\/div>/);
+});
+
+test("Tag: Spalten bekommen Schlüssel und erste Stunde; passt die Anzahl nicht, bleibt alles unverändert", () => {
+  const html = `<div class="hours"><div class="hr" style="height:60px"><span>07:00</span></div></div><div class="tcol" style="a"></div><div class="tcol" style="b"></div>`;
+  const out = A.markDay(html, "2026-07-05", ["familie", "p1"]);
+  assert.match(out, /<div class="tcol" data-act="fpp-slot" data-fpp-key="familie" data-fpp-day="2026-07-05" data-fpp-h0="7"/);
+  assert.match(out, /data-fpp-key="p1"/);
+  assert.equal(A.markDay(html, "2026-07-05", ["familie"]), html);
+});
+
+test("Antippen: Upstream-Ankerstellen in Woche und Tag vorhanden", () => {
+  assert.match(UPSTREAM_SRC, /rows \+= `<div class="wrow /);
+  assert.match(UPSTREAM_SRC, /return `<div class="pcell hid"><\/div>`/);
+  assert.match(UPSTREAM_SRC, /return `<div class="pcell" style="--c:\$\{p\.farbe\}">/);
+  assert.match(UPSTREAM_SRC, /<div class="band" style="grid-column:2 \/ -1">/);
+  assert.match(UPSTREAM_SRC, /<div class="hr" style="height:\$\{PX\}px"><span>\$\{pad\(h\)\}:00<\/span>/);
+  assert.match(UPSTREAM_SRC, /const colsDef = \[\.\.\.\(this\._cals\(fam\.kalender\)\.length \? \[\{ key: "familie"[^\n]*all\.filter\(\(p\) => !this\._hidden\.has\(p\.name\)\)/, "Upstream-Spalten der Tagesansicht geändert – keys in 22-antippen anpassen");
+});
