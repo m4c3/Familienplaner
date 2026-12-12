@@ -454,3 +454,30 @@ test("Kopfzeile mit langem Datum und 33°: alles hat Platz", async () => {
   }
   assert.deepEqual(bad, []);
 });
+
+test("Handy: Zeitraum und Blättern in einer Zeile, Ansicht darunter, kein einzelner Umbruch", async () => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  const bad = [];
+  for (const kompakt of [false, true]) for (const view of ["woche", "tag", "monat"]) {
+    await page.goto(PAGE + "?viele=1" + (kompakt ? "&kompakt=1" : ""));
+    await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+    await page.reload();
+    await page.locator('[data-act="fpp-new"]').waitFor();
+    const r = await page.evaluate(() => {
+      const nav = document.querySelector("familienplaner-card").shadowRoot.querySelector(".hd .nav");
+      const b = (s) => nav.querySelector(s).getBoundingClientRect();
+      const range = b(".range"), pager = b(".pager"), seg = b(".seg"), n = nav.getBoundingClientRect();
+      return { range: [range.top, range.bottom], pager: [pager.top, pager.bottom, pager.right], seg: [seg.top, seg.left, seg.right], nav: [n.left, n.right] };
+    });
+    const tag = `${view}${kompakt ? " kompakt" : ""}`;
+    // Blättern auf Höhe des Zeitraums, rechtsbündig
+    if (r.pager[1] < r.range[0] || r.pager[0] > r.range[1]) bad.push(`${tag}: Blättern nicht neben dem Zeitraum`);
+    if (Math.abs(r.pager[2] - r.nav[1]) > 1) bad.push(`${tag}: Blättern nicht rechtsbündig`);
+    // Ansicht darunter, volle Breite
+    if (r.seg[0] < Math.max(r.pager[1], r.range[1]) - 1) bad.push(`${tag}: Tag/Woche/Monat nicht darunter`);
+    if (Math.abs(r.seg[1] - r.nav[0]) > 1 || Math.abs(r.seg[2] - r.nav[1]) > 1) bad.push(`${tag}: Tag/Woche/Monat nicht in voller Breite`);
+    if (view !== "monat") await page.locator("familienplaner-card .hd").screenshot({ path: SHOTS + `24-handy-navigation-${view}${kompakt ? "-kompakt" : ""}.png` });
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  assert.deepEqual(bad, []);
+});
