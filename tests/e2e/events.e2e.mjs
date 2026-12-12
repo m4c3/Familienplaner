@@ -285,6 +285,12 @@ test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", a
   await p.reload();
   await p.locator('[data-act="ev"]', { hasText: "Yoga" }).first().waitFor();
   const r0 = await p.locator(".range").innerText();
+  // Referenz: einmal «weiter» per Pfeil, dann zurück zu heute
+  await p.locator('[data-act="next"]').tap();
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
+  const r1 = await p.locator(".range").innerText();
+  await p.locator('[data-act="heute"]').tap();
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0);
   // echter Touch-Wisch über die Wochenansicht (von rechts nach links = weiter)
   const box = await p.locator(".main").boundingBox();
   const y = box.y + box.height / 2;
@@ -294,6 +300,8 @@ test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", a
   for (let i = 1; i <= 6; i++) await touch("touchMove", box.x + box.width * (0.8 - i * 0.1));
   await touch("touchEnd");
   await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator(".range").innerText(), r1, "Wisch hat nicht genau einen Schritt geblättert");
   // danach ein normales Tippen auf «Heute» – darf nicht verschluckt werden
   await p.waitForTimeout(600);
   await p.locator('[data-act="heute"]').tap();
