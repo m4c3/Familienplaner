@@ -207,3 +207,22 @@ test("Kompakt: upstream hängt den Abfall-Hinweis ans Ende der Kopfzeile, Datum 
   assert.match(m[0], /<\/header>\s*\$\{this\._alertBar\(\)\}`;\s*\n    \}/);
   assert.match(m[0], /<div class="date">/);
 });
+
+// ---------- Navigation ----------
+test("Navigation: Pfeile um «Heute», Anker existiert upstream", () => {
+  const N = ctx.__FP_PLUS__.nav;
+  assert.match(UPSTREAM_SRC, N.PAGER_RE, "Upstream-Pager geändert – PAGER_RE anpassen");
+  const html = '<div class="pager">\n  <button class="today" data-act="heute">Heute</button>\n</div>';
+  const out = N.injectArrows(html, { prev: "Zurück", next: "Weiter" }, true);
+  assert.ok(out.indexOf('data-act="prev"') < out.indexOf('data-act="heute"'));
+  assert.ok(out.indexOf('data-act="heute"') < out.indexOf('data-act="next"'));
+  assert.match(out, /data-act="prev"[^>]*disabled/);
+  assert.doesNotMatch(N.injectArrows(html, { prev: "", next: "" }, false), /disabled/);
+  assert.equal(N.injectArrows("<div></div>", { prev: "", next: "" }, false), "<div></div>");
+});
+
+test("Navigation: upstream wertet prev/next aus und setzt nach Wischen _swiped", () => {
+  assert.match(UPSTREAM_SRC, /case "prev": case "next": this\._go\(/);
+  assert.match(UPSTREAM_SRC, /this\._swiped = true; this\._go\(/);
+  assert.match(UPSTREAM_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
+});
