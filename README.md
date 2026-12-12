@@ -2,6 +2,35 @@
 
 🇩🇪 [Deutsche Version](README.de.md)
 
+> ## Familienplaner Plus – this fork
+>
+> This fork of [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner) contains the complete original card and adds a few features. Everything below still applies, including the configuration.
+>
+> **New**
+>
+> - **Add events in the planner:** "Event" button in the header. Title, for whom (family or person), calendar (if the person has several writable ones), all day or with times, location and note. The event goes straight into the real calendar, e.g. Google, Local Calendar or CalDAV.
+> - **Edit and delete events:** tap an event → "Edit" or "Delete" (with confirmation). Switching to another person moves the event to their calendar (created there, deleted here, with a notice).
+> - **Only what the calendar allows:** editing only appears if the calendar supports it in Home Assistant (attribute `supported_features`: 1 = create, 2 = delete, 4 = update, 7 = all). Read-only calendars show a notice. For recurring events a change applies to that one occurrence only.
+> - **Arrows** ‹ › next to "Today". Swiping now works reliably on touch screens too.
+> - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
+> - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
+>
+> **Installation with HACS**
+>
+> 1. Remove the original card in HACS if installed. Both at once don't work together. Dashboards and configuration are kept.
+> 2. HACS → ⋮ → "Custom repositories" → `https://github.com/m4c3/Familienplaner`, type "Dashboard".
+> 3. Install "Familienplaner Plus" and reload the browser or app.
+>
+> The card type stays `custom:familienplaner-card`. New option:
+>
+> ```yaml
+> type: custom:familienplaner-card
+> kompakt: true   # optional, default: false
+> ```
+>
+> Changes: [CHANGELOG.md](CHANGELOG.md) · License as the original: PolyForm Noncommercial 1.0.0.
+
+
 A touch-friendly week planner for the whole family, made for a wall tablet or touch display. Calendars per person, meal plan, shopping list, chores and a star reward system the kids can use on their own.
 
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5?style=for-the-badge)](https://hacs.xyz)

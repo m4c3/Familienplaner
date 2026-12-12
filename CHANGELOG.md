@@ -13,6 +13,12 @@
 - Deutsch und Englisch, helles und dunkles Design.
 - Termin-Dialog kompakt: alle Personen in einer Zeile, Ort/Notiz einklappbar, «Speichern» immer sichtbar.
 - **Kompakte Ansicht** mit `kompakt: true` in der Karten-Konfiguration: Termine einzeilig («15:00 Kino»), Abfall-Hinweis als kleines Schild unter dem Datum, flachere Kopfzeile (Wetter ohne Heute/Morgen-Details, kleinere Knöpfe). Ohne die Option bleibt das Original-Design.
+- **Blättern mit Pfeilen** ‹ › neben «Heute».
+- README: Abschnitt «Familienplaner Plus» mit den neuen Funktionen und der Installation (Deutsch und Englisch).
+
+### Fehlerbehebungen
+- **Handys:** Mit dem zusätzlichen Knopf «Termin» war die Kopfzeile auf ~412 px breiten Handys (Pixel 9/10a) zu breit, und die ganze Seite rutschte seitlich. Die Knöpfe zeigen dort jetzt nur ihr Symbol, das Wetter steht ohne Beschreibung.
+- **Wischen am Touchscreen:** Der Browser brach die Geste oft ab, sodass nicht geblättert wurde. Außerdem verschluckte die Karte nach einem Wisch das nächste Tippen. Beides ist behoben (Browsertest mit echten Touch-Ereignissen).
 
 ## 2.0.0-alpha.1
 
