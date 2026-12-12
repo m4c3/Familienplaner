@@ -21,6 +21,7 @@
 - **Wischen am Touchscreen:** Der Browser brach die Geste oft ab, sodass nicht geblättert wurde. Außerdem verschluckte die Karte nach einem Wisch das nächste Tippen. Beides ist behoben (Browsertest mit echten Touch-Ereignissen).
 - **Handys:** Die Kacheln unter dem Kalender (Notiz, Bald, Einkauf, Sterne) wurden in drei schmale Spalten gequetscht, wenn es Sterne, aber keine Ämtli gibt. Das war ein Fehler im Original. Jetzt stehen sie untereinander in voller Breite. «Essen planen» in der Datumsspalte erscheint auf Handys nur als Symbol statt umgebrochen als «Es-sen…».
 - **Handys:** Die Kreise um die Initialen über den Kalendern wirkten oval, und bei grosser Android-Schrift ragte die Scheibe unten aus dem Ring. Ring und Scheibe kommen jetzt aus einem Element mit fester Lage, unabhängig von Schriftgrösse und Pixeldichte.
+- **Handys:** Bei langem Datum («Donnerstag, 24. September») und zweistelliger Temperatur schob sich das Wetter über das Datum. Jetzt bricht das Datum um (Browsertest mit 33° und Vorhersage bei 360–1280 px).
 
 ## 2.0.0-alpha.1
 
