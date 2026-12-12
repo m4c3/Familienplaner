@@ -12,12 +12,12 @@
 <script src="../../dist/familienplaner-plus.js"></script>
 <script>
   const q = new URLSearchParams(location.search);
+  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → upstream-Kachel «tileonly»)
+  const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
   // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
   const mehr = q.get("viele") ? [
     sterne({ name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false }, "counter.sterne_leonie"),
   ] : [];
-  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → upstream-Kachel «tileonly»)
-  const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
   const card = document.createElement("familienplaner-card");
   card.setConfig({
     personen: [
