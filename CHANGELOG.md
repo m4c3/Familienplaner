@@ -27,6 +27,8 @@
 - **Handys:** Lange Wörter in schmalen Terminen («Projektwoche», «Nachtschicht») ragten über den Kasten hinaus und in den Nachbartermin. Jetzt werden sie getrennt.
 - **Tagesansicht:** Bei kurzen Terminen (z. B. 30 Minuten) war die Uhrzeit angeschnitten. Jetzt stehen Titel und Uhrzeit in einer Zeile; ist der Termin dafür zu schmal, nur der Titel.
 - **Termin-Dialog:** Heisst der Kalender wie die Person, steht dort nur noch der Name statt «Mama · Mama».
+- **Kinderansicht (Handy):** «Belohnung wählen» unter dem Geschenk wurde am rechten Rand abgeschnitten (Fehler im Original). Jetzt rechtsbündig am Geschenk.
+- **Essen im dunklen Design:** «✨ Woche füllen» war dunkel auf dunklem Grund kaum lesbar (Fehler im Original).
 
 ## 2.0.0-alpha.1
 

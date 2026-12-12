@@ -554,3 +554,42 @@ test("Termin-Dialog: Kalender gleich benannt wie Person → nur der Name; kurze 
   }
   await page.evaluate(() => localStorage.removeItem("fp-view"));
 });
+
+test("Kinderansicht auf dem Handy: «Belohnung wählen» bleibt im Sternenweg", async () => {
+  const bad = [];
+  for (const [w, h] of [[360, 640], [412, 915], [800, 1280], [1280, 860]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(PAGE + "?sterne=1&listen=1");
+    await page.locator('[data-act="kidview"]').first().waitFor();
+    await page.locator('[data-act="kidview"]').first().click();
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const root = document.querySelector("familienplaner-card").shadowRoot;
+      const t = root.querySelector(".wboard .wpt"), b = root.querySelector(".wboard");
+      if (!t) return null;
+      const a = t.getBoundingClientRect(), c = b.getBoundingClientRect();
+      return { text: t.textContent, out: Math.round(Math.max(a.right - c.right, c.left - a.left)) };
+    });
+    assert.ok(r, `${w}px: Sternenweg nicht gefunden`);
+    if (r.out > 0) bad.push(`${w}px: «${r.text}» ragt ${r.out} px aus dem Sternenweg`);
+    if (w <= 412) await shot(`27-kinderansicht-${w}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("Essen im dunklen Design: Hauptknöpfe gut lesbar", async () => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto(PAGE + "?dunkel=dunkel&listen=1");
+  await page.locator('[data-act="essen"]').click();
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return [...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll("#kid .btn:not(.ghost)")].map((el) => {
+      const cs = getComputedStyle(el), a = lum(cs.color), b = lum(cs.backgroundColor);
+      return { text: el.textContent.trim(), k: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(1) };
+    });
+  });
+  assert.ok(r.length, "kein Hauptknopf gefunden");
+  for (const x of r) assert.ok(x.k >= 4.5, `«${x.text}»: Kontrast ${x.k}:1`);
+  await shot("28-essen-dunkel");
+});
