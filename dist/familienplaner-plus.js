@@ -5233,9 +5233,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     } catch (err) { console.warn("Familienplaner Plus: Navigation", err); return html; }
   });
 
-  // Wann hat die Karte zuletzt geblättert (egal ob durch upstream oder uns)?
+  // Zähler statt Zeitstempel: hat die Karte seit Beginn des Wischs schon geblättert (upstream oder Pfeil)?
   P.patch("_go", (orig) => function (...args) {
-    this._fppLastGo = Date.now();
+    this._fppGoCount = (this._fppGoCount || 0) + 1;
     return orig.apply(this, args);
   });
 
@@ -5254,17 +5254,17 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     let st = null;
     root.addEventListener("touchstart", (e) => {
       const t = e.touches[0];
-      st = e.touches.length === 1 && e.target.closest?.(".main") && !e.target.closest("input,textarea,select") ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+      st = e.touches.length === 1 && e.target.closest?.(".main") && !e.target.closest("input,textarea,select") ? { x: t.clientX, y: t.clientY, t: Date.now(), go: this._fppGoCount || 0 } : null;
     }, { passive: true });
     root.addEventListener("touchcancel", () => { st = null; }, { passive: true });
     root.addEventListener("touchend", (e) => {
       if (!st) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - st.x, dy = t.clientY - st.y, dt = Date.now() - st.t;
-      const start = st.t;
+      const go0 = st.go;
       st = null;
       if (!isSwipe(dx, dy, dt)) return;
-      if ((this._fppLastGo || 0) >= start) return; // upstream hat diesen Wisch schon erkannt
+      if ((this._fppGoCount || 0) !== go0) return; // upstream hat diesen Wisch schon erkannt
       this._swiped = true; // ein evtl. folgender click soll nicht als Tippen zählen
       this._go(dx < 0 ? 1 : -1);
       resetSwiped(this);
