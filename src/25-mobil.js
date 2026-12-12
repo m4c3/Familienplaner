@@ -28,7 +28,7 @@
     .hoch .nav .range { grid-area:range; }
     .hoch .nav .pager { grid-area:pager; }
     .hoch .nav .seg { grid-area:seg; display:flex; }
-    .hoch .nav .seg button { flex:1; }
+    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
     /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
        «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
     .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
