@@ -4888,9 +4888,18 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     return orig.call(this, e);
   });
 
+  const sameName = (a, b) => String(a).trim().toLocaleLowerCase() === String(b).trim().toLocaleLowerCase();
+
   // ---------- Bestehender Termin: Bearbeiten / Löschen ----------
   P.patch("_openEvent", (orig) => function (e, key) {
     orig.call(this, e, key);
+    // «Mama · Mama»: heisst der Kalender wie die Person, nur den Namen zeigen
+    try {
+      const c = this._config, who = key === "familie" ? c.familie : c.personen[+String(key).slice(1)];
+      const calName = this._hass.states[e.cal]?.attributes?.friendly_name || e.cal;
+      const row = this.shadowRoot.querySelector('#modal .dlg-b ha-icon[icon="mdi:calendar-account"]')?.parentElement;
+      if (row && who?.name && sameName(who.name, calName)) row.lastChild.textContent = who.name;
+    } catch (err) { /* Anzeige wie upstream */ }
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");
@@ -5311,9 +5320,23 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
 // unlesbar). Hier werden die Spuren pro Gruppe sich wirklich überschneidender Termine neu verteilt.
 // Grundlage sind die von upstream berechneten Positionen (top/height in px, inkl. Mindesthöhe), damit sich
 // auch kurze Termine, die nur optisch überlappen, nicht verdecken.
+// Kurze Termine (bis ~40 px hoch, z. B. 30 Minuten): Titel und Uhrzeit untereinander passten nicht,
+// die Uhrzeit wurde angeschnitten. Sie bekommen «fpp-kurz»: Titel und Uhrzeit in einer Zeile,
+// bei zu wenig Breite nur der Titel.
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active) return;
+
+  const KURZ = 40;
+  const STYLE = `
+  .tev.fpp-kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; }
+  .tev.fpp-kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .tev.fpp-kurz .tm { white-space:nowrap; flex:none; }
+  /* zu schmal für Titel und Uhrzeit (Handy, Überschneidung): nur der Titel, die Uhrzeit steht im Dialog */
+  .tev.fpp-kurz { container-type:inline-size; }
+  @container (max-width: 130px) { .tev.fpp-kurz .tm { display:none; } }
+  `;
+  const kurz = (pre, hgt) => (+hgt <= KURZ ? pre.replace('class="tev', 'class="tev fpp-kurz') : pre);
 
   const TEV_RE = /(<button class="tev[^"]*"[^>]*?style=")top:([\d.]+)px;height:([\d.]+)px;left:calc\([^)]*\);width:calc\([^)]*\)/g;
 
@@ -5322,7 +5345,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     const evs = [];
     col.replace(TEV_RE, (m, pre, top, hgt) => { evs.push({ top: +top, end: +top + +hgt }); return m; });
     if (evs.length < 2) {
-      return col.replace(TEV_RE, (m, pre, top, hgt) => `${pre}top:${top}px;height:${hgt}px;left:calc(0% + 2px);width:calc(100% - 4px)`);
+      return col.replace(TEV_RE, (m, pre, top, hgt) => `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(0% + 2px);width:calc(100% - 4px)`);
     }
     // Reihenfolge wie upstream (nach Beginn), Gruppen = transitiv überlappende Termine
     const order = evs.map((e, i) => i).sort((a, b) => evs[a].top - evs[b].top || a - b);
@@ -5341,7 +5364,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     let k = 0;
     return col.replace(TEV_RE, (m, pre, top, hgt) => {
       const { lane, n } = evs[k++];
-      return `${pre}top:${top}px;height:${hgt}px;left:calc(${(lane / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)`;
+      return `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(${(lane / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)`;
     });
   };
   const relane = (html) => html.split('<div class="tcol"').map((c, i) => (i ? relaneCol(c) : c)).join('<div class="tcol"');
@@ -5349,6 +5372,20 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
   P.patch("_dayView", (orig) => function (...args) {
     const html = orig.apply(this, args);
     try { return relane(html); } catch (e) { return html; }
+  });
+
+  P.patch("_draw", (orig) => function (...args) {
+    const r = orig.apply(this, args);
+    try {
+      const root = this.shadowRoot;
+      if (root && !root.getElementById("fpp-tag")) {
+        const st = document.createElement("style");
+        st.id = "fpp-tag";
+        st.textContent = STYLE;
+        root.appendChild(st);
+      }
+    } catch (err) { console.warn("Familienplaner Plus: Tagesansicht", err); }
+    return r;
   });
 
   P.tagspuren = { relane, TEV_RE };

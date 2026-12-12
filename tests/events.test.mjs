@@ -252,3 +252,9 @@ test("Tagesansicht: anderes HTML bleibt unverändert", () => {
   const html = `<div class="day"><div class="adcell"><button class="ev">ganztags</button></div></div>`;
   assert.equal(T.relane(html), html);
 });
+
+test("Tagesansicht: kurze Termine (≤ 40 px) bekommen fpp-kurz, längere nicht", () => {
+  const out = T.relane(`<div class="tcol">${tev(0, 27)}${tev(100, 57)}</div>`);
+  assert.equal((out.match(/class="tev fpp-kurz/g) || []).length, 1);
+  assert.match(out, /class="tev fpp-kurz [^"]*" data-act="ev" style="top:0px;height:27px/);
+});

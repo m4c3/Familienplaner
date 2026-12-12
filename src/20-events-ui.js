@@ -110,9 +110,18 @@
     return orig.call(this, e);
   });
 
+  const sameName = (a, b) => String(a).trim().toLocaleLowerCase() === String(b).trim().toLocaleLowerCase();
+
   // ---------- Bestehender Termin: Bearbeiten / Löschen ----------
   P.patch("_openEvent", (orig) => function (e, key) {
     orig.call(this, e, key);
+    // «Mama · Mama»: heisst der Kalender wie die Person, nur den Namen zeigen
+    try {
+      const c = this._config, who = key === "familie" ? c.familie : c.personen[+String(key).slice(1)];
+      const calName = this._hass.states[e.cal]?.attributes?.friendly_name || e.cal;
+      const row = this.shadowRoot.querySelector('#modal .dlg-b ha-icon[icon="mdi:calendar-account"]')?.parentElement;
+      if (row && who?.name && sameName(who.name, calName)) row.lastChild.textContent = who.name;
+    } catch (err) { /* Anzeige wie upstream */ }
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");

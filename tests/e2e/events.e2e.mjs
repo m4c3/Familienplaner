@@ -519,3 +519,38 @@ test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur �
   await page.evaluate(() => localStorage.removeItem("fp-view"));
   assert.deepEqual(bad, []);
 });
+
+test("Termin-Dialog: Kalender gleich benannt wie Person → nur der Name; kurze Termine zeigen die Uhrzeit ganz", async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(PAGE + "?voll=1");
+  await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await page.reload();
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  const row = () => page.locator('#modal .dlg-b .row', { has: page.locator('ha-icon[icon="mdi:calendar-account"]') }).innerText();
+  await chip("Yoga").click();
+  assert.equal((await row()).trim(), "Mama");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+  await page.locator('.ev', { hasText: "Meeting" }).first().click();
+  assert.equal((await row()).trim(), "Papa · Papa Arbeit");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+
+  for (const [w, h] of [[1920, 1080], [412, 915]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => localStorage.setItem("fp-view", "tag"));
+    await page.reload();
+    await page.locator('[data-act="fpp-new"]').waitFor();
+    const r = await page.evaluate(() => {
+      const root = document.querySelector("familienplaner-card").shadowRoot;
+      const ev = [...root.querySelectorAll(".tev")].find((x) => x.textContent.includes("Telefonat"));
+      const b = ev.getBoundingClientRect(), tm = ev.querySelector(".tm").getBoundingClientRect(), tt = ev.querySelector(".tt").getBoundingClientRect();
+      const tmHidden = getComputedStyle(ev.querySelector(".tm")).display === "none";
+      return { kurz: ev.classList.contains("fpp-kurz"), tmHidden, tmIn: tmHidden || tm.bottom <= b.bottom + 0.5 && tm.top >= b.top - 0.5, ttIn: tt.bottom <= b.bottom + 0.5, h: b.height };
+    });
+    assert.ok(r.kurz, `${w}px: Telefonat (30 min) nicht als kurz markiert`);
+    if (w === 1920) assert.ok(!r.tmHidden, "breit genug: Uhrzeit sollte sichtbar sein");
+    assert.ok(r.tmIn && r.ttIn, `${w}px: Text im kurzen Termin angeschnitten (${JSON.stringify(r)})`);
+    await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector(".tev.fpp-kurz").scrollIntoView({ block: "center" }));
+    await shot(`26-kurzer-termin-${w}`);
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+});
