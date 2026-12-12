@@ -37,9 +37,12 @@
   :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
   :host([kompakt]) .band { padding:5px 6px 0; }
   :host([kompakt]) .wrow { min-height:56px; }
+  /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
   @media (max-width: 700px) {
-    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { padding:4px 6px; font-size:12px; gap:4px; }
+    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
+    :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
     :host([kompakt]) .ev .tm { font-size:11px; }
+    :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   }
   `;
 

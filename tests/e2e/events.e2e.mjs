@@ -235,3 +235,25 @@ test("Kompakt hochkant (Tablet)", async () => {
   await chip("Yoga").waitFor();
   await shot("16-normal-hochkant");
 });
+
+// Pixel 9 / Pixel 10a: ~412 px breit. Nichts darf breiter als der Bildschirm werden.
+for (const kompakt of [false, true]) {
+  test(`Handy 412 px${kompakt ? " kompakt" : ""}: keine Ansicht breiter als der Bildschirm`, async () => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    for (const view of ["woche", "tag", "monat"]) {
+      await page.goto(PAGE + "?viele=1" + (kompakt ? "&kompakt=1" : ""));
+      await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+      await page.reload();
+      await page.locator('[data-act="fpp-new"]').waitFor();
+      await shot(`17-handy-${view}${kompakt ? "-kompakt" : ""}`);
+      const w = await page.evaluate(() => {
+        const r = document.querySelector("familienplaner-card").shadowRoot;
+        const wide = [...r.querySelectorAll(".hd *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.className || el.tagName);
+        return { doc: document.documentElement.scrollWidth, vw: innerWidth, header: wide.slice(0, 5) };
+      });
+      assert.ok(w.doc <= w.vw, `${view}: Seite ${w.doc} px breit bei ${w.vw} px Bildschirm`);
+      assert.deepEqual(w.header, [], `${view}: Kopfzeile ragt rechts hinaus`);
+    }
+    await page.evaluate(() => localStorage.removeItem("fp-view"));
+  });
+}

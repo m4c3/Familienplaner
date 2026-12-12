@@ -5055,6 +5055,51 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
 
   P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT };
 })();
+// ---- src/25-mobil.js ----
+// Familienplaner Plus – schmale Bildschirme (Handys bis 700 px), immer aktiv.
+// Mit dem zusätzlichen Knopf «Termin» wurde die Kopfzeile auf Handys (z. B. Pixel 9, ~412 px)
+// breiter als der Bildschirm: die ganze Karte rutschte seitlich. Hier: Knöpfe nur mit Symbol,
+// Wetter ohne Beschreibung, und nichts darf breiter als die Karte werden.
+(() => {
+  const P = globalThis.__FP_PLUS__;
+  if (!P || !P.active) return;
+
+  const STYLE = `
+  @media (max-width: 700px) {
+    .fp { max-width:100%; overflow-x:hidden; }
+    .hd { min-width:0; }
+    .hd > * { min-width:0; }
+    .wx { gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
+    .wxbox { gap:6px; margin-right:0; }
+    .wxt .cond { display:none; }
+    .homebtn, .homebtn.wide { width:46px; min-width:46px; height:46px; padding:0; border-radius:14px; flex:none; }
+    .homebtn span { display:none; }
+    .homebtn ha-icon { --mdc-icon-size:26px; }
+    .wx .homebtn + .homebtn { margin-left:0; }
+    /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
+    :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
+  }
+  @media (max-width: 380px) {
+    .wxbox { display:none; }
+  }
+  `;
+
+  P.patch("_draw", (orig) => function (...args) {
+    const r = orig.apply(this, args);
+    try {
+      const root = this.shadowRoot;
+      if (root && !root.getElementById("fpp-mobil")) {
+        const st = document.createElement("style");
+        st.id = "fpp-mobil";
+        st.textContent = STYLE;
+        root.appendChild(st);
+      }
+    } catch (err) { console.warn("Familienplaner Plus: mobil", err); }
+    return r;
+  });
+
+  P.mobil = { STYLE };
+})();
 // ---- src/30-kompakt.js ----
 // Familienplaner Plus – kompakte Darstellung («kompakt: true» in der Karten-Konfiguration).
 // Ohne die Option bleibt alles wie upstream. Umgesetzt über ein Attribut am Karten-Element
@@ -5095,9 +5140,12 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
   :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
   :host([kompakt]) .band { padding:5px 6px 0; }
   :host([kompakt]) .wrow { min-height:56px; }
+  /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
   @media (max-width: 700px) {
-    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { padding:4px 6px; font-size:12px; gap:4px; }
+    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
+    :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
     :host([kompakt]) .ev .tm { font-size:11px; }
+    :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   }
   `;
 
