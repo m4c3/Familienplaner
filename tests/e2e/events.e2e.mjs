@@ -308,3 +308,27 @@ test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", a
   await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0, { timeout: 3000 });
   await ctx2.close();
 });
+
+test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", async () => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await page.goto(PAGE + "?viele=1&sterne=1");
+  await chip("Yoga").waitFor();
+  const r = await page.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const side = root.querySelector(".side");
+    const tiles = [...side.children].filter((el) => el.getBoundingClientRect().width > 0);
+    return {
+      cls: side.className,
+      narrow: tiles.filter((el) => el.getBoundingClientRect().width < innerWidth * 0.8).map((el) => `${el.className} ${Math.round(el.getBoundingClientRect().width)}px`),
+      mealText: [...root.querySelectorAll(".dcell .meal.empty span")].some((s) => s.getBoundingClientRect().width > 0),
+      doc: document.documentElement.scrollWidth,
+    };
+  });
+  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Ämtli» zeigen");
+  assert.deepEqual(r.narrow, [], "schmale Kacheln");
+  assert.equal(r.mealText, false, "«Essen planen» in der Datumsspalte nur als Symbol");
+  assert.ok(r.doc <= 412);
+  await page.locator(".side").scrollIntoViewIfNeeded();
+  await shot("19-handy-kacheln");
+});

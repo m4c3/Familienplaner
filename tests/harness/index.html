@@ -14,14 +14,16 @@
   const q = new URLSearchParams(location.search);
   // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
   const mehr = q.get("viele") ? [
-    { name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false },
+    sterne({ name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false }, "counter.sterne_leonie"),
   ] : [];
+  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → upstream-Kachel «tileonly»)
+  const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
   const card = document.createElement("familienplaner-card");
   card.setConfig({
     personen: [
       { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: false },
       { name: "Papa", farbe: "#e8590c", kalender: ["calendar.papa", "calendar.papa_arbeit"], bilder: false },
-      { name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false },
+      sterne({ name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false }, "counter.sterne_kind"),
       ...mehr,
     ],
     familie: { name: "Familie", farbe: "#1971c2", kalender: ["calendar.familie"] },
