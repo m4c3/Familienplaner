@@ -332,3 +332,27 @@ test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", as
   await page.locator(".side").scrollIntoViewIfNeeded();
   await shot("19-handy-kacheln");
 });
+
+// Avatar-Kreise über den Spalten müssen rund bleiben (Rückmeldung: oval)
+test("Avatar-Kreise sind rund (Desktop, Tablet, Handy; Woche und Tag; normal und kompakt)", async () => {
+  const bad = [];
+  for (const [w, h] of [[1280, 860], [800, 1280], [412, 915]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const view of ["woche", "tag"]) {
+      for (const kompakt of [false, true]) {
+        await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+        await page.goto(PAGE + "?viele=1" + (kompakt ? "&kompakt=1" : ""));
+        await page.locator('[data-act="fpp-new"]').waitFor();
+        await page.waitForTimeout(300);
+        const rings = await page.evaluate(() => [...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll(".av .ring")].map((r) => {
+          const a = r.getBoundingClientRect(), i = r.querySelector(".ini, img")?.getBoundingClientRect();
+          return { name: r.parentElement.querySelector(".nm")?.textContent, w: +a.width.toFixed(1), h: +a.height.toFixed(1), iw: i ? +i.width.toFixed(1) : null, ih: i ? +i.height.toFixed(1) : null };
+        }));
+        for (const r of rings) if (Math.abs(r.w - r.h) > 1 || (r.iw != null && Math.abs(r.iw - r.ih) > 1)) bad.push(`${w}px ${view}${kompakt ? " kompakt" : ""} ${r.name}: Ring ${r.w}×${r.h}, innen ${r.iw}×${r.ih}`);
+        if (w === 412) await shot(`20-avatare-${view}${kompakt ? "-kompakt" : ""}`);
+      }
+    }
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  assert.deepEqual(bad, []);
+});
