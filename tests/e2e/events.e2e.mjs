@@ -405,3 +405,46 @@ test("Avatar-Kreise bei grosser Android-Schrift: Scheibe bleibt im Ring", async 
   await page.evaluate(() => localStorage.removeItem("fp-view"));
   assert.deepEqual(bad, []);
 });
+
+// Längster Fall in der Kopfzeile: «Donnerstag, 24. September», 33°, «Gewitter mit Regen», Vorhersage mit Regen.
+test("Kopfzeile mit langem Datum und 33°: alles hat Platz", async () => {
+  const bad = [];
+  for (const [w, h] of [[1280, 860], [1024, 768], [800, 1280], [412, 915], [360, 780]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: "de-DE", timezoneId: "Europe/Berlin" });
+    const p = await ctx.newPage();
+    await p.clock.setFixedTime(new Date(2026, 8, 24, 16, 0));
+    for (const kompakt of [false, true]) for (const view of ["woche", "tag", "monat"]) {
+      await p.goto(PAGE + "?viele=1&heiss=1" + (kompakt ? "&kompakt=1" : ""));
+      await p.evaluate((v) => localStorage.setItem("fp-view", v), view);
+      await p.reload();
+      await p.locator('[data-act="fpp-new"]').waitFor();
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => {
+        const root = document.querySelector("familienplaner-card").shadowRoot;
+        const hd = root.querySelector(".hd"), out = [];
+        const box = (el) => el.getBoundingClientRect();
+        // Nichts ragt aus dem Bildschirm, kein Text wird abgeschnitten
+        for (const el of hd.querySelectorAll("*")) {
+          const b = box(el);
+          if (b.width && b.right > innerWidth + 1) out.push(`${el.className || el.tagName} ragt rechts hinaus`);
+          if (b.width && el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.push(`${el.className || el.tagName} abgeschnitten («${el.textContent.trim()}»)`);
+        }
+        // Die drei Blöcke überlappen sich nicht
+        const parts = [".when", ".nav", ".wx"].map((s) => hd.querySelector(s)).filter(Boolean).map(box).filter((b) => b.width);
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+          const a = parts[i], c = parts[j];
+          if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(`Blöcke ${i} und ${j} überlappen`);
+        }
+        const date = hd.querySelector(".date");
+        const t = hd.querySelector(".wxt .t");
+        return { out, doc: document.documentElement.scrollWidth, date: date?.textContent, temp: t && getComputedStyle(t).display !== "none" ? t.textContent : "(ausgeblendet)" };
+      });
+      if (r.doc > w) r.out.push(`Seite ${r.doc} px breit`);
+      for (const o of r.out) bad.push(`${w}px ${view}${kompakt ? " kompakt" : ""}: ${o}`);
+      if (view === "woche" || (view === "tag" && w <= 412)) await p.screenshot({ path: SHOTS + `23-kopf-heiss-${w}-${view}${kompakt ? "-kompakt" : ""}.png`, clip: { x: 0, y: 0, width: w, height: Math.min(h, 260) } });
+      if (view === "woche" && !kompakt) console.log(`${w}px: Datum «${r.date}», Temperatur ${r.temp}`);
+    }
+    await ctx.close();
+  }
+  assert.deepEqual(bad, []);
+});
