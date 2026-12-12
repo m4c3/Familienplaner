@@ -380,3 +380,28 @@ test("Avatar-Kreise: dunkles Design, Pixel-9-Pixeldichte, innerer Kreis mittig",
   await ctx3.close();
   assert.deepEqual(bad, []);
 });
+
+test("Avatar-Kreise bei grosser Android-Schrift: Scheibe bleibt im Ring", async () => {
+  // Die Companion-App übernimmt die Android-Schriftgrösse (Text-Zoom). Nachgestellt mit grösserer Initiale.
+  await page.setViewportSize({ width: 412, height: 915 });
+  const bad = [];
+  for (const view of ["woche", "tag"]) {
+    await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+    await page.goto(PAGE + "?viele=1&dunkel=dunkel");
+    await page.locator('[data-act="fpp-new"]').waitFor();
+    const rings = await page.evaluate(() => {
+      const root = document.querySelector("familienplaner-card").shadowRoot;
+      const st = document.createElement("style");
+      st.textContent = ".av .ini { font-size:40px !important; line-height:1.4 !important; }";
+      root.appendChild(st);
+      return [...root.querySelectorAll(".av .ring")].map((r) => {
+        const a = r.getBoundingClientRect(), i = r.querySelector(".ini, img").getBoundingClientRect();
+        return { name: r.parentElement.querySelector(".nm")?.textContent, ring: [a.width, a.height].map(Math.round), disc: [i.width, i.height].map(Math.round), out: Math.max(a.left - i.left, a.top - i.top, i.right - a.right, i.bottom - a.bottom) };
+      });
+    });
+    for (const r of rings) if (r.out > 0.5 || Math.abs(r.disc[0] - r.disc[1]) > 1) bad.push(`${view} ${r.name}: Ring ${r.ring.join("×")}, Scheibe ${r.disc.join("×")}, ragt ${r.out.toFixed(1)} px heraus`);
+    await page.screenshot({ path: SHOTS + `22-avatare-grosse-schrift-${view}.png`, clip: { x: 0, y: 150, width: 412, height: 260 } });
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  assert.deepEqual(bad, []);
+});

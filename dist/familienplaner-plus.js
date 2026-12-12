@@ -5056,7 +5056,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
   P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT };
 })();
 // ---- src/25-mobil.js ----
-// Familienplaner Plus – schmale Bildschirme (Handys bis 700 px), immer aktiv.
+// Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
 // Mit dem zusätzlichen Knopf «Termin» wurde die Kopfzeile auf Handys (z. B. Pixel 9, ~412 px)
 // breiter als der Bildschirm: die ganze Karte rutschte seitlich. Hier: Knöpfe nur mit Symbol,
 // Wetter ohne Beschreibung, und nichts darf breiter als die Karte werden.
@@ -5084,6 +5084,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.1","upstream":"1.17.0"};
     /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
     :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
   }
+  /* Avatar-Kreise: upstream zeichnet den farbigen Ring als Hintergrund des äusseren Elements und die
+     Scheibe als inneres Element. Auf Handys mit krummer Pixeldichte (Pixel 9: 2,625) runden beide
+     unterschiedlich, der Ring wirkt einseitig dick und oval (ausgeblendete Personen nicht: deren Filter
+     erzwingt eine eigene Ebene). Hier kommen Ring und Scheibe aus einem Element: Scheibe + Schatten-Ring.
+     Die Scheibe liegt absolut im Ring, damit grosse Android-Schrift (Companion-App) sie nicht streckt. */
+  .av .ring { position:relative; padding:0; background:transparent !important; }
+  .av .ring > img, .av .ring > .ini { position:absolute; inset:3px; width:auto; height:auto; line-height:1; overflow:hidden; box-shadow:0 0 0 3px var(--c); }
+  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
+  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
+  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
   @media (max-width: 380px) {
     .wxbox { display:none; }
   }
