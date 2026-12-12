@@ -22,6 +22,13 @@
        im Hochformat seine volle Textbreite, das Wetter rutscht dann darüber. Wetter zuerst, Datum bricht um. */
     .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
     :host([kompakt]) .when .al { white-space:normal; }
+    /* Navigation: mit den Pfeilen passen Zeitraum, Tag/Woche/Monat und Blättern nicht in eine Zeile,
+       «‹ Heute ›» rutschte allein in eine zweite. Zeile 1: Zeitraum + Blättern, Zeile 2: Ansicht in voller Breite. */
+    .hoch .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"range pager" "seg seg"; gap:10px 10px; align-items:center; }
+    .hoch .nav .range { grid-area:range; }
+    .hoch .nav .pager { grid-area:pager; }
+    .hoch .nav .seg { grid-area:seg; display:flex; }
+    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
     /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
        «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
     .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
