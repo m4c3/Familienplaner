@@ -18,6 +18,10 @@
     .homebtn span { display:none; }
     .homebtn ha-icon { --mdc-icon-size:26px; }
     .wx .homebtn + .homebtn { margin-left:0; }
+    /* Langes Datum («Donnerstag, 24. September») und zweistellige Temperatur: upstream gibt dem Datum
+       im Hochformat seine volle Textbreite, das Wetter rutscht dann darüber. Wetter zuerst, Datum bricht um. */
+    .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
+    :host([kompakt]) .when .al { white-space:normal; }
     /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
        «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
     .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }

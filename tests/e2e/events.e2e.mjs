@@ -435,6 +435,12 @@ test("Kopfzeile mit langem Datum und 33°: alles hat Platz", async () => {
           const a = parts[i], c = parts[j];
           if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(`Blöcke ${i} und ${j} überlappen`);
         }
+        // Inhalt von Datum/Uhr reicht nicht ins Wetter hinein
+        const wx = hd.querySelector(".wx"), wb = wx && box(wx);
+        for (const el of hd.querySelectorAll(".when *")) {
+          const b = box(el);
+          if (wb && b.width && b.left < wb.right - 1 && wb.left < b.right - 1 && b.top < wb.bottom - 1 && wb.top < b.bottom - 1) out.push(`${el.className || el.tagName} reicht ins Wetter`);
+        }
         const date = hd.querySelector(".date");
         const t = hd.querySelector(".wxt .t");
         return { out, doc: document.documentElement.scrollWidth, date: date?.textContent, temp: t && getComputedStyle(t).display !== "none" ? t.textContent : "(ausgeblendet)" };
