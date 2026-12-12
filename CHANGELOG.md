@@ -23,6 +23,8 @@
 - **Handys:** Die Kreise um die Initialen über den Kalendern wirkten oval, und bei grosser Android-Schrift ragte die Scheibe unten aus dem Ring. Ring und Scheibe kommen jetzt aus einem Element mit fester Lage, unabhängig von Schriftgrösse und Pixeldichte.
 - **Handys:** Bei langem Datum («Donnerstag, 24. September») und zweistelliger Temperatur schob sich das Wetter über das Datum. Jetzt bricht das Datum um (Browsertest mit 33° und Vorhersage bei 360–1280 px).
 - **Handys:** Mit den Pfeilen rutschte «‹ Heute ›» allein in eine eigene Zeile. Jetzt stehen Zeitraum und Blättern oben nebeneinander, Tag/Woche/Monat darunter in voller Breite.
+- **Tagesansicht:** Überschnitten sich zwei Termine einer Person, wurden *alle* Termine dieser Person am Tag halb so schmal (Fehler im Original, auf Handys unlesbar: «Zah…»). Jetzt teilen sich nur die Termine den Platz, die sich wirklich überschneiden.
+- **Handys:** Lange Wörter in schmalen Terminen («Projektwoche», «Nachtschicht») ragten über den Kasten hinaus und in den Nachbartermin. Jetzt werden sie getrennt.
 
 ## 2.0.0-alpha.1
 

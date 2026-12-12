@@ -29,6 +29,10 @@
     .hoch .nav .pager { grid-area:pager; }
     .hoch .nav .seg { grid-area:seg; display:flex; }
     .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
+    /* Termine in schmalen Personenspalten: lange Wörter («Projektwoche») liefen über den Kasten hinaus
+       und in den Nachbartermin. Jetzt Silbentrennung bzw. Umbruch im Wort, nichts ragt hinaus. */
+    .ev { overflow:hidden; }
+    .ev .tt, .ev .txt, .tev .tt { max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
     /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
        «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
     .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }

@@ -226,3 +226,29 @@ test("Navigation: upstream wertet prev/next aus und setzt nach Wischen _swiped",
   assert.match(UPSTREAM_SRC, /this\._swiped = true; this\._go\(/);
   assert.match(UPSTREAM_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
 });
+
+// ---------- Tagesansicht: Spuren je Überlappungsgruppe ----------
+const T = ctx.__FP_PLUS__.tagspuren;
+const tev = (top, hgt, lanes = "50% + 2px", w = "50% - 4px") => `<button class="tev " data-act="ev" style="top:${top}px;height:${hgt}px;left:calc(${lanes});width:calc(${w})">x</button>`;
+const geo = (html) => [...html.matchAll(/left:calc\(([\d.]+)% \+ 2px\);width:calc\(([\d.]+)% - 4px\)/g)].map((m) => [+(+m[1]).toFixed(2), +(+m[2]).toFixed(2)]);
+
+test("Tagesansicht: Upstream-Markup der Termine passt zum Muster", () => {
+  assert.match(UPSTREAM_SRC, /<button class="tev \$\{[^`]*style="top:\$\{top\}px;height:\$\{hgt\}px;left:calc\(\$\{\(l \/ n\) \* 100\}% \+ 2px\);width:calc\(\$\{100 \/ n\}% - 4px\)/, "Upstream-Tagesansicht geändert – TEV_RE anpassen");
+  assert.match(UPSTREAM_SRC, /<div class="tcol"/);
+});
+
+test("Tagesansicht: Termin allein am Morgen volle Breite, nur der überlappende Abend halbiert", () => {
+  const html = `<div class="tcol" style="--c:red">${tev(60, 87, "0% + 2px")}${tev(660, 57, "0% + 2px")}${tev(720, 117, "0% + 2px")}${tev(750, 27)}</div>`;
+  assert.deepEqual(geo(T.relane(html)), [[0, 100], [0, 100], [0, 50], [50, 50]]);
+});
+
+test("Tagesansicht: Spalten unabhängig, drei Überlappende in drei Spuren, Kette zählt als eine Gruppe", () => {
+  const a = `<div class="tcol">${tev(0, 100)}${tev(10, 100)}${tev(20, 100)}</div>`;
+  const b = `<div class="tcol">${tev(0, 60)}${tev(50, 60)}${tev(100, 60)}</div>`;
+  assert.deepEqual(geo(T.relane(a + b)), [[0, 33.33], [33.33, 33.33], [66.67, 33.33], [0, 50], [50, 50], [0, 50]]);
+});
+
+test("Tagesansicht: anderes HTML bleibt unverändert", () => {
+  const html = `<div class="day"><div class="adcell"><button class="ev">ganztags</button></div></div>`;
+  assert.equal(T.relane(html), html);
+});
