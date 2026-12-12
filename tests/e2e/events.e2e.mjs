@@ -257,3 +257,54 @@ for (const kompakt of [false, true]) {
     await page.evaluate(() => localStorage.removeItem("fp-view"));
   });
 }
+
+// ---------- Blättern: Pfeile und Wischen ----------
+const range = () => page.locator(".range").innerText();
+
+test("Pfeile: weiter und zurück, «zurück» bei heute ausgegraut", async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await page.goto(PAGE);
+  await chip("Yoga").waitFor();
+  const r0 = await range();
+  assert.equal(await page.locator('[data-act="prev"]').isDisabled(), true);
+  await page.locator('[data-act="next"]').click();
+  await page.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
+  assert.equal(await page.locator('[data-act="prev"]').isDisabled(), false);
+  await shot("18-pfeile");
+  await page.locator('[data-act="prev"]').click();
+  await page.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0);
+});
+
+test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", async () => {
+  const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx2.newPage();
+  await p.clock.setFixedTime(new Date(2026, 11, 8, 16, 0));
+  await p.goto(PAGE);
+  await p.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await p.reload();
+  await p.locator('[data-act="ev"]', { hasText: "Yoga" }).first().waitFor();
+  const r0 = await p.locator(".range").innerText();
+  // Referenz: einmal «weiter» per Pfeil, dann zurück zu heute
+  await p.locator('[data-act="next"]').tap();
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
+  const r1 = await p.locator(".range").innerText();
+  await p.locator('[data-act="heute"]').tap();
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0);
+  // echter Touch-Wisch über die Wochenansicht (von rechts nach links = weiter)
+  const box = await p.locator(".main").boundingBox();
+  const y = box.y + box.height / 2;
+  const cdp = await ctx2.newCDPSession(p);
+  const touch = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await touch("touchStart", box.x + box.width * 0.8);
+  for (let i = 1; i <= 6; i++) await touch("touchMove", box.x + box.width * (0.8 - i * 0.1));
+  await touch("touchEnd");
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator(".range").innerText(), r1, "Wisch hat nicht genau einen Schritt geblättert");
+  // danach ein normales Tippen auf «Heute» – darf nicht verschluckt werden
+  await p.waitForTimeout(600);
+  await p.locator('[data-act="heute"]').tap();
+  await p.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0, { timeout: 3000 });
+  await ctx2.close();
+});
