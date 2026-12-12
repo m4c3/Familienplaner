@@ -40,7 +40,15 @@
   states["counter.sterne_kind"] = { entity_id: "counter.sterne_kind", state: "3", attributes: { friendly_name: "Sterne Kind" } };
   states["counter.sterne_leonie"] = { entity_id: "counter.sterne_leonie", state: "0", attributes: { friendly_name: "Sterne Konstantin" } };
   states["sensor.abfall"] = { entity_id: "sensor.abfall", state: ymd(day(1, 0)), attributes: { termine: [{ d: ymd(day(1, 0)), t: "Grüngut" }] } };
-  states["weather.home"] = { entity_id: "weather.home", state: "partlycloudy", attributes: { friendly_name: "Wetter", temperature: 3 } };
+  // ?heiss=1: längster Wettertext, zweistellige Temperatur und Vorhersage mit Regen (Platztest)
+  const heiss = new URLSearchParams(location.search).get("heiss");
+  states["weather.home"] = heiss
+    ? { entity_id: "weather.home", state: "lightning-rainy", attributes: { friendly_name: "Wetter", temperature: 33 } }
+    : { entity_id: "weather.home", state: "partlycloudy", attributes: { friendly_name: "Wetter", temperature: 3 } };
+  const forecast = heiss ? [
+    { datetime: day(0, 12).toISOString(), condition: "lightning-rainy", temperature: 35, templow: 22, precipitation: 12.5 },
+    { datetime: day(1, 12).toISOString(), condition: "sunny", temperature: 34, templow: 21 },
+  ] : [];
 
   window.__calls = [];
   window.__store = store;
@@ -52,7 +60,7 @@
     user: { is_admin: true, name: "Test" },
     language: "de",
     locale: { language: "de" },
-    connection: { subscribeMessage: async () => () => {} },
+    connection: { subscribeMessage: async (cb, msg) => { if (msg?.type === "weather/subscribe_forecast" && forecast.length) setTimeout(() => cb({ forecast }), 0); return () => {}; } },
     async callApi(method, path) {
       const m = /^calendars\/([^?]+)\?start=([^&]+)&end=(.+)$/.exec(path);
       if (method === "GET" && m) {
