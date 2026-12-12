@@ -481,3 +481,41 @@ test("Handy: Zeitraum und Blättern in einer Zeile, Ansicht darunter, kein einze
   await page.evaluate(() => localStorage.removeItem("fp-view"));
   assert.deepEqual(bad, []);
 });
+
+test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur Überlappende schmal", async () => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  const bad = [];
+  for (const kompakt of [false, true]) for (const view of ["woche", "tag"]) {
+    await page.goto(PAGE + "?voll=1&viele=1" + (kompakt ? "&kompakt=1" : ""));
+    await page.evaluate((v) => localStorage.setItem("fp-view", v), view);
+    await page.reload();
+    await page.locator('[data-act="fpp-new"]').waitFor();
+    await page.waitForTimeout(200);
+    const r = await page.evaluate(() => {
+      const root = document.querySelector("familienplaner-card").shadowRoot, out = [], w = {};
+      for (const ev of root.querySelectorAll(".ev, .tev")) {
+        const b = ev.getBoundingClientRect();
+        for (const t of ev.querySelectorAll(".tt, .tm")) {
+          const s = t.getBoundingClientRect();
+          if (s.width && s.right > b.right + 1) out.push(`«${t.textContent.trim()}» ragt ${Math.round(s.right - b.right)} px aus dem Termin`);
+        }
+      }
+      for (const ev of root.querySelectorAll(".tev")) {
+        const col = ev.parentElement.getBoundingClientRect();
+        w[ev.querySelector(".tt").textContent.trim()] = Math.round((ev.getBoundingClientRect().width / col.width) * 100);
+      }
+      return { out, w };
+    });
+    const tag = `${view}${kompakt ? " kompakt" : ""}`;
+    for (const o of r.out) bad.push(`${tag}: ${o}`);
+    if (view === "tag") {
+      const z = Object.entries(r.w).find(([k]) => k.startsWith("Zahnarzt"))?.[1];
+      if (!(z > 85)) bad.push(`${tag}: Zahnarzt nur ${z} % der Spalte breit`);
+      if (!(r.w.Yoga > 85)) bad.push(`${tag}: Yoga nur ${r.w.Yoga} % breit`);
+      if (!(r.w.Elternabend < 55 && r.w.Telefonat < 55)) bad.push(`${tag}: Elternabend/Telefonat überlappen, sollten halb breit sein (${r.w.Elternabend} %, ${r.w.Telefonat} %)`);
+    }
+    await shot(`25-handy-voll-${view}${kompakt ? "-kompakt" : ""}`);
+  }
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  assert.deepEqual(bad, []);
+});

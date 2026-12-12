@@ -27,6 +27,22 @@
     "calendar.essensplan": [],
     "calendar.leonie": [],
   };
+  // ?voll=1: volle Woche für Platztests (überlappend, lange Titel, mehrtägig, über Mitternacht, viele an einem Tag)
+  if (new URLSearchParams(location.search).get("voll")) {
+    const t = (cal, summary, a, b, extra = {}) => store[cal].push({ uid: "v" + store[cal].length + cal, summary, start: { dateTime: iso(a) }, end: { dateTime: iso(b) }, ...extra });
+    const g = (cal, summary, a, b) => store[cal].push({ uid: "g" + store[cal].length + cal, summary, start: { date: ymd(day(a, 0)) }, end: { date: ymd(day(b, 0)) } });
+    t("calendar.mama", "Zahnarzt Dr. Sonnenschein-Mustermann, Kontrolle und professionelle Zahnreinigung", day(0, 8), day(0, 9, 30), { location: "Praxis am Marktplatz 12, 3. Stock links", description: "Versichertenkarte mitnehmen" });
+    t("calendar.mama", "Elternabend", day(0, 19), day(0, 21));
+    t("calendar.mama", "Telefonat", day(0, 19, 30), day(0, 20));
+    for (let h = 7; h < 20; h += 2) t("calendar.papa", `Termin ${h} Uhr`, day(1, h), day(1, h + 1));
+    t("calendar.papa", "Nachtschicht", day(2, 22), day(3, 6));
+    t("calendar.kind", "Kindergeburtstag bei Maximilian-Alexander", day(3, 14), day(3, 17, 30));
+    g("calendar.familie", "Sommerferien an der Ostsee mit Oma und Opa", 2, 9);
+    g("calendar.kind", "Projektwoche", 0, 5);
+    t("calendar.leonie", "Klavier", day(4, 16), day(4, 16, 45));
+    t("calendar.familie", "Abendessen mit Nachbarn", day(4, 18), day(4, 22));
+    t("calendar.mama", "Übernachtung", day(5, 0), day(5, 23, 59));
+  }
   const toRest = (ev) => ({ ...ev });
   const fromWs = (e, uid) => ({
     uid, summary: e.summary, location: e.location, description: e.description,
