@@ -356,3 +356,27 @@ test("Avatar-Kreise sind rund (Desktop, Tablet, Handy; Woche und Tag; normal und
   await page.evaluate(() => localStorage.removeItem("fp-view"));
   assert.deepEqual(bad, []);
 });
+
+test("Avatar-Kreise: dunkles Design, Pixel-9-Pixeldichte, innerer Kreis mittig", async () => {
+  const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx3.newPage();
+  await p.clock.setFixedTime(new Date(2026, 11, 8, 16, 0));
+  const bad = [];
+  for (const view of ["woche", "tag"]) {
+    for (const kompakt of [false, true]) {
+      await p.goto(PAGE);
+      await p.evaluate((v) => localStorage.setItem("fp-view", v), view);
+      await p.goto(PAGE + "?viele=1&dunkel=dunkel" + (kompakt ? "&kompakt=1" : ""));
+      await p.locator('[data-act="fpp-new"]').waitFor();
+      await p.waitForTimeout(300);
+      const rings = await p.evaluate(() => [...document.querySelector("familienplaner-card").shadowRoot.querySelectorAll(".av .ring")].map((r) => {
+        const a = r.getBoundingClientRect(), i = r.querySelector(".ini, img")?.getBoundingClientRect();
+        return { name: r.parentElement.querySelector(".nm")?.textContent, w: a.width, h: a.height, dx: i ? (i.left + i.width / 2) - (a.left + a.width / 2) : 0, dy: i ? (i.top + i.height / 2) - (a.top + a.height / 2) : 0 };
+      }));
+      for (const r of rings) if (Math.abs(r.w - r.h) > 1 || Math.abs(r.dx) > 1 || Math.abs(r.dy) > 1) bad.push(`${view}${kompakt ? " kompakt" : ""} ${r.name}: ${r.w.toFixed(1)}×${r.h.toFixed(1)}, Versatz ${r.dx.toFixed(1)}/${r.dy.toFixed(1)}`);
+      await p.screenshot({ path: SHOTS + `21-avatare-dunkel-${view}${kompakt ? "-kompakt" : ""}.png`, clip: { x: 0, y: 150, width: 412, height: 260 } });
+    }
+  }
+  await ctx3.close();
+  assert.deepEqual(bad, []);
+});
