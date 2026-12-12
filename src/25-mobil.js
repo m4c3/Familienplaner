@@ -51,6 +51,11 @@
   .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
   .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
   .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
+  /* Kinderansicht, Sternenweg: «Belohnung wählen» steht zentriert unter dem Geschenk am rechten Rand und
+     wurde auf Handys abgeschnitten. Bei schmalem Brett rechtsbündig am Geschenk, lange Texte brechen um. */
+  @container (max-width: 640px) {
+    .wpt { left:auto; right:0; transform:none; text-align:right; white-space:normal; width:max-content; max-width:46cqw; }
+  }
   @media (max-width: 380px) {
     .wxbox { display:none; }
   }

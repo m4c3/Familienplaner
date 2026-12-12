@@ -66,6 +66,11 @@
     { datetime: day(1, 12).toISOString(), condition: "sunny", temperature: 34, templow: 21 },
   ] : [];
 
+  // ?listen=1: To-do-Liste «Planer Bilder» (upstream speichert dort Fotos, Farben, Belohnungen, Essen …)
+  const todos = { "todo.planer_bilder": [] };
+  if (new URLSearchParams(location.search).get("listen")) states["todo.planer_bilder"] = { entity_id: "todo.planer_bilder", state: "0", attributes: { friendly_name: "Planer Bilder" } };
+  window.__todos = todos;
+
   window.__calls = [];
   window.__store = store;
   window.__failNext = null; // z. B. "calendar/event/delete" → nächster Aufruf dieses Typs schlägt fehl
@@ -86,7 +91,16 @@
       }
       return [];
     },
-    async callService() { return {}; },
+    async callService(domain, service, data = {}, target = {}) {
+      window.__calls.push({ type: `${domain}.${service}`, data, target });
+      const list = domain === "todo" && todos[target.entity_id];
+      if (!list) return {};
+      const find = (k) => list.find((i) => i.uid === k || i.summary === k);
+      if (service === "add_item") list.push({ uid: "t" + uidSeq++, summary: data.item, description: data.description, status: "needs_action" });
+      if (service === "update_item") { const i = find(data.item); if (i) Object.assign(i, data.rename ? { summary: data.rename } : {}, "description" in data ? { description: data.description } : {}, data.status ? { status: data.status } : {}); }
+      if (service === "remove_item") { for (const k of [].concat(data.item)) { const i = list.indexOf(find(k)); if (i >= 0) list.splice(i, 1); } }
+      return {};
+    },
     async callWS(msg) {
       window.__calls.push(JSON.parse(JSON.stringify(msg)));
       if (window.__failNext && window.__failNext === msg.type) { window.__failNext = null; throw { code: "unknown_error", message: "Server sagt nein" }; }
@@ -95,7 +109,7 @@
         case "calendar/event/create": list.push(fromWs(msg.event, "n" + uidSeq++)); return null;
         case "calendar/event/update": { const i = list.findIndex((x) => x.uid === msg.uid); if (i < 0) throw { message: "not found" }; list[i] = { ...fromWs(msg.event, msg.uid), recurrence_id: list[i].recurrence_id }; return null; }
         case "calendar/event/delete": { const i = list.findIndex((x) => x.uid === msg.uid); if (i < 0) throw { message: "not found" }; list.splice(i, 1); return null; }
-        case "todo/item/list": return { items: [] };
+        case "todo/item/list": return { items: JSON.parse(JSON.stringify(todos[msg.entity_id] || [])) };
         default: return {};
       }
     },
