@@ -19,6 +19,7 @@
 - Kalender schreiben nur über die HA-WebSocket-API (`calendar/event/create|update|delete`). Bearbeiten nur anbieten, wenn `supported_features` der Entität es meldet (1 = anlegen, 2 = löschen, 4 = ändern). Nichts annehmen, was eine bestimmte Integration angeblich kann.
 - Keine Laufzeit-Abhängigkeiten, Vanilla JS wie upstream. Unit-Tests mit `node:test` ohne Pakete (`npm test`); Browsertests mit Playwright als einziger Entwicklungs-Abhängigkeit (`npm run e2e`, Testseite `tests/harness/` mit simuliertem hass, Bildschirmfotos als CI-Artefakt). Die CI nutzt das Playwright-Container-Image; beim Update von Playwright Version in `package.json` und Image-Tag in `ci.yml` gemeinsam ändern.
 - Neue Oberflächentexte: Deutsch und Englisch in der Erweiterung selbst (das Upstream-Wörterbuch ist nicht erreichbar).
+- README: Fork-Funktionen nur im Block «Familienplaner Plus» direkt unter dem Titel von `README.de.md` und `README.md` beschreiben, den Rest wie upstream lassen (konfliktarme Merges). Neue Funktionen dort und im CHANGELOG ergänzen.
 
 ## Sicherheit und Daten
 - Benutzereingaben beim Rendern immer escapen (wie upstream mit `esc`).

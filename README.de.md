@@ -2,6 +2,35 @@
 
 🇬🇧 [English version](README.md)
 
+> ## Familienplaner Plus – dieser Fork
+>
+> Dieser Fork von [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner) enthält die komplette Original-Karte und ergänzt sie um ein paar Funktionen. Alles weiter unten gilt unverändert, auch die Konfiguration.
+>
+> **Neu**
+>
+> - **Termine im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls die Person mehrere beschreibbare hat), ganztägig oder mit Uhrzeit, Ort und Notiz. Der Termin landet direkt im echten Kalender, z. B. in Google, Local Calendar oder CalDAV.
+> - **Termine bearbeiten und löschen:** Termin antippen → «Bearbeiten» oder «Löschen» (mit Rückfrage). Ein Wechsel zu einer anderen Person verschiebt den Termin in deren Kalender (neu anlegen + alt löschen, mit Hinweis).
+> - **Nur, was der Kalender erlaubt:** Bearbeiten erscheint nur, wenn der Kalender es in Home Assistant unterstützt (Attribut `supported_features`: 1 = anlegen, 2 = löschen, 4 = ändern, 7 = alles). Schreibgeschützte Kalender zeigen einen Hinweis. Bei Serienterminen gilt eine Änderung nur für den einen Termin.
+> - **Blättern mit Pfeilen** ‹ › neben «Heute». Wischen funktioniert jetzt zuverlässig auch am Touchscreen.
+> - **Handys:** Das Dashboard passt in die Breite (z. B. Pixel 9). Die Knöpfe oben zeigen auf schmalen Bildschirmen nur ihr Symbol.
+> - **Kompakte Ansicht** (optional): `kompakt: true` in der Karten-Konfiguration. Termine stehen einzeilig («15:00 Kino»), der Abfall-Hinweis erscheint als kleines Schild unter dem Datum, die Kopfzeile wird flacher. So passen deutlich mehr Tage auf den Bildschirm.
+>
+> **Installation über HACS**
+>
+> 1. Eine bereits installierte Original-Karte in HACS entfernen. Beide gleichzeitig vertragen sich nicht. Dashboards und Konfiguration bleiben erhalten.
+> 2. HACS → ⋮ → «Benutzerdefinierte Repositories» → `https://github.com/m4c3/Familienplaner`, Typ «Dashboard».
+> 3. «Familienplaner Plus» installieren und den Browser bzw. die App neu laden.
+>
+> Der Karten-Typ bleibt `custom:familienplaner-card`. Neue Option:
+>
+> ```yaml
+> type: custom:familienplaner-card
+> kompakt: true   # optional, Standard: false
+> ```
+>
+> Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0.
+
+
 Ein Wochenplaner für die ganze Familie, gemacht für ein Wandtablet oder Touchdisplay im Hochformat.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/Waechti)
