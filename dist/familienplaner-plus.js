@@ -4632,7 +4632,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -4904,6 +4904,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   });
 
   P.patch("_click", (orig) => function (e) {
+    if (this._fppBusy) return;
     const el = e?.target?.closest?.("[data-act]");
     if (el && el.dataset.act === "fpp-new" && !this._lpFired && !this._swiped) {
       const day = this._view === "tag" ? this._anchor : null;
@@ -4916,6 +4917,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
 
   // ---------- Bestehender Termin: Bearbeiten / Löschen ----------
   P.patch("_openEvent", (orig) => function (e, key) {
+    if (this._fppBusy) return;
     orig.call(this, e, key);
     // «Mama · Mama»: heisst der Kalender wie die Person, nur den Namen zeigen
     try {
@@ -4943,10 +4945,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     return orig.apply(this, args);
   });
   P.patch("_modalClick", (orig) => function (...args) {
-    if (this._fppBusy) return;
-    return orig.apply(this, args);
-  });
-  P.patch("_openEvent", (orig) => function (...args) {
     if (this._fppBusy) return;
     return orig.apply(this, args);
   });
@@ -5129,6 +5127,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     card._mh = {
       ok: async (el) => {
         if (card._fppBusy) return;
+        if (!E.permissions(card._hass, e).del) {
+          const f = card.shadowRoot.querySelector("#modal .flash");
+          if (f) f.textContent = t.readOnly;
+          return;
+        }
         card._fppBusy = true; el.disabled = true;
         try {
           for (const op of E.planDelete(e)) await card._hass.callWS(op);
@@ -5492,6 +5495,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
 
   // Zähler statt Zeitstempel: hat die Karte seit Beginn des Wischs schon geblättert (upstream oder Pfeil)?
   P.patch("_go", (orig) => function (...args) {
+    if (this._fppBusy) return;
     this._fppGoCount = (this._fppGoCount || 0) + 1;
     return orig.apply(this, args);
   });
@@ -5607,4 +5611,51 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   });
 
   P.tagspuren = { relane, TEV_RE };
+})();
+// ---- src/50-kalenderbilder.js ----
+// Globaler Schalter nur für Kalenderbilder. Die gemeinsam genutzte Bilderliste,
+// Personenfotos, Sternenweg und Essensbilder bleiben unverändert.
+(() => {
+  const P = globalThis.__FP_PLUS__;
+  if (!P || !P.active) return;
+  const enabled = card => card._config?.kalenderbilder !== false;
+  const stripLongPress = html => html.replace(/ data-lp="bild"/g, "");
+  // _bildFor wird auch für Belohnungen verwendet. Nur innerhalb der synchronen
+  // Kalenderdarstellung bzw. des Termindialogs unterdrücken, nicht global.
+  function withoutEventImages(card, fn) {
+    const before = card._fppNoEventImages;
+    card._fppNoEventImages = true;
+    try { return fn(); }
+    finally { card._fppNoEventImages = before; }
+  }
+  P.patch("_bildFor", orig => function (...args) {
+    return this._fppNoEventImages ? null : orig.apply(this, args);
+  });
+  P.patch("_chip", orig => function (event, color, opts) {
+    if (enabled(this)) return orig.call(this, event, color, opts);
+    return stripLongPress(orig.call(this, event, color, { ...opts, pic: false }));
+  });
+  P.patch("_dayView", orig => function (...args) {
+    if (enabled(this)) return orig.apply(this, args);
+    return stripLongPress(withoutEventImages(this, () => orig.apply(this, args)));
+  });
+  P.patch("_openEvent", orig => function (...args) {
+    if (this._fppBusy) return;
+    if (enabled(this)) return orig.apply(this, args);
+    const result = withoutEventImages(this, () => orig.apply(this, args));
+    this.shadowRoot?.querySelector('#modal [data-m="bild"]')?.remove();
+    if (this._mh) delete this._mh.bild;
+    return result;
+  });
+  P.patch("_openBild", orig => function (...args) {
+    if (enabled(this) && !this._fppBusy) return orig.apply(this, args);
+  });
+  P.patch("_longPress", orig => function (el) {
+    if (el?.dataset?.lp === "bild" && (!enabled(this) || this._fppBusy)) {
+      this._lpFired = false;
+      return;
+    }
+    return orig.call(this, el);
+  });
+  P.kalenderbilder = { enabled, stripLongPress };
 })();

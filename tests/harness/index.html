@@ -21,7 +21,7 @@
   const card = document.createElement("familienplaner-card");
   card.setConfig({
     personen: [
-      { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: false },
+      { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: !!q.get("bilder") },
       { name: "Papa", farbe: "#e8590c", kalender: ["calendar.papa", "calendar.papa_arbeit"], bilder: false },
       sterne({ name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false }, "counter.sterne_kind"),
       ...mehr,
@@ -33,6 +33,7 @@
     abfall: "sensor.abfall",
     wetter: "weather.home",
     kompakt: !!q.get("kompakt"),
+    kalenderbilder: !q.has("ohnebilder"),
     dunkel: q.get("dunkel") || "hell",
     sprache: q.get("sprache") || "de",
   });

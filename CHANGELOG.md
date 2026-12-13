@@ -5,6 +5,9 @@
 
 ## Unreleased
 
+- Globaler Schalter `kalenderbilder: false` für Terminbilder und Bildzuweisung, ohne Personenfotos oder Belohnungen abzuschalten.
+- Doppelte Dialog-Absicherung vereinfacht; Navigation und Bilddialog während Schreibvorgängen gesperrt; Löschrechte unmittelbar vor dem Löschen erneut geprüft.
+
 - Doppelte Uhrzeiten bei der Winterzeitumstellung erfordern eine eindeutige Offset-Auswahl; bestehende Termine behalten ihren Offset. Die lokale Anzeigezeitzone wird im Formular genannt.
 
 - Kalenderdatum und Uhrzeit strikt validieren, Termine über Mitternacht zulassen, ganztägige Dauer bei Zeitumstellung erhalten.

@@ -317,3 +317,11 @@ test("Winterzeit: doppelte lokale Uhrzeit braucht expliziten Offset", () => {
   assert.equal(E.buildEvent(x).error, "errAmbiguous");
   for (const fromChoice of choices) assert.equal(E.buildEvent({...x,fromChoice}).event.dtstart,fromChoice);
 });
+
+test("Kalenderbilder sind standardmäßig aktiv und nur explizites false schaltet ab", () => {
+  const K = ctx.__FP_PLUS__.kalenderbilder;
+  assert.equal(K.enabled({_config:{}}), true);
+  assert.equal(K.enabled({_config:{kalenderbilder:true}}), true);
+  assert.equal(K.enabled({_config:{kalenderbilder:false}}), false);
+  assert.equal(K.stripLongPress('<button data-lp="bild">X</button><button data-lp="foto">Y</button>'), '<button>X</button><button data-lp="foto">Y</button>');
+});
