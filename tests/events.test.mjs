@@ -279,7 +279,7 @@ test("Woche: freie Zellen bekommen Person und Tag, ausgeblendete und andere Elem
   const row = (band) => `<div class="wrow now" style="x"><div class="dcell">d</div>${band ? '<div class="band" style="grid-column:2 / -1">b</div>' : ""}<div class="pcell" style="--c:red"></div><div class="pcell hid"></div><div class="pcell" style="--c:blue"></div></div>`;
   const out = A.markWeek(`<div class="week"><div class="wbody">${row(true)}<div class="kwsep"></div>${row(false)}</div></div>`, new Date(2026, 6, 5));
   const slots = [...out.matchAll(/data-fpp-key="([^"]+)" data-fpp-day="([^"]+)"/g)].map((m) => `${m[1]}@${m[2]}`);
-  assert.deepEqual(slots, ["familie@2026-07-05", "p0@2026-07-05", "p2@2026-07-05", "p0@2026-07-06", "p2@2026-07-06"]);
+  assert.deepEqual(slots, ["tag@2026-07-05", "familie@2026-07-05", "p0@2026-07-05", "p2@2026-07-05", "tag@2026-07-06", "p0@2026-07-06", "p2@2026-07-06"]);
   assert.match(out, /<div class="pcell hid"><\/div>/);
 });
 
@@ -296,6 +296,7 @@ test("Antippen: Upstream-Ankerstellen in Woche und Tag vorhanden", () => {
   assert.match(UPSTREAM_SRC, /return `<div class="pcell hid"><\/div>`/);
   assert.match(UPSTREAM_SRC, /return `<div class="pcell" style="--c:\$\{p\.farbe\}">/);
   assert.match(UPSTREAM_SRC, /<div class="band" style="grid-column:2 \/ -1">/);
+  assert.match(UPSTREAM_SRC, /<div class="dcell" style="grid-row:/);
   assert.match(UPSTREAM_SRC, /<div class="hr" style="height:\$\{PX\}px"><span>\$\{pad\(h\)\}:00<\/span>/);
   assert.match(UPSTREAM_SRC, /const colsDef = \[\.\.\.\(this\._cals\(fam\.kalender\)\.length \? \[\{ key: "familie"[^\n]*all\.filter\(\(p\) => !this\._hidden\.has\(p\.name\)\)/, "Upstream-Spalten der Tagesansicht geändert – keys in 22-antippen anpassen");
 });

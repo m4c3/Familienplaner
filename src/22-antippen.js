@@ -1,6 +1,7 @@
 // Familienplaner Plus – Termin durch Antippen einer freien Stelle anlegen.
 // Woche: freie Fläche in der Spalte einer Person (bzw. im Familienband) → «Neuer Termin» für diese
-// Person und diesen Tag. Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
+// Person und diesen Tag. Die Datumszelle links → Familientermin an diesem Tag (das Familienband gibt
+// es upstream nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
 // Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
 // upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
 (() => {
@@ -18,6 +19,7 @@
       if (!k) return row;
       const day = E.ymd(addDays(start, k - 1));
       let i = 0;
+      row = row.replace('<div class="dcell"', (m) => `${m}${slot("tag", day)}`);
       row = row.replace(/<div class="pcell( hid)?"/g, (m, hid) => (hid ? (i++, m) : `${m}${slot("p" + i++, day)}`));
       return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m}${slot("familie", day)}`);
     }).join('<div class="wrow ');
@@ -51,8 +53,12 @@
     const el = e?.target?.closest?.("[data-act]");
     if (!el || el.dataset.act !== "fpp-slot") return orig.call(this, e);
     if (this._lpFired || this._swiped) return orig.call(this, e);
-    const key = el.dataset.fppKey;
-    if (!E.targets(this).some((t) => t.key === key)) return; // nicht beschreibbar
+    const targets = E.targets(this);
+    let key = el.dataset.fppKey;
+    // Datumszelle: Familie, falls beschreibbar, sonst wie «+ Termin» (zuletzt gewählt)
+    if (key === "tag") key = targets.some((t) => t.key === "familie") ? "familie" : undefined;
+    else if (!targets.some((t) => t.key === key)) return; // nicht beschreibbar
+    if (!targets.length) return;
     const [y, mo, d] = el.dataset.fppDay.split("-").map(Number);
     let at;
     if (el.dataset.fppH0 != null && e.clientY != null) {
@@ -64,7 +70,7 @@
 
   const STYLE = `
   [data-act="fpp-slot"] { cursor:pointer; }
-  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
+  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .dcell[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
   `;
   P.patch("_draw", (orig) => function (...args) {
     const r = orig.apply(this, args);
