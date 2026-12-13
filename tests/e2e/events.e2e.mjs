@@ -622,6 +622,17 @@ test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlic
   assert.equal((await form()).who, "Familie");
   await closeDlg();
 
+  // Datumszelle eines Tages ohne Familienband (2026-12-11) → Familie an diesem Tag
+  const dc = page.locator('.dcell[data-fpp-day="2026-12-11"]');
+  const db = await dc.boundingBox();
+  await page.mouse.click(db.x + db.width / 2, db.y + 12);
+  assert.deepEqual(await form(), { who: "Familie", d1: "2026-12-11", t1: "09:00", t2: "10:00" });
+  await closeDlg();
+  // Essen-Knopf in der Datumszelle bleibt Essen
+  await dc.locator('[data-act="meal"]').first().click();
+  assert.equal(await page.locator("#fpp-title").count(), 0);
+  await closeDlg();
+
   // Termin in der Zelle öffnet weiterhin den Termin
   await chip("Yoga").click();
   assert.match(await dialog().innerText(), /Yoga/);

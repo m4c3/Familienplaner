@@ -8,7 +8,7 @@
 >
 > **New**
 >
-> - **Add events in the planner:** "Event" button in the header. Title, for whom (family or person), calendar (if the person has several writable ones), all day or with times, location and note. The event goes straight into the real calendar, e.g. Google, Local Calendar or CalDAV. Quicker: tap a free spot in a person's column, and person and day (in the day view also the time) are already set.
+> - **Add events in the planner:** "Event" button in the header. Title, for whom (family or person), calendar (if the person has several writable ones), all day or with times, location and note. The event goes straight into the real calendar, e.g. Google, Local Calendar or CalDAV. Quicker: tap a free spot in a person's column, and person and day (in the day view also the time) are already set; tapping the date cell in the week view creates a family event on that day.
 > - **Edit and delete events:** tap an event → "Edit" or "Delete" (with confirmation). Switching to another person moves the event to their calendar (created there, deleted here, with a notice).
 > - **Only what the calendar allows:** editing only appears if the calendar supports it in Home Assistant (attribute `supported_features`: 1 = create, 2 = delete, 4 = update, 7 = all). Read-only calendars show a notice. For recurring events a change applies to that one occurrence only.
 > - **Arrows** ‹ › next to "Today". Swiping now works reliably on touch screens too.

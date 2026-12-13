@@ -8,7 +8,7 @@
 >
 > **Neu**
 >
-> - **Termine im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls die Person mehrere beschreibbare hat), ganztägig oder mit Uhrzeit, Ort und Notiz. Der Termin landet direkt im echten Kalender, z. B. in Google, Local Calendar oder CalDAV. Schneller: freie Stelle in der Spalte einer Person antippen, dann sind Person und Tag (in der Tagesansicht auch die Uhrzeit) schon gewählt.
+> - **Termine im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls die Person mehrere beschreibbare hat), ganztägig oder mit Uhrzeit, Ort und Notiz. Der Termin landet direkt im echten Kalender, z. B. in Google, Local Calendar oder CalDAV. Schneller: freie Stelle in der Spalte einer Person antippen, dann sind Person und Tag (in der Tagesansicht auch die Uhrzeit) schon gewählt; die Datumszelle in der Wochenansicht legt einen Familientermin an diesem Tag an.
 > - **Termine bearbeiten und löschen:** Termin antippen → «Bearbeiten» oder «Löschen» (mit Rückfrage). Ein Wechsel zu einer anderen Person verschiebt den Termin in deren Kalender (neu anlegen + alt löschen, mit Hinweis).
 > - **Nur, was der Kalender erlaubt:** Bearbeiten erscheint nur, wenn der Kalender es in Home Assistant unterstützt (Attribut `supported_features`: 1 = anlegen, 2 = löschen, 4 = ändern, 7 = alles). Schreibgeschützte Kalender zeigen einen Hinweis. Bei Serienterminen gilt eine Änderung nur für den einen Termin.
 > - **Blättern mit Pfeilen** ‹ › neben «Heute». Wischen funktioniert jetzt zuverlässig auch am Touchscreen.
