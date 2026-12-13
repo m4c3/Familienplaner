@@ -20,7 +20,7 @@
       move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
       errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
       errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
-      retryDelete: "Löschen erneut versuchen",
+      retryDelete: "Löschen erneut versuchen", zone: "Zeitzone der Anzeige", chooseOffset: "Zeitoffset wählen", errAmbiguous: "Diese Uhrzeit kommt zweimal vor. Bitte den Zeitoffset wählen.",
       errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
     },
     en: {
@@ -33,7 +33,7 @@
       move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
       errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
       errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",
-      retryDelete: "Retry deletion",
+      retryDelete: "Retry deletion", zone: "Display time zone", chooseOffset: "Choose UTC offset", errAmbiguous: "This time occurs twice. Please choose the UTC offset.",
       errMoveDel: "The event was created in the new calendar but not deleted in the old one",
     },
   };
@@ -200,6 +200,9 @@
           <span>${esc(t.start)}</span><input id="fpp-d1" type="date" aria-label="${esc(t.start)}" value="${esc(f.date)}"><input id="fpp-t1" class="fpp-tm" type="time" aria-label="${esc(t.start)}" value="${esc(f.from)}">
           <span>${esc(t.end)}</span><input id="fpp-d2" type="date" aria-label="${esc(t.end)}" value="${esc(f.dateEnd)}"><input id="fpp-t2" class="fpp-tm" type="time" aria-label="${esc(t.end)}" value="${esc(f.to)}">
         </div>
+        <p class="fpp-note fpp-tm">${esc(t.zone)}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "")}</p>
+        <label class="fpp-f fpp-tm" id="fpp-offset1" hidden style="display:none">${esc(t.start)} – ${esc(t.chooseOffset)}<select id="fpp-choice1"></select></label>
+        <label class="fpp-f fpp-tm" id="fpp-offset2" hidden style="display:none">${esc(t.end)} – ${esc(t.chooseOffset)}<select id="fpp-choice2"></select></label>
         <button type="button" class="fpp-morebtn" data-m="fpp-more">＋ ${esc(t.more)}</button>
         <label class="fpp-f fpp-extra">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
         <label class="fpp-f fpp-extra">${esc(t.notes)}<textarea id="fpp-desc" rows="2">${esc(f.description)}</textarea></label>
@@ -236,6 +239,23 @@
     };
     $("fpp-d1").addEventListener("change", shift);
     $("fpp-t1").addEventListener("change", shift);
+    function syncOffsets(initial = false) {
+      for (const n of [1, 2]) {
+        const select = $("fpp-choice" + n), row = $("fpp-offset" + n);
+        const previous = initial && orig && !orig.allDay ? E.isoLocal(n === 1 ? orig.start : orig.end) : select.value;
+        const candidates = $("fpp-allday").checked ? [] : E.timeCandidates($("fpp-d" + n).value, $("fpp-t" + n).value);
+        const ambiguous = candidates.length > 1;
+        row.hidden = !ambiguous;
+        row.style.display = ambiguous ? "flex" : "none";
+        select.innerHTML = '<option value="">' + esc(t.chooseOffset) + '</option>' + (ambiguous ? candidates.map(x => {
+          const value = E.isoLocal(x);
+          return '<option value="' + esc(value) + '">' + esc("UTC" + value.slice(-6)) + '</option>';
+        }).join("") : "");
+        if (ambiguous && candidates.some(x => E.isoLocal(x) === previous)) select.value = previous;
+      }
+    }
+    for (const id of ["fpp-d1", "fpp-d2", "fpp-t1", "fpp-t2", "fpp-allday"]) $(id).addEventListener("change", () => syncOffsets());
+    syncOffsets(true);
 
     const flash = (msg) => { const el = m.querySelector(".flash"); if (el) el.textContent = msg; };
     card._mh = {
@@ -251,9 +271,11 @@
       },
       "fpp-save": async (el) => {
         if (card._fppBusy || el.disabled) return;
+        syncOffsets();
         const vals = {
           title: $("fpp-title").value, allDay: $("fpp-allday").checked,
           date: $("fpp-d1").value, dateEnd: $("fpp-d2").value, from: $("fpp-t1").value, to: $("fpp-t2").value,
+          fromChoice: $("fpp-choice1").value, toChoice: $("fpp-choice2").value,
           location: $("fpp-loc").value, description: $("fpp-desc").value,
         };
         const r = E.buildEvent(vals, !!orig && orig.cal === cal);

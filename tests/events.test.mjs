@@ -309,3 +309,11 @@ test("Regression: ungültige Kalenderdaten und Uhrzeiten werden abgelehnt", () =
   for (const from of ["25:00", "12:99", "24:00"]) assert.equal(E.buildEvent({...base, from}).error, "errTime");
   assert.equal(E.buildEvent({...base, date:"2026-03-29", dateEnd:"2026-03-29", from:"02:30", to:"04:00"}).error, "errTime");
 });
+
+test("Winterzeit: doppelte lokale Uhrzeit braucht expliziten Offset", () => {
+  const x = {...base, date:"2026-10-25", dateEnd:"2026-10-25", from:"02:30", to:"04:00"};
+  const choices = E.timeCandidates(x.date, x.from).map(E.isoLocal);
+  assert.deepEqual(plain(choices), ["2026-10-25T02:30:00+02:00", "2026-10-25T02:30:00+01:00"]);
+  assert.equal(E.buildEvent(x).error, "errAmbiguous");
+  for (const fromChoice of choices) assert.equal(E.buildEvent({...x,fromChoice}).event.dtstart,fromChoice);
+});

@@ -4684,6 +4684,23 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(parseYmd(s)) && ymd(parseYmd(s)) === s;
   const validTime = (s) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(s));
 
+  // Match wall-clock input to every possible instant in the browser's display zone.
+  function timeCandidates(date, time) {
+    if (!validDate(date) || !validTime(time)) return [];
+    const local = at(date, time);
+    if (ymd(local) !== date || hm(local) !== time) return [];
+    const offsets = new Set([-48, -24, 0, 24, 48].map(h => new Date(+local + h * 3600000).getTimezoneOffset()));
+    return [...offsets].map(offset => new Date(+local + (offset - local.getTimezoneOffset()) * 60000))
+      .filter(x => ymd(x) === date && hm(x) === time).sort((a,b) => a-b);
+  }
+  function resolveTime(date, time, choice) {
+    const candidates = timeCandidates(date, time);
+    if (!candidates.length) return { error: "errTime" };
+    if (candidates.length === 1) return { value: candidates[0] };
+    const value = candidates.find(x => isoLocal(x) === choice);
+    return value ? { value } : { error: "errAmbiguous" };
+  }
+
   const features = (hass, id) => Number(hass?.states?.[id]?.attributes?.supported_features) || 0;
   const can = (hass, id, f) => (features(hass, id) & f) === f;
 
@@ -4739,8 +4756,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     } else {
       if (!validTime(f.from) || !validTime(f.to)) return { error: "errTime" };
       const endDay = f.dateEnd && validDate(f.dateEnd) ? f.dateEnd : f.date;
-      const s = at(f.date, f.from), e = at(endDay, f.to);
-      if (ymd(s) !== f.date || hm(s) !== f.from || ymd(e) !== endDay || hm(e) !== f.to) return { error: "errTime" };
+      const start = resolveTime(f.date, f.from, f.fromChoice), end = resolveTime(endDay, f.to, f.toChoice);
+      if (start.error || end.error) return { error: start.error || end.error };
+      const s = start.value, e = end.value;
       if (!(e > s)) return { error: "errEnd" };
       dtstart = isoLocal(s);
       dtend = isoLocal(e);
@@ -4777,7 +4795,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     };
   }
 
-  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, permissions, isoLocal, ymd };
+  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, permissions, isoLocal, ymd, timeCandidates };
 })();
 // ---- src/20-events-ui.js ----
 // Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
@@ -4802,7 +4820,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
       move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
       errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
       errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
-      retryDelete: "Löschen erneut versuchen",
+      retryDelete: "Löschen erneut versuchen", zone: "Zeitzone der Anzeige", chooseOffset: "Zeitoffset wählen", errAmbiguous: "Diese Uhrzeit kommt zweimal vor. Bitte den Zeitoffset wählen.",
       errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
     },
     en: {
@@ -4815,7 +4833,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
       move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
       errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
       errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",
-      retryDelete: "Retry deletion",
+      retryDelete: "Retry deletion", zone: "Display time zone", chooseOffset: "Choose UTC offset", errAmbiguous: "This time occurs twice. Please choose the UTC offset.",
       errMoveDel: "The event was created in the new calendar but not deleted in the old one",
     },
   };
@@ -4982,6 +5000,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
           <span>${esc(t.start)}</span><input id="fpp-d1" type="date" aria-label="${esc(t.start)}" value="${esc(f.date)}"><input id="fpp-t1" class="fpp-tm" type="time" aria-label="${esc(t.start)}" value="${esc(f.from)}">
           <span>${esc(t.end)}</span><input id="fpp-d2" type="date" aria-label="${esc(t.end)}" value="${esc(f.dateEnd)}"><input id="fpp-t2" class="fpp-tm" type="time" aria-label="${esc(t.end)}" value="${esc(f.to)}">
         </div>
+        <p class="fpp-note fpp-tm">${esc(t.zone)}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "")}</p>
+        <label class="fpp-f fpp-tm" id="fpp-offset1" hidden style="display:none">${esc(t.start)} – ${esc(t.chooseOffset)}<select id="fpp-choice1"></select></label>
+        <label class="fpp-f fpp-tm" id="fpp-offset2" hidden style="display:none">${esc(t.end)} – ${esc(t.chooseOffset)}<select id="fpp-choice2"></select></label>
         <button type="button" class="fpp-morebtn" data-m="fpp-more">＋ ${esc(t.more)}</button>
         <label class="fpp-f fpp-extra">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
         <label class="fpp-f fpp-extra">${esc(t.notes)}<textarea id="fpp-desc" rows="2">${esc(f.description)}</textarea></label>
@@ -5018,6 +5039,23 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     };
     $("fpp-d1").addEventListener("change", shift);
     $("fpp-t1").addEventListener("change", shift);
+    function syncOffsets(initial = false) {
+      for (const n of [1, 2]) {
+        const select = $("fpp-choice" + n), row = $("fpp-offset" + n);
+        const previous = initial && orig && !orig.allDay ? E.isoLocal(n === 1 ? orig.start : orig.end) : select.value;
+        const candidates = $("fpp-allday").checked ? [] : E.timeCandidates($("fpp-d" + n).value, $("fpp-t" + n).value);
+        const ambiguous = candidates.length > 1;
+        row.hidden = !ambiguous;
+        row.style.display = ambiguous ? "flex" : "none";
+        select.innerHTML = '<option value="">' + esc(t.chooseOffset) + '</option>' + (ambiguous ? candidates.map(x => {
+          const value = E.isoLocal(x);
+          return '<option value="' + esc(value) + '">' + esc("UTC" + value.slice(-6)) + '</option>';
+        }).join("") : "");
+        if (ambiguous && candidates.some(x => E.isoLocal(x) === previous)) select.value = previous;
+      }
+    }
+    for (const id of ["fpp-d1", "fpp-d2", "fpp-t1", "fpp-t2", "fpp-allday"]) $(id).addEventListener("change", () => syncOffsets());
+    syncOffsets(true);
 
     const flash = (msg) => { const el = m.querySelector(".flash"); if (el) el.textContent = msg; };
     card._mh = {
@@ -5033,9 +5071,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
       },
       "fpp-save": async (el) => {
         if (card._fppBusy || el.disabled) return;
+        syncOffsets();
         const vals = {
           title: $("fpp-title").value, allDay: $("fpp-allday").checked,
           date: $("fpp-d1").value, dateEnd: $("fpp-d2").value, from: $("fpp-t1").value, to: $("fpp-t2").value,
+          fromChoice: $("fpp-choice1").value, toChoice: $("fpp-choice2").value,
           location: $("fpp-loc").value, description: $("fpp-desc").value,
         };
         const r = E.buildEvent(vals, !!orig && orig.cal === cal);

@@ -20,6 +20,23 @@
   const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(parseYmd(s)) && ymd(parseYmd(s)) === s;
   const validTime = (s) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(s));
 
+  // Match wall-clock input to every possible instant in the browser's display zone.
+  function timeCandidates(date, time) {
+    if (!validDate(date) || !validTime(time)) return [];
+    const local = at(date, time);
+    if (ymd(local) !== date || hm(local) !== time) return [];
+    const offsets = new Set([-48, -24, 0, 24, 48].map(h => new Date(+local + h * 3600000).getTimezoneOffset()));
+    return [...offsets].map(offset => new Date(+local + (offset - local.getTimezoneOffset()) * 60000))
+      .filter(x => ymd(x) === date && hm(x) === time).sort((a,b) => a-b);
+  }
+  function resolveTime(date, time, choice) {
+    const candidates = timeCandidates(date, time);
+    if (!candidates.length) return { error: "errTime" };
+    if (candidates.length === 1) return { value: candidates[0] };
+    const value = candidates.find(x => isoLocal(x) === choice);
+    return value ? { value } : { error: "errAmbiguous" };
+  }
+
   const features = (hass, id) => Number(hass?.states?.[id]?.attributes?.supported_features) || 0;
   const can = (hass, id, f) => (features(hass, id) & f) === f;
 
@@ -75,8 +92,9 @@
     } else {
       if (!validTime(f.from) || !validTime(f.to)) return { error: "errTime" };
       const endDay = f.dateEnd && validDate(f.dateEnd) ? f.dateEnd : f.date;
-      const s = at(f.date, f.from), e = at(endDay, f.to);
-      if (ymd(s) !== f.date || hm(s) !== f.from || ymd(e) !== endDay || hm(e) !== f.to) return { error: "errTime" };
+      const start = resolveTime(f.date, f.from, f.fromChoice), end = resolveTime(endDay, f.to, f.toChoice);
+      if (start.error || end.error) return { error: start.error || end.error };
+      const s = start.value, e = end.value;
       if (!(e > s)) return { error: "errEnd" };
       dtstart = isoLocal(s);
       dtend = isoLocal(e);
@@ -113,5 +131,5 @@
     };
   }
 
-  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, permissions, isoLocal, ymd };
+  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, permissions, isoLocal, ymd, timeCandidates };
 })();
