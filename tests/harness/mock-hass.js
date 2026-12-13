@@ -73,6 +73,7 @@
 
   window.__calls = [];
   window.__store = store;
+  window.__writeGate = null;
   window.__failNext = null; // z. B. "calendar/event/delete" → nächster Aufruf dieses Typs schlägt fehl
 
   window.createMockHass = () => ({
@@ -104,6 +105,7 @@
     async callWS(msg) {
       window.__calls.push(JSON.parse(JSON.stringify(msg)));
       if (window.__failNext && window.__failNext === msg.type) { window.__failNext = null; throw { code: "unknown_error", message: "Server sagt nein" }; }
+      if (msg.type.startsWith("calendar/event/") && window.__writeGate) await window.__writeGate;
       const list = store[msg.entity_id];
       switch (msg.type) {
         case "calendar/event/create": list.push(fromWs(msg.event, "n" + uidSeq++)); return null;

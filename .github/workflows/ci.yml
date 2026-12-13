@@ -47,3 +47,25 @@ jobs:
           name: bildschirmfotos
           path: test-results/
           retention-days: 14
+
+  cross-browser:
+    name: Kalenderregressionen (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/e2e/calendar-regressions.e2e.mjs
+        env:
+          FPP_BROWSER: ${{ matrix.browser }}
+          # Firefox requires HOME to be owned by the container user (root).
+          HOME: /root
