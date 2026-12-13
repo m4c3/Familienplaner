@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Doppelte Uhrzeiten bei der Winterzeitumstellung erfordern eine eindeutige Offset-Auswahl; bestehende Termine behalten ihren Offset. Die lokale Anzeigezeitzone wird im Formular genannt.
+
 - Kalenderdatum und Uhrzeit strikt validieren, Termine über Mitternacht zulassen, ganztägige Dauer bei Zeitumstellung erhalten.
 - Kalenderwechsel bestätigen, laufende Schreibvorgänge absichern und fehlgeschlagene Löschung separat wiederholen.
 - Upstream-Sync nach fehlgeschlagener PR-Erstellung wieder aufnehmen.
