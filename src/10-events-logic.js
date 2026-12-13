@@ -17,8 +17,8 @@
     const o = -d.getTimezoneOffset();
     return `${ymd(d)}T${hm(d)}:00${o >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`;
   };
-  const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(parseYmd(s));
-  const validTime = (s) => /^\d{2}:\d{2}$/.test(String(s));
+  const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(parseYmd(s)) && ymd(parseYmd(s)) === s;
+  const validTime = (s) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(s));
 
   const features = (hass, id) => Number(hass?.states?.[id]?.attributes?.supported_features) || 0;
   const can = (hass, id, f) => (features(hass, id) & f) === f;
@@ -48,7 +48,7 @@
         ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
         : new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
     const end = new Date(base.getTime() + 3600000);
-    return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(base), from: hm(base), to: ymd(end) === ymd(base) ? hm(end) : "23:59", location: "", description: "" };
+    return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(end), from: hm(base), to: hm(end), location: "", description: "" };
   }
 
   // Formularwerte aus einem upstream-normalisierten Termin (start/end als Date, Ende exklusiv)
@@ -65,7 +65,7 @@
   function buildEvent(f, forUpdate = false) {
     const title = String(f.title || "").trim();
     if (!title) return { error: "errTitle" };
-    if (!validDate(f.date)) return { error: "errDate" };
+    if (!validDate(f.date) || (f.dateEnd != null && !validDate(f.dateEnd))) return { error: "errDate" };
     let dtstart, dtend;
     if (f.allDay) {
       const endDay = f.dateEnd && validDate(f.dateEnd) ? f.dateEnd : f.date;
@@ -76,6 +76,7 @@
       if (!validTime(f.from) || !validTime(f.to)) return { error: "errTime" };
       const endDay = f.dateEnd && validDate(f.dateEnd) ? f.dateEnd : f.date;
       const s = at(f.date, f.from), e = at(endDay, f.to);
+      if (ymd(s) !== f.date || hm(s) !== f.from || ymd(e) !== endDay || hm(e) !== f.to) return { error: "errTime" };
       if (!(e > s)) return { error: "errEnd" };
       dtstart = isoLocal(s);
       dtend = isoLocal(e);

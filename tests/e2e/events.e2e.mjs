@@ -99,6 +99,7 @@ test("Verschieben zu Mama: Hinweis, dann anlegen bei Mama und löschen beim Kind
   await page.locator('[data-m="fpp-who"]', { hasText: "Mama" }).click();
   assert.match(await page.locator(".fpp-notes").innerText(), /verschoben/);
   await shot("05-verschieben");
+  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-m="fpp-save"]').click();
   await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
   const c = await calls();

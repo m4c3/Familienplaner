@@ -20,6 +20,7 @@
       move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
       errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
       errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
+      retryDelete: "Löschen erneut versuchen",
       errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
     },
     en: {
@@ -32,6 +33,7 @@
       move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
       errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
       errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",
+      retryDelete: "Retry deletion",
       errMoveDel: "The event was created in the new calendar but not deleted in the old one",
     },
   };
@@ -136,12 +138,27 @@
 
   // ---------- Formular ----------
   // opts: { key, at } – vorausgewählte Person/Familie und Uhrzeit (Antippen einer freien Stelle)
+  P.patch("_modal", (orig) => function (...args) {
+    if (this._fppBusy) return;
+    return orig.apply(this, args);
+  });
+  P.patch("_modalClick", (orig) => function (...args) {
+    if (this._fppBusy) return;
+    return orig.apply(this, args);
+  });
+  P.patch("_openEvent", (orig) => function (...args) {
+    if (this._fppBusy) return;
+    return orig.apply(this, args);
+  });
   function openForm(card, orig, origKey, day, opts = {}) {
     const t = T(card);
+    if (card._fppBusy) return;
     const targets = E.targets(card);
+    let lastTarget;
+    try { lastTarget = localStorage.getItem("fpp-last"); } catch {}
     const perm = orig ? E.permissions(card._hass, orig) : null;
     // Beim Bearbeiten: Ziel = bisheriger Kalender, auch wenn er nicht in targets steht (kein CREATE-Recht)
-    let key = orig ? origKey : (targets.find((x) => x.key === opts.key) || targets.find((x) => x.key === localStorage.getItem("fpp-last")) || targets[0])?.key;
+    let key = orig ? origKey : (targets.find((x) => x.key === opts.key) || targets.find((x) => x.key === lastTarget) || targets[0])?.key;
     let cal = orig ? orig.cal : null;
     if (!orig && !targets.length) { card._modal(`<div class="dlg-b"><p class="q">${esc(t.noTargets)}</p></div><div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">OK</button></div>`); return; }
     const f = orig ? E.fromEvent(orig) : E.defaults(new Date(), day, opts.at);
@@ -208,11 +225,12 @@
     let last = prevStart();
     const shift = () => {
       const [d0, t0] = last, [d1, t1] = prevStart();
-      const toMs = (d, tm) => new Date(`${d}T${tm || "00:00"}:00`).getTime();
+      const allDay = $("fpp-allday").checked;
+      const toMs = (d, tm) => new Date(`${d}T${allDay ? "00:00" : tm || "00:00"}:00${allDay ? "Z" : ""}`).getTime();
       const delta = toMs(d1, t1) - toMs(d0, t0);
       if (!isNaN(delta) && delta) {
         const end = new Date(toMs($("fpp-d2").value, $("fpp-t2").value) + delta);
-        if (!isNaN(end)) { $("fpp-d2").value = E.ymd(end); $("fpp-t2").value = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`; }
+        if (!isNaN(end)) { $("fpp-d2").value = allDay ? end.toISOString().slice(0, 10) : E.ymd(end); if (!allDay) $("fpp-t2").value = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`; }
       }
       last = prevStart();
     };
@@ -232,6 +250,7 @@
         sync();
       },
       "fpp-save": async (el) => {
+        if (card._fppBusy || el.disabled) return;
         const vals = {
           title: $("fpp-title").value, allDay: $("fpp-allday").checked,
           date: $("fpp-d1").value, dateEnd: $("fpp-d2").value, from: $("fpp-t1").value, to: $("fpp-t2").value,
@@ -240,21 +259,45 @@
         const r = E.buildEvent(vals, !!orig && orig.cal === cal);
         if (r.error) return flash(t[r.error]);
         if (!cal) return flash(t.noTargets);
-        el.disabled = true; el.textContent = t.saving;
-        const ops = E.planSave(orig, cal, r.event);
+        const moving = !!orig && orig.cal !== cal;
+        if (!E.can(card._hass, cal, orig && !moving ? E.FEAT.UPDATE : E.FEAT.CREATE) || (moving && !E.permissions(card._hass, orig).move)) return flash(t.readOnly);
+        if (moving && !globalThis.confirm(t.move)) return;
+        const target = cal;
+        card._fppBusy = true;
+        const controls = [...m.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled);
+        controls.forEach(x => { x.disabled = true; });
+        el.textContent = t.saving;
+        const ops = E.planSave(orig, target, r.event);
         let done = 0;
         try {
           for (const op of ops) { await card._hass.callWS(op); done++; }
         } catch (err) {
           // Nach halbem Verschieben (neu angelegt, alt nicht gelöscht) nicht nochmals speichern lassen: sonst Duplikat
-          if (!done) { el.disabled = false; el.textContent = t.save; }
+          if (!done) { el.textContent = t.save; }
           const why = err?.message || err?.code || String(err);
           flash(`${done && ops.length > 1 ? t.errMoveDel : t.errSave}: ${why}`);
           if (!done) return;
+        } finally {
+          card._fppBusy = false;
+          controls.forEach(x => { x.disabled = false; });
         }
         if (!orig) try { localStorage.setItem("fpp-last", key); } catch (e2) {}
-        refresh(card, [cal, orig?.cal]);
+        refresh(card, [target, orig?.cal]);
         if (done === ops.length) card._modal("");
+        else {
+          controls.forEach(x => { x.disabled = true; });
+          const close = m.querySelector("button[data-m=close]");
+          if (close) close.disabled = false;
+          el.disabled = false; el.textContent = t.retryDelete;
+          card._mh["fpp-save"] = async () => {
+            if (card._fppBusy) return;
+            card._fppBusy = true; el.disabled = true;
+            try { await card._hass.callWS(ops[1]); }
+            catch (err) { flash(`${t.errMoveDel}: ${err?.message || err}`); return; }
+            finally { card._fppBusy = false; el.disabled = false; }
+            refresh(card, [target, orig.cal]); card._modal("");
+          };
+        }
       },
     };
   }
@@ -263,7 +306,8 @@
     const t = T(card);
     card._mh = {
       ok: async (el) => {
-        el.disabled = true;
+        if (card._fppBusy) return;
+        card._fppBusy = true; el.disabled = true;
         try {
           for (const op of E.planDelete(e)) await card._hass.callWS(op);
         } catch (err) {
@@ -271,7 +315,7 @@
           const f = card.shadowRoot.querySelector("#modal .flash");
           if (f) f.textContent = `${t.errDel}: ${err?.message || err?.code || err}`;
           return;
-        }
+        } finally { card._fppBusy = false; }
         refresh(card, [e.cal]);
         card._modal("");
       },

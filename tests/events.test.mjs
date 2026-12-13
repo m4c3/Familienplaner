@@ -98,9 +98,9 @@ test("defaults: heute ab nächster voller Stunde, künftiger Tag 9–10 Uhr", ()
   assert.equal(d.date, "2026-07-05"); assert.equal(d.from, "09:00"); assert.equal(d.to, "10:00");
 });
 
-test("defaults: spät abends endet der Termin um 23:59 statt am Folgetag", () => {
+test("defaults: spät abends endet der Termin am Folgetag", () => {
   const d = E.defaults(new Date(2026, 6, 1, 22, 30));
-  assert.equal(d.from, "23:00"); assert.equal(d.to, "23:59"); assert.equal(d.date, "2026-07-01");
+  assert.equal(d.from, "23:00"); assert.equal(d.to, "00:00"); assert.equal(d.dateEnd, "2026-07-02"); assert.equal(d.date, "2026-07-01");
 });
 
 // ---------- planSave / planDelete ----------
@@ -262,12 +262,12 @@ test("Tagesansicht: kurze Termine (≤ 40 px) bekommen fpp-kurz, längere nicht"
 // ---------- Antippen einer freien Stelle ----------
 const A = ctx.__FP_PLUS__.antippen;
 
-test("defaults: angetippte Uhrzeit, halbe Stunde, spät abends bis 23:59", () => {
+test("defaults: angetippte Uhrzeit, halbe Stunde, spät abends bis zum Folgetag", () => {
   const now = new Date(2026, 6, 1, 14, 20);
   const d = plain(E.defaults(now, new Date(2026, 6, 3), 14.5));
   assert.deepEqual([d.date, d.from, d.to], ["2026-07-03", "14:30", "15:30"]);
   const late = plain(E.defaults(now, new Date(2026, 6, 3), 23.5));
-  assert.deepEqual([late.from, late.to], ["23:30", "23:59"]);
+  assert.deepEqual([late.from, late.to, late.dateEnd], ["23:30", "00:30", "2026-07-04"]);
 });
 
 test("defaults: vergangener Tag bekommt 9–10 Uhr an diesem Tag (nicht heute)", () => {
@@ -301,4 +301,11 @@ test("Antippen: Upstream-Ankerstellen in Woche und Tag vorhanden", () => {
   assert.match(UPSTREAM_SRC, /<div class="dcell" style="grid-row:/);
   assert.match(UPSTREAM_SRC, /<div class="hr" style="height:\$\{PX\}px"><span>\$\{pad\(h\)\}:00<\/span>/);
   assert.match(UPSTREAM_SRC, /const colsDef = \[\.\.\.\(this\._cals\(fam\.kalender\)\.length \? \[\{ key: "familie"[^\n]*all\.filter\(\(p\) => !this\._hidden\.has\(p\.name\)\)/, "Upstream-Spalten der Tagesansicht geändert – keys in 22-antippen anpassen");
+});
+
+test("Regression: ungültige Kalenderdaten und Uhrzeiten werden abgelehnt", () => {
+  for (const date of ["2026-02-31", "2026-13-01", "2026-04-31"]) assert.equal(E.buildEvent({...base, date}).error, "errDate");
+  assert.equal(E.buildEvent({...base, dateEnd: "2026-02-31"}).error, "errDate");
+  for (const from of ["25:00", "12:99", "24:00"]) assert.equal(E.buildEvent({...base, from}).error, "errTime");
+  assert.equal(E.buildEvent({...base, date:"2026-03-29", dateEnd:"2026-03-29", from:"02:30", to:"04:00"}).error, "errTime");
 });
