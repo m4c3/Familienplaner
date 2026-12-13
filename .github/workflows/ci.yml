@@ -67,3 +67,5 @@ jobs:
       - run: node --test tests/e2e/calendar-regressions.e2e.mjs
         env:
           FPP_BROWSER: ${{ matrix.browser }}
+          # Firefox requires HOME to be owned by the container user (root).
+          HOME: /root
