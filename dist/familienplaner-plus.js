@@ -5084,7 +5084,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
   // Woche: Zeilen der Reihe nach = Tage ab Beginn des sichtbaren Bereichs; pcell der Reihe nach = Personen
-  const markWeek = (html, start) => {
+  const markWeek = (html, start, famColor) => {
+    // Familienfarbe ans Band (für den Hover-Ton), nur harmlose Zeichen
+    const c = /^[#\w(),.% -]+$/.test(famColor || "") ? `;--c:${famColor}` : "";
     const parts = html.split('<div class="wrow ');
     return parts.map((row, k) => {
       if (!k) return row;
@@ -5092,7 +5094,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
       let i = 0;
       row = row.replace('<div class="dcell"', (m) => `${m}${slot("tag", day)}`);
       row = row.replace(/<div class="pcell( hid)?"/g, (m, hid) => (hid ? (i++, m) : `${m}${slot("p" + i++, day)}`));
-      return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m}${slot("familie", day)}`);
+      return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m.slice(0, -1)}${c}"${slot("familie", day)}`);
     }).join('<div class="wrow ');
   };
 
@@ -5108,7 +5110,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
 
   P.patch("_weekView", (orig) => function (...args) {
     const html = orig.apply(this, args);
-    try { return markWeek(html, this._visibleRange()[0]); } catch (e) { return html; }
+    try { return markWeek(html, this._visibleRange()[0], this._config.familie?.farbe); } catch (e) { return html; }
   });
 
   P.patch("_dayView", (orig) => function (...args) {
@@ -5141,7 +5143,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
 
   const STYLE = `
   [data-act="fpp-slot"] { cursor:pointer; }
-  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .dcell[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
+  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .dcell[data-act="fpp-slot"]:hover, .band[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
   `;
   P.patch("_draw", (orig) => function (...args) {
     const r = orig.apply(this, args);

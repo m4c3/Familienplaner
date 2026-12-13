@@ -281,6 +281,8 @@ test("Woche: freie Zellen bekommen Person und Tag, ausgeblendete und andere Elem
   const slots = [...out.matchAll(/data-fpp-key="([^"]+)" data-fpp-day="([^"]+)"/g)].map((m) => `${m[1]}@${m[2]}`);
   assert.deepEqual(slots, ["tag@2026-07-05", "familie@2026-07-05", "p0@2026-07-05", "p2@2026-07-05", "tag@2026-07-06", "p0@2026-07-06", "p2@2026-07-06"]);
   assert.match(out, /<div class="pcell hid"><\/div>/);
+  assert.match(A.markWeek(`<div class="wrow x"><div class="band" style="grid-column:2 / -1">b</div></div>`, new Date(2026, 6, 5), "#e91e63"), /<div class="band" style="grid-column:2 \/ -1;--c:#e91e63" data-act="fpp-slot"/);
+  assert.match(A.markWeek(`<div class="wrow x"><div class="band" style="grid-column:2 / -1">b</div></div>`, new Date(2026, 6, 5), 'red"><x'), /style="grid-column:2 \/ -1" data-act/);
 });
 
 test("Tag: Spalten bekommen Schlüssel und erste Stunde; passt die Anzahl nicht, bleibt alles unverändert", () => {
