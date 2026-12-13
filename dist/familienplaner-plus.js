@@ -5243,12 +5243,17 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
 // Familienplaner Plus – kleine Korrekturen an Fehlern des Originals, immer aktiv.
 // Dunkles Design der Vollbild-Ansichten (Essen, Kinderansicht): upstream setzt dort alle Farben neu,
 // vergisst aber --accent. Hauptknöpfe («✨ Woche füllen») waren dunkel auf dunklem Grund (Kontrast ~1:1).
+// Familienband der Woche: die Datumszelle reicht über Band und Personenzeile, das Grid verteilt ihre
+// Höhe auf beide Zeilen und das Band (flex-wrap, stretch) zieht die Familientermine auf diese Höhe.
+// Band nur so hoch wie nötig, Rest an die Personenzeile, Termine nicht strecken.
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active) return;
 
   const STYLE = `
   .kidview.dark { --accent:#eef2f6; }
+  .wrow:has(> .band) { grid-template-rows:auto 1fr; }
+  .band { align-content:flex-start; align-items:flex-start; }
   `;
 
   P.patch("_draw", (orig) => function (...args) {

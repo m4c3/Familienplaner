@@ -655,3 +655,31 @@ test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlic
   await closeDlg();
   await page.evaluate(() => localStorage.removeItem("fp-view"));
 });
+
+// ---------- Familienband: Termine so hoch wie in den Personenspalten ----------
+test("Familienband: Familientermine nicht auf die Höhe der Datumszelle gestreckt, Personenzellen reichen bis unten", async () => {
+  await page.setViewportSize({ width: 2200, height: 1000 });
+  await page.goto(PAGE + "?kompakt=1&voll=1");
+  await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
+  await page.reload();
+  await page.locator('[data-act="fpp-new"]').waitFor();
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const h = (e) => Math.round(e.getBoundingClientRect().height);
+    const rows = [...root.querySelectorAll(".wrow")].filter((w) => w.querySelector(".band .ev"));
+    return {
+      n: rows.length,
+      band: rows.flatMap((w) => [...w.querySelectorAll(".band .ev:not(.bg)")].map(h)),
+      pers: [...root.querySelectorAll(".pcell .ev:not(.bg)")].map(h),
+      gap: rows.map((w) => Math.max(...[...w.querySelectorAll(".pcell:not(.hid)")].map((c) => Math.round(w.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom)))),
+    };
+  });
+  await shot("30-familienband");
+  assert.ok(r.n >= 3, "Testwoche mit mehreren Familientagen");
+  const ref = Math.max(...r.pers);
+  for (const x of r.band) assert.ok(x <= ref + 1, `Familientermin ${x}px höher als Personentermin ${ref}px`);
+  for (const g of r.gap) assert.ok(g <= 1, `Personenzelle endet ${g}px über dem Zeilenende (Antippfläche)`);
+  await page.evaluate(() => localStorage.removeItem("fp-view"));
+  await page.setViewportSize({ width: 1280, height: 860 });
+});
