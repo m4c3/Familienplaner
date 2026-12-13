@@ -10,6 +10,7 @@
 
 ### Fehlerbehebungen
 - Ein neuer Termin für einen vergangenen Tag bekam die Uhrzeit von heute und das heutige Datum vorgeschlagen. Jetzt 9–10 Uhr an diesem Tag.
+- Familientermine in der Wochenansicht waren je nach Tag höher als die Termine der Personen (das Familienband wurde auf die Höhe der Datumszelle gestreckt). Jetzt gleich hoch; die Spalten der Personen reichen weiterhin bis zum Zeilenende.
 
 ## 2.0.0-alpha.2
 
