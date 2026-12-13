@@ -675,6 +675,12 @@ test("Familienband: Familientermine nicht auf die Höhe der Datumszelle gestreck
       gap: rows.map((w) => Math.max(...[...w.querySelectorAll(".pcell:not(.hid)")].map((c) => Math.round(w.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom)))),
     };
   });
+  // Hover-Ton wie in den Personenspalten
+  const fb = page.locator('.band[data-act="fpp-slot"]').first();
+  const bb = await fb.boundingBox();
+  await page.mouse.move(bb.x + bb.width - 8, bb.y + bb.height / 2);
+  assert.notEqual(await fb.evaluate((e) => getComputedStyle(e).backgroundColor), "rgba(0, 0, 0, 0)", "Familienband ohne Hover-Ton");
+  await page.mouse.move(0, 0);
   await shot("30-familienband");
   assert.ok(r.n >= 3, "Testwoche mit mehreren Familientagen");
   const ref = Math.max(...r.pers);

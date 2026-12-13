@@ -6,7 +6,7 @@
 ## Unreleased
 
 ### Verbesserungen
-- **Termin durch Antippen:** Eine freie Stelle in der Spalte einer Person (Woche) bzw. im Familienband öffnet «Neuer Termin» mit dieser Person und diesem Tag. Die Datumszelle links öffnet einen Familientermin an diesem Tag (das Familienband gibt es nur an Tagen mit Familientermin oder Feiertag). In der Tagesansicht wird zusätzlich die angetippte Uhrzeit übernommen (auf die halbe Stunde). Ohne beschreibbaren Kalender passiert nichts.
+- **Termin durch Antippen:** Eine freie Stelle in der Spalte einer Person (Woche) bzw. im Familienband öffnet «Neuer Termin» mit dieser Person und diesem Tag. Die Datumszelle links öffnet einen Familientermin an diesem Tag (das Familienband gibt es nur an Tagen mit Familientermin oder Feiertag). In der Tagesansicht wird zusätzlich die angetippte Uhrzeit übernommen (auf die halbe Stunde). Freie Stellen und das Familienband zeigen beim Darüberfahren mit der Maus einen leichten Farbton. Ohne beschreibbaren Kalender passiert nichts.
 
 ### Fehlerbehebungen
 - Ein neuer Termin für einen vergangenen Tag bekam die Uhrzeit von heute und das heutige Datum vorgeschlagen. Jetzt 9–10 Uhr an diesem Tag.
