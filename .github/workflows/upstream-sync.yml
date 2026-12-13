@@ -43,14 +43,14 @@ jobs:
             echo "Nichts Neues von upstream."; echo "new=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if git ls-remote --exit-code --heads origin "upstream-sync/$sha" >/dev/null; then
-            echo "Sync-Branch existiert bereits."; echo "new=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "Sync-Branch existiert bereits."; echo "new=true" >> "$GITHUB_OUTPUT"; echo "resume=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "new=true" >> "$GITHUB_OUTPUT"
       - name: Mergen, bauen, testen
         id: merge
-        if: steps.fetch.outputs.new == 'true'
+        if: steps.fetch.outputs.new == 'true' && steps.fetch.outputs.resume != 'true'
         run: |
-          set -uo pipefail
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "${{ steps.fetch.outputs.branch }}"
@@ -79,7 +79,9 @@ jobs:
             echo
             echo "Vor dem Merge: Upstream-Changelog lesen, Erweiterungen am Tablet prüfen, **Merge-Commit** verwenden (nicht squash)."
           } > body.md
-          gh pr create --base develop --head "$br" --title "Upstream-Sync ${{ steps.fetch.outputs.sha }}" --body-file body.md
+          if ! gh pr view "$br" --json state --jq .state | grep -qx OPEN; then
+            gh pr create --base develop --head "$br" --title "Upstream-Sync ${{ steps.fetch.outputs.sha }}" --body-file body.md
+          fi
           # PRs des GITHUB_TOKEN starten keine CI – deshalb CI für den Branch explizit anstossen
           gh workflow run ci.yml --ref "$br"
       - name: Konflikt melden
