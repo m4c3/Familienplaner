@@ -5,26 +5,28 @@
 
 ## Unreleased
 
-- Handy: Im Bereich der Tage (Woche und Monat) lässt sich wieder senkrecht scrollen. Die Wischgeste blieb im Kalenderbereich hängen, statt die Seite zu bewegen.
+## 2.0.0-alpha.3
 
-- Kalendercache gegen veraltete parallele Antworten abgesichert. Fehlgeschlagene Abrufe behalten vorhandene Termine als Rückfall, statt einen leeren Kalender zu cachen. Einzelne fehlerhafte Termine blockieren nicht mehr den gesamten Abruf.
-- Bildzuordnungen pro Renderdurchlauf nur einmal sortieren; doppelte beobachtete Entitäten entfernen.
-
-- Globaler Schalter `kalenderbilder: false` für Terminbilder und Bildzuweisung, ohne Personenfotos oder Belohnungen abzuschalten.
-- Doppelte Dialog-Absicherung vereinfacht; Navigation und Bilddialog während Schreibvorgängen gesperrt; Löschrechte unmittelbar vor dem Löschen erneut geprüft.
-
-- Doppelte Uhrzeiten bei der Winterzeitumstellung erfordern eine eindeutige Offset-Auswahl; bestehende Termine behalten ihren Offset. Die lokale Anzeigezeitzone wird im Formular genannt.
-
-- Kalenderdatum und Uhrzeit strikt validieren, Termine über Mitternacht zulassen, ganztägige Dauer bei Zeitumstellung erhalten.
-- Kalenderwechsel bestätigen, laufende Schreibvorgänge absichern und fehlgeschlagene Löschung separat wiederholen.
-- Upstream-Sync nach fehlgeschlagener PR-Erstellung wieder aufnehmen.
+Basiert auf Familienplaner 1.17.0.
 
 ### Verbesserungen
 - **Termin durch Antippen:** Eine freie Stelle in der Spalte einer Person (Woche) bzw. im Familienband öffnet «Neuer Termin» mit dieser Person und diesem Tag. Die Datumszelle links öffnet einen Familientermin an diesem Tag (das Familienband gibt es nur an Tagen mit Familientermin oder Feiertag). In der Tagesansicht wird zusätzlich die angetippte Uhrzeit übernommen (auf die halbe Stunde). Freie Stellen und das Familienband zeigen beim Darüberfahren mit der Maus einen leichten Farbton. Ohne beschreibbaren Kalender passiert nichts.
+- **Terminbilder abschaltbar:** `kalenderbilder: false` in der Karten-Konfiguration schaltet automatische und eigene Terminbilder sowie «Bild zuweisen» am Termin ab. Personenfotos, Belohnungen und die gemeinsame Bilderliste bleiben.
+- Winterzeitumstellung: Bei doppelt vorkommenden Uhrzeiten fragt das Formular nach dem gemeinten Zeitpunkt; bestehende Termine behalten ihren. Die Anzeigezeitzone steht im Formular.
+- Termine über Mitternacht sind möglich; ganztägige Termine behalten ihre Dauer über die Zeitumstellung.
+- Kalender zuverlässiger: Schlägt ein Abruf fehl, bleiben die zuletzt geladenen Termine sichtbar statt eines leeren Kalenders. Ein fehlerhafter Termin blockiert nicht mehr den ganzen Kalender. Ältere Antworten überschreiben keine neueren mehr.
+- Während gespeichert wird, sind Blättern, Bilddialog und erneutes Absenden gesperrt. Vor dem Löschen werden die Rechte noch einmal geprüft.
 
 ### Fehlerbehebungen
+- **Handy:** Im Bereich der Tage (Woche und Monat) lässt sich wieder senkrecht scrollen. Die Wischgeste blieb im Kalenderbereich hängen, statt die Seite zu bewegen.
 - Ein neuer Termin für einen vergangenen Tag bekam die Uhrzeit von heute und das heutige Datum vorgeschlagen. Jetzt 9–10 Uhr an diesem Tag.
 - Familientermine in der Wochenansicht waren je nach Tag höher als die Termine der Personen (das Familienband wurde auf die Höhe der Datumszelle gestreckt). Jetzt gleich hoch; die Spalten der Personen reichen weiterhin bis zum Zeilenende.
+- Datum und Uhrzeit werden strikt geprüft; ungültige Eingaben werden nicht gespeichert.
+- Wechsel in einen anderen Kalender braucht eine Bestätigung. Schlägt beim Verschieben das Löschen fehl, lässt es sich allein wiederholen, ohne den Termin doppelt anzulegen.
+
+### Hinweise zum Update
+- Pre-Release zum Testen. In HACS bei «Familienplaner Plus» Beta-Versionen anzeigen lassen und 2.0.0-alpha.3 wählen, danach die Seite neu laden (in der HA-App ggf. Cache leeren).
+- Keine Konfigurationsänderung nötig. `kalenderbilder` ist optional, Standard `true`.
 
 ## 2.0.0-alpha.2
 
