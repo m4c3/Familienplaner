@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Handy: Im Bereich der Tage (Woche und Monat) lässt sich wieder senkrecht scrollen. Die Wischgeste blieb im Kalenderbereich hängen, statt die Seite zu bewegen.
+
 - Kalendercache gegen veraltete parallele Antworten abgesichert. Fehlgeschlagene Abrufe behalten vorhandene Termine als Rückfall, statt einen leeren Kalender zu cachen. Einzelne fehlerhafte Termine blockieren nicht mehr den gesamten Abruf.
 - Bildzuordnungen pro Renderdurchlauf nur einmal sortieren; doppelte beobachtete Entitäten entfernen.
 
