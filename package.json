@@ -1,6 +1,6 @@
 {
   "name": "familienplaner-plus",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "private": true,
   "description": "Fork des Familienplaners für Home Assistant mit Terminbearbeitung im Dashboard",
   "license": "SEE LICENSE IN LICENSE",
