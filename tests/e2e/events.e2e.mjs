@@ -310,6 +310,32 @@ test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", a
   await ctx2.close();
 });
 
+test("Handy: senkrechtes Wischen im Bereich der Tage scrollt die Seite (Woche, Tag, Monat)", async () => {
+  for (const view of ["woche", "tag", "monat"]) {
+    const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, hasTouch: true, isMobile: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+    const p = await ctx2.newPage();
+    await p.clock.setFixedTime(new Date(2026, 11, 8, 10, 0));
+    await p.goto(PAGE);
+    await p.evaluate((v) => localStorage.setItem("fp-view", v), view);
+    await p.reload();
+    await p.locator('[data-act="fpp-new"]').waitFor();
+    await p.waitForTimeout(300);
+    const box = await p.locator(".main").boundingBox();
+    const x = box.x + box.width * 0.6, y = Math.min(box.y + box.height * 0.5, 700);
+    const inDays = await p.evaluate(([x, y]) => !!document.querySelector("familienplaner-card").shadowRoot.elementFromPoint(x, y)?.closest(".wbody,.dbody,.vgrid,.mgrid"), [x, y]);
+    assert.ok(inDays, `${view}: Wisch beginnt im Bereich der Tage`);
+    const cdp = await ctx2.newCDPSession(p);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 25 * i }] }); await p.waitForTimeout(16); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(400);
+    const s = await p.evaluate(() => ({ y: scrollY, dialog: !!document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg") }));
+    assert.ok(s.y > 100, `${view}: Seite hat nicht gescrollt (scrollY ${s.y})`);
+    assert.equal(s.dialog, false, `${view}: Scrollen hat einen Dialog geöffnet`);
+    await ctx2.close();
+  }
+});
+
 test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", async () => {
   await page.setViewportSize({ width: 412, height: 915 });
   await page.evaluate(() => localStorage.setItem("fp-view", "woche"));

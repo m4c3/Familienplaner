@@ -5292,6 +5292,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.2","upstream":"1.17.0"};
     .dcell .meal.empty span { display:none; }
     /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
     :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
+    /* Senkrecht scrollen im Tagesbereich: upstream hält Scrollgesten mit «overscroll-behavior:contain»
+       in Woche (.wbody) und Monat (.vgrid) fest – richtig am Wandtablet, wo die Karte bildschirmhoch ist.
+       Auf Handys wird die Karte aber so hoch wie ihr Inhalt, diese Bereiche haben nichts zu scrollen,
+       und die Geste kam nie bei der Seite an: im Bereich der Tage liess sich nicht scrollen. */
+    .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
   }
   /* Avatar-Kreise: upstream zeichnet den farbigen Ring als Hintergrund des äusseren Elements und die
      Scheibe als inneres Element. Auf Handys mit krummer Pixeldichte (Pixel 9: 2,625) runden beide
