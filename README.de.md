@@ -15,6 +15,8 @@
 > - **Handys:** Das Dashboard passt in die Breite (z. B. Pixel 9). Die Knöpfe oben zeigen auf schmalen Bildschirmen nur ihr Symbol.
 > - **Kompakte Ansicht** (optional): `kompakt: true` in der Karten-Konfiguration. Termine stehen einzeilig («15:00 Kino»), der Abfall-Hinweis erscheint als kleines Schild unter dem Datum, die Kopfzeile wird flacher. So passen deutlich mehr Tage auf den Bildschirm.
 >
+> - **Kalenderbilder** (optional): `kalenderbilder: false` deaktiviert automatische und eigene Terminbilder sowie die Bildzuweisung am Termin für die ganze Karte. Standard: `true`; bei aktivierter Option gelten weiterhin die individuellen `bilder`-Einstellungen. Personenfotos, Belohnungen und die gemeinsame Bilderliste bleiben unverändert.
+>
 > **Installation über HACS**
 >
 > 1. Eine bereits installierte Original-Karte in HACS entfernen. Beide gleichzeitig vertragen sich nicht. Dashboards und Konfiguration bleiben erhalten.
@@ -26,6 +28,7 @@
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, Standard: false
+> kalenderbilder: false  # optional, Standard: true
 > ```
 >
 > Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0.

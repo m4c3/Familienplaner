@@ -49,6 +49,7 @@
 
   // Zähler statt Zeitstempel: hat die Karte seit Beginn des Wischs schon geblättert (upstream oder Pfeil)?
   P.patch("_go", (orig) => function (...args) {
+    if (this._fppBusy) return;
     this._fppGoCount = (this._fppGoCount || 0) + 1;
     return orig.apply(this, args);
   });

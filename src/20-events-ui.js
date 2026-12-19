@@ -104,6 +104,7 @@
   });
 
   P.patch("_click", (orig) => function (e) {
+    if (this._fppBusy) return;
     const el = e?.target?.closest?.("[data-act]");
     if (el && el.dataset.act === "fpp-new" && !this._lpFired && !this._swiped) {
       const day = this._view === "tag" ? this._anchor : null;
@@ -116,6 +117,7 @@
 
   // ---------- Bestehender Termin: Bearbeiten / Löschen ----------
   P.patch("_openEvent", (orig) => function (e, key) {
+    if (this._fppBusy) return;
     orig.call(this, e, key);
     // «Mama · Mama»: heisst der Kalender wie die Person, nur den Namen zeigen
     try {
@@ -143,10 +145,6 @@
     return orig.apply(this, args);
   });
   P.patch("_modalClick", (orig) => function (...args) {
-    if (this._fppBusy) return;
-    return orig.apply(this, args);
-  });
-  P.patch("_openEvent", (orig) => function (...args) {
     if (this._fppBusy) return;
     return orig.apply(this, args);
   });
@@ -329,6 +327,11 @@
     card._mh = {
       ok: async (el) => {
         if (card._fppBusy) return;
+        if (!E.permissions(card._hass, e).del) {
+          const f = card.shadowRoot.querySelector("#modal .flash");
+          if (f) f.textContent = t.readOnly;
+          return;
+        }
         card._fppBusy = true; el.disabled = true;
         try {
           for (const op of E.planDelete(e)) await card._hass.callWS(op);

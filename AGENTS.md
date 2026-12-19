@@ -45,5 +45,5 @@
    - Bestehender Termin: «Bearbeiten» und «Löschen» im Termin-Dialog statt des Hinweises auf Google Kalender.
    - Nach dem Speichern Cache des Kalenders leeren (`_calInvalidate`) und neu laden.
    - Test am eigenen HA mit CalDAV Complete (SOGo).
-3. **Feinschliff** – Serientermine «dieser und folgende» (bisher nur «nur dieser»), Fehlermeldungen der Integration verständlich anzeigen, Konfigurationsoption zum Abschalten der Bilder an Terminen (automatisches Finden von Bildern und Knopf «Bild zuweisen»). *(Verschieben zwischen Kalendern und Englisch erledigt.)*
+3. **Feinschliff** – Serientermine «dieser und folgende» (bisher nur «nur dieser»), Fehlermeldungen der Integration verständlich anzeigen. *(Verschieben zwischen Kalendern, Englisch und Abschalten der Terminbilder mit `kalenderbilder: false` erledigt.)*
 4. **Upstream anbieten** – Issue/PR bei Waechti mit der kalenderunabhängigen Terminbearbeitung.

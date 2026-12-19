@@ -85,3 +85,24 @@ test("Display zone follows browser and saves correct offset", () => run(async p 
   await p.locator("#modal .dlg").waitFor({state:"detached"});
   assert.equal((await writes(p))[0].event.dtstart,"2026-12-08T10:00:00-05:00");
 },"America/New_York"));
+
+test("Global calendar image switch preserves event editing and prevents image actions", () => run(async p => {
+  await p.goto(PAGE + "?bilder=1&ohnebilder=1");
+  const yoga = p.locator('[data-act="ev"]', {hasText:"Yoga"}).first();
+  await yoga.waitFor();
+  assert.equal(await yoga.getAttribute("data-lp"),null);
+  assert.equal(await yoga.locator(".bgimg,.bgemo,.bgblur").count(),0);
+  await yoga.click();
+  assert.equal(await p.locator('#modal [data-m="bild"]').count(),0);
+  assert.ok(await p.locator('[data-m="fpp-edit"]').isVisible());
+  await p.locator('#modal .dlg-f [data-m="close"]').click();
+  await p.locator('[data-act="view"][data-v="tag"]').click();
+  await yoga.waitFor();
+  assert.equal(await yoga.getAttribute("data-lp"),null);
+  assert.equal(await yoga.locator(".bgimg,.bgemo,.bgblur").count(),0);
+  await p.goto(PAGE + "?bilder=1");
+  await yoga.waitFor();
+  assert.equal(await yoga.getAttribute("data-lp"),"bild");
+  await yoga.click();
+  assert.ok(await p.locator('#modal [data-m="bild"]').isVisible());
+}));

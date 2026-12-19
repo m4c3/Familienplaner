@@ -15,6 +15,8 @@
 > - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
 > - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
 >
+> - **Calendar images** (optional): `kalenderbilder: false` disables automatic and custom event images and the event image assignment action for the whole card. Default: `true`; individual `bilder` settings still apply when enabled. Avatars, rewards and the shared image list remain unchanged.
+>
 > **Installation with HACS**
 >
 > 1. Remove the original card in HACS if installed. Both at once don't work together. Dashboards and configuration are kept.
@@ -26,6 +28,7 @@
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, default: false
+> kalenderbilder: false  # optional, default: true
 > ```
 >
 > Changes: [CHANGELOG.md](CHANGELOG.md) · License as the original: PolyForm Noncommercial 1.0.0.
