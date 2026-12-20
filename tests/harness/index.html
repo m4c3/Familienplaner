@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familienplaner Plus – Testseite</title>
+<style>html, body { margin: 0; height: 100%; background: #eef1f5; } familienplaner-card { display: block; height: 100vh; }</style>
+</head>
+<body>
+<!-- Testseite ohne Home Assistant: simuliertes hass + gebautes Bundle. Öffnen per file:// oder npm run e2e. -->
+<script src="mock-hass.js"></script>
+<script src="../../dist/familienplaner-plus.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → upstream-Kachel «tileonly»)
+  const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
+  // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
+  const mehr = q.get("viele") ? [
+    sterne({ name: "Konstantin", farbe: "#7048e8", kalender: ["calendar.leonie"], bilder: false }, "counter.sterne_leonie"),
+  ] : [];
+  const card = document.createElement("familienplaner-card");
+  card.setConfig({
+    personen: [
+      { name: "Mama", farbe: "#d6336c", kalender: ["calendar.mama"], bilder: !!q.get("bilder") },
+      { name: "Papa", farbe: "#e8590c", kalender: ["calendar.papa", "calendar.papa_arbeit"], bilder: false },
+      sterne({ name: "Kind", farbe: "#2b8a3e", kalender: ["calendar.kind"], bilder: false }, "counter.sterne_kind"),
+      ...mehr,
+    ],
+    familie: { name: "Familie", farbe: "#1971c2", kalender: ["calendar.familie"] },
+    essensplan: "calendar.essensplan",
+    countdowns: "", bilderliste: q.get("listen") ? "Planer Bilder" : "", geburtstage: [], bring: [],
+    personen_hinzufuegen: false,
+    abfall: "sensor.abfall",
+    wetter: "weather.home",
+    kompakt: !!q.get("kompakt"),
+    kalenderbilder: !q.has("ohnebilder"),
+    dunkel: q.get("dunkel") || "hell",
+    sprache: q.get("sprache") || "de",
+  });
+  card.hass = createMockHass();
+  document.body.appendChild(card);
+</script>
+</body>
+</html>

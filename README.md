@@ -1,14 +1,42 @@
-# Family Planner for Home Assistant
+# Familienplaner Plus (Family Planner) for Home Assistant
 
 🇩🇪 [Deutsche Version](README.de.md)
+
+> ## Familienplaner Plus
+>
+> Familienplaner Plus is based on the Familienplaner by **Waechti** from Switzerland (as of version 1.17.0). The original repository has not been public since December 2026, so the card is developed further here on its own. Thanks to Waechti for the great foundation! Everything below comes from the original and still applies, including the configuration.
+>
+> **New**
+>
+> - **Add events in the planner:** "Event" button in the header. Title, for whom (family or person), calendar (if the person has several writable ones), all day or with times, location and note. The event goes straight into the real calendar, e.g. Google, Local Calendar or CalDAV. Quicker: tap a free spot in a person's column, and person and day (in the day view also the time) are already set; tapping the date cell in the week view creates a family event on that day.
+> - **Edit and delete events:** tap an event → "Edit" or "Delete" (with confirmation). Switching to another person moves the event to their calendar (created there, deleted here, with a notice).
+> - **Only what the calendar allows:** editing only appears if the calendar supports it in Home Assistant (attribute `supported_features`: 1 = create, 2 = delete, 4 = update, 7 = all). Read-only calendars show a notice. For recurring events, editing and deleting offer “only this one” or “this and all following”. Whether the calendar supports “all following” depends on the integration; if it refuses, the card explains this in plain words and shows the integration's message.
+> - **Arrows** ‹ › next to "Today". Swiping now works reliably on touch screens too.
+> - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
+> - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
+>
+> - **Calendar images** (optional): `kalenderbilder: false` disables automatic and custom event images and the event image assignment action for the whole card. Default: `true`; individual `bilder` settings still apply when enabled. Avatars, rewards and the shared image list remain unchanged.
+>
+> **Installation with HACS**
+>
+> 1. Remove the original card ("Familienplaner") in HACS if installed. Both at once don't work together. Dashboards and configuration are kept.
+> 2. HACS → ⋮ → "Custom repositories" → `https://github.com/m4c3/Familienplaner`, type "Dashboard".
+> 3. Install "Familienplaner Plus" and reload the browser or app.
+>
+> The card type stays `custom:familienplaner-card`. New option:
+>
+> ```yaml
+> type: custom:familienplaner-card
+> kompakt: true   # optional, default: false
+> kalenderbilder: false  # optional, default: true
+> ```
+>
+> Changes: [CHANGELOG.md](CHANGELOG.md) · License as the original: PolyForm Noncommercial 1.0.0, non-commercial use only.
+
 
 A touch-friendly week planner for the whole family, made for a wall tablet or touch display. Calendars per person, meal plan, shopping list, chores and a star reward system the kids can use on their own.
 
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5?style=for-the-badge)](https://hacs.xyz)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/Waechti)
-
-The planner is free. If your family likes it, I'm happy about a coffee.
-
 ![The planner in action](bilder/demo.gif)
 
 | Portrait, light | Landscape, dark |
@@ -57,15 +85,15 @@ Events are only displayed; you edit them as usual in your calendar (e.g. Google 
 
 ### Option A: HACS
 
-1. HACS → top right ⋮ → **Custom repositories** → add `https://github.com/Waechti/Familienplaner`, type **Dashboard**.
-2. Search for **Familienplaner** and download it.
+1. HACS → top right ⋮ → **Custom repositories** → add `https://github.com/m4c3/Familienplaner`, type **Dashboard**.
+2. Search for **Familienplaner Plus** and download it.
 3. Continue with step 3 below.
 
 ### Option B: manually
 
-1. Copy `dist/familienplaner-card.js` to `/config/www/familienplaner/` (create the folder; e.g. with the "Samba share" or "File editor" add-on).
+1. Download `familienplaner-plus.js` from the [Releases](https://github.com/m4c3/Familienplaner/releases) page and copy it to `/config/www/familienplaner/` (create the folder; e.g. with the "Samba share" or "File editor" add-on).
 2. Add the card as a resource: **Settings → Dashboards → ⋮ → Resources → Add resource**
-   - URL: `/local/familienplaner/familienplaner-card.js?v=1`
+   - URL: `/local/familienplaner/familienplaner-plus.js?v=1`
    - Type: JavaScript module
 
    (If "Resources" is missing, turn on **Advanced mode** in your user profile.)
@@ -197,6 +225,8 @@ The dates live in the sensor `sensor.familienplaner_abfall` (file `familienplane
 
 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for non-commercial purposes (e.g. for your own family). Selling it or using it commercially is not allowed. Details in `LICENSE`.
 
+Required Notice: Copyright (c) 2026 Waechti. The Familienplaner Plus extensions are under the same license.
+
 ## Support
 
-Found a bug or have an idea? Please open an [issue](https://github.com/Waechti/familienplaner/issues). And if you like: [Buy Me a Coffee](https://www.buymeacoffee.com/Waechti) ☕
+Found a bug or have an idea? Please open an [issue](https://github.com/m4c3/Familienplaner/issues).

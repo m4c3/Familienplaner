@@ -1,6 +1,6 @@
 {
-  "name": "Familienplaner",
-  "filename": "familienplaner-card.js",
+  "name": "Familienplaner Plus",
+  "filename": "familienplaner-plus.js",
   "render_readme": true,
   "homeassistant": "2025.4.0"
 }
