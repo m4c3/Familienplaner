@@ -119,12 +119,72 @@ test("Schreibgeschützter Kalender: kein Bearbeiten, Hinweis statt Google-Text",
   await page.locator('#modal .dlg-f [data-m="close"]').click();
 });
 
-test("Serientermin: nur dieser Termin, Person nicht wechselbar", async () => {
+test("Serientermin: Person nicht wechselbar, «nur diesen» ist vorgewählt", async () => {
+  await clearCalls();
   await chip("Schwimmen").click();
   await page.locator('[data-m="fpp-edit"]').click();
   assert.match(await page.locator(".fpp-notes").innerText(), /Serientermin/);
   assert.equal(await page.locator('[data-m="fpp-who"]').count(), 1);
+  assert.equal(await page.locator("#fpp-scope1").isChecked(), true);
   await shot("07-serie");
+  await page.locator("#fpp-title").fill("Schwimmen neu");
+  await page.locator('[data-m="fpp-save"]').click();
+  await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
+  const c = await calls();
+  assert.equal(c.length, 1);
+  assert.equal(c[0].recurrence_id, "r1");
+  assert.equal("recurrence_range" in c[0], false);
+});
+
+test("Serientermin: «diesen und alle folgenden» ändern schickt THISANDFUTURE", async () => {
+  await clearCalls();
+  await chip("Schwimmen").click();
+  await page.locator('[data-m="fpp-edit"]').click();
+  await page.locator("#fpp-scope2").check();
+  await page.locator("#fpp-title").fill("Schwimmen ab jetzt");
+  await page.locator('[data-m="fpp-save"]').click();
+  await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
+  const c = await calls();
+  assert.deepEqual(c.map((x) => [x.type, x.recurrence_id, x.recurrence_range]), [["calendar/event/update", "r1", "THISANDFUTURE"]]);
+});
+
+test("Serientermin: Kalender lehnt «alle folgenden» ab → verständliche Meldung mit Hinweis", async () => {
+  await page.evaluate(() => { window.__failWith = { type: "calendar/event/update", err: { code: "failed", message: "Unsupported recurrence range" } }; });
+  await chip("Schwimmen").click();
+  await page.locator('[data-m="fpp-edit"]').click();
+  await page.locator("#fpp-scope2").check();
+  await page.locator('[data-m="fpp-save"]').click();
+  const flash = page.locator("#modal .flash", { hasText: "abgelehnt" });
+  await flash.waitFor();
+  const txt = await flash.innerText();
+  assert.match(txt, /Nicht gespeichert: Der Kalender hat die Änderung abgelehnt\./);
+  assert.match(txt, /«Nur diesen» geht meist/);
+  assert.match(txt, /Meldung: Unsupported recurrence range/);
+  await shot("07b-serie-fehler");
+  await page.locator('#modal .dlg-f [data-m="close"]').click();
+});
+
+test("Serientermin löschen: Wahl zwischen «nur diesen» und «alle folgenden»", async () => {
+  await clearCalls();
+  await chip("Schwimmen").click();
+  await page.locator('[data-m="fpp-del"]').click();
+  assert.match(await page.locator("#modal .q").innerText(), /Serientermin/);
+  assert.equal(await page.locator('#modal [data-m="ok"]').innerText(), "Nur diesen");
+  await shot("09b-serie-loeschen");
+  await page.locator('#modal [data-m="fpp-delfuture"]').click();
+  await page.waitForFunction(() => !document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal .dlg"));
+  assert.deepEqual((await calls()).map((x) => [x.type, x.recurrence_id, x.recurrence_range]), [["calendar/event/delete", "r1", "THISANDFUTURE"]]);
+});
+
+test("Verbindungsabbruch: Meldung ohne technischen Text, Dialog bleibt offen", async () => {
+  await page.evaluate(() => { window.__failWith = { type: "calendar/event/create", err: { code: 3, message: "Connection lost" } }; });
+  await page.locator('[data-act="fpp-new"]').click();
+  await page.locator("#fpp-title").fill("Ohne Netz");
+  await page.locator('[data-m="fpp-save"]').click();
+  const flash = page.locator("#modal .flash", { hasText: "Keine Verbindung" });
+  await flash.waitFor();
+  assert.doesNotMatch(await flash.innerText(), /Connection lost/);
+  assert.equal(await page.locator('[data-m="fpp-save"]').isEnabled(), true);
   await page.locator('#modal .dlg-f [data-m="close"]').click();
 });
 

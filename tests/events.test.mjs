@@ -140,6 +140,38 @@ const hass = {
   },
 };
 
+test("Serie «dieser und alle folgenden»: recurrence_range nur mit recurrence_id", () => {
+  const o = { cal: "calendar.mama", uid: "u1", rid: "20260701" };
+  assert.deepEqual(plain(E.planSave(o, "calendar.mama", ev, true)),
+    [{ type: "calendar/event/update", entity_id: "calendar.mama", uid: "u1", recurrence_id: "20260701", recurrence_range: "THISANDFUTURE", event: ev }]);
+  assert.deepEqual(plain(E.planDelete(o, true)),
+    [{ type: "calendar/event/delete", entity_id: "calendar.mama", uid: "u1", recurrence_id: "20260701", recurrence_range: "THISANDFUTURE" }]);
+  assert.equal("recurrence_range" in plain(E.planDelete({ cal: "calendar.mama", uid: "u1" }, true)[0]), false, "Einzeltermin: kein range");
+  assert.equal("recurrence_range" in plain(E.planSave(o, "calendar.mama", ev, false)[0]), false, "nur dieser: kein range");
+  const mv = plain(E.planSave(o, "calendar.familie", ev, true));
+  assert.equal("recurrence_range" in mv[1], false, "Verschieben löscht nie die ganze Folge");
+});
+
+test("errorInfo: HA-Fehlercodes werden zu verständlichen Texten", () => {
+  const k = (err) => plain(E.errorInfo(err));
+  assert.deepEqual(k({ code: "not_supported", message: "Calendar does not support event update" }), { key: "errNotSupported", detail: "Calendar does not support event update", refresh: false });
+  assert.equal(k({ code: "not_found", message: "Entity not found" }).key, "errNoCalendar");
+  assert.equal(k({ code: "invalid_format", message: "x" }).key, "errInvalid");
+  assert.equal(k({ code: "unauthorized", message: "x" }).key, "errUnauthorized");
+  assert.deepEqual(k({ code: 3, message: "Connection lost" }), { key: "errConnection", detail: "", refresh: false });
+  assert.equal(k({ code: "timeout" }).key, "errTimeout");
+  assert.deepEqual(k({ code: "failed", message: "Event not found: abc" }), { key: "errGone", detail: "Event not found: abc", refresh: true });
+  assert.deepEqual(k({ code: "failed", message: "Unable to update event" }), { key: "errRejected", detail: "Unable to update event", refresh: false });
+  assert.equal(k("kaputt").key, "errRejected");
+  assert.deepEqual(k(undefined), { key: "errUnknown", detail: "", refresh: false });
+  assert.deepEqual(k({}), { key: "errUnknown", detail: "", refresh: false });
+});
+
+test("Fehlertexte: jeder Schlüssel aus errorInfo hat Deutsch und Englisch", () => {
+  const keys = ["errConnection", "errTimeout", "errNotSupported", "errNoCalendar", "errInvalid", "errUnauthorized", "errGone", "errRejected", "errUnknown", "errFutureHint", "errDetail", "delOne", "delFuture", "scope", "scopeOne", "scopeFuture"];
+  for (const l of ["de", "en"]) for (const key of keys) assert.ok(UI.TXT[l][key], `${l}.${key}`);
+});
+
 test("permissions: richtet sich nach supported_features", () => {
   assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.mama", uid: "u" })), { edit: true, del: true, move: true });
   assert.deepEqual(plain(E.permissions(hass, { cal: "calendar.arbeit", uid: "u" })), { edit: false, del: false, move: false });
