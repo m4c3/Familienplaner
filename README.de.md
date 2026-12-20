@@ -1,10 +1,10 @@
-# Familienplaner für Home Assistant
+# Familienplaner Plus für Home Assistant
 
 🇬🇧 [English version](README.md)
 
-> ## Familienplaner Plus – dieser Fork
+> ## Familienplaner Plus
 >
-> Dieser Fork von [Waechti/Familienplaner](https://github.com/Waechti/Familienplaner) enthält die komplette Original-Karte und ergänzt sie um ein paar Funktionen. Alles weiter unten gilt unverändert, auch die Konfiguration.
+> Familienplaner Plus basiert auf dem Familienplaner von **Waechti** aus der Schweiz (Stand Version 1.17.0). Das Original-Repository ist seit Dezember 2026 nicht mehr öffentlich, deshalb wird die Karte hier eigenständig weiterentwickelt. Danke an Waechti für die grossartige Grundlage! Alles weiter unten stammt aus dem Original und gilt weiterhin, auch die Konfiguration.
 >
 > **Neu**
 >
@@ -19,7 +19,7 @@
 >
 > **Installation über HACS**
 >
-> 1. Eine bereits installierte Original-Karte in HACS entfernen. Beide gleichzeitig vertragen sich nicht. Dashboards und Konfiguration bleiben erhalten.
+> 1. Eine bereits installierte Original-Karte («Familienplaner») in HACS entfernen. Beide gleichzeitig vertragen sich nicht. Dashboards und Konfiguration bleiben erhalten.
 > 2. HACS → ⋮ → «Benutzerdefinierte Repositories» → `https://github.com/m4c3/Familienplaner`, Typ «Dashboard».
 > 3. «Familienplaner Plus» installieren und den Browser bzw. die App neu laden.
 >
@@ -31,14 +31,10 @@
 > kalenderbilder: false  # optional, Standard: true
 > ```
 >
-> Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0.
+> Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0, nur nicht-kommerzielle Nutzung.
 
 
 Ein Wochenplaner für die ganze Familie, gemacht für ein Wandtablet oder Touchdisplay im Hochformat.
-
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/Waechti)
-
-Der Familienplaner ist kostenlos. Wenn er euch gefällt, freue ich mich über einen Kaffee.
 
 ![Der Planer in Aktion](bilder/demo.gif)
 
@@ -97,15 +93,15 @@ Termine werden nur angezeigt; bearbeitet werden sie wie gewohnt im Kalender (z. 
 
 ### Variante A: über HACS
 
-1. HACS → oben rechts ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Waechti/Familienplaner` eintragen, Typ **Dashboard**.
-2. «Familienplaner» suchen und herunterladen.
+1. HACS → oben rechts ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/m4c3/Familienplaner` eintragen, Typ **Dashboard**.
+2. «Familienplaner Plus» suchen und herunterladen.
 3. Weiter mit Schritt 3 unten.
 
-### Variante B: von Hand (ZIP)
+### Variante B: von Hand
 
-1. Die Datei `dist/familienplaner-card.js` nach `/config/www/familienplaner/` kopieren (Ordner anlegen; Zugriff z. B. über das Add-on «Samba share» oder «File editor»).
+1. Die Datei `familienplaner-plus.js` von der Seite [Releases](https://github.com/m4c3/Familienplaner/releases) herunterladen und nach `/config/www/familienplaner/` kopieren (Ordner anlegen; Zugriff z. B. über das Add-on «Samba share» oder «File editor»).
 2. Die Karte als Ressource eintragen: **Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen**
-   - URL: `/local/familienplaner/familienplaner-card.js?v=1`
+   - URL: `/local/familienplaner/familienplaner-plus.js?v=1`
    - Typ: JavaScript-Modul
 
    (Wird «Ressourcen» nicht angezeigt: im eigenen Benutzerprofil den **Erweiterten Modus** einschalten.)
@@ -215,6 +211,8 @@ Die Termine stehen im Sensor `sensor.familienplaner_abfall` (Datei `familienplan
 
 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): kostenlos nutzen, anpassen und weitergeben für nicht-kommerzielle Zwecke (z. B. für die eigene Familie). Verkaufen oder kommerziell nutzen ist nicht erlaubt. Details in `LICENSE`.
 
+Required Notice: Copyright (c) 2026 Waechti. Die Erweiterungen von Familienplaner Plus stehen unter derselben Lizenz.
+
 ## Unterstützen
 
-Fehler gefunden oder eine Idee? Gerne als [Issue](https://github.com/Waechti/familienplaner/issues) melden. Und wer mag: [Buy Me a Coffee](https://www.buymeacoffee.com/Waechti) ☕
+Fehler gefunden oder eine Idee? Gerne als [Issue](https://github.com/m4c3/Familienplaner/issues) melden.

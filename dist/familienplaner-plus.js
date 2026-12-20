@@ -1,16 +1,16 @@
 /*
  * Familienplaner Plus 2.0.0-alpha.4 – basiert auf Familienplaner 1.17.0
- * Fork: https://github.com/m4c3/Familienplaner
+ * Projekt: https://github.com/m4c3/Familienplaner
  *
  * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)
  * Erweiterungen: Copyright (c) 2026 m4c3 und Mitwirkende
  * Lizenz: PolyForm Noncommercial License 1.0.0 – https://polyformproject.org/licenses/noncommercial/1.0.0
  *
- * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (upstream) + src/*.js,
+ * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
 globalThis.__FP_PLUS_META__ = {"version":"2.0.0-alpha.4","upstream":"1.17.0"};
-// ---- dist/familienplaner-card.js (upstream 1.17.0, unverändert) ----
+// ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
  * Wochenplan nach Person (Kalender), Essensplan, Einkaufsliste (z. B. Bring!), Ämtli mit Sternen,

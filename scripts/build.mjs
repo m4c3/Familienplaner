@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Baut dist/familienplaner-plus.js aus der unveränderten Upstream-Karte und den Erweiterungen in src/.
+// Baut dist/familienplaner-plus.js aus der Basis (Original-Karte 1.17.0) und den Erweiterungen in src/.
 // Aufruf: node scripts/build.mjs          -> schreibt das Bundle
 //         node scripts/build.mjs --check  -> prüft nur, ob das Bundle aktuell ist (für CI)
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
@@ -27,18 +27,18 @@ export function build() {
   const header = [
     "/*",
     ` * Familienplaner Plus ${pkg.version} – basiert auf Familienplaner ${base}`,
-    " * Fork: https://github.com/m4c3/Familienplaner",
+    " * Projekt: https://github.com/m4c3/Familienplaner",
     " *",
     " * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)",
     " * Erweiterungen: Copyright (c) 2026 m4c3 und Mitwirkende",
     " * Lizenz: PolyForm Noncommercial License 1.0.0 – https://polyformproject.org/licenses/noncommercial/1.0.0",
     " *",
-    " * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (upstream) + src/*.js,",
+    " * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,",
     " * erzeugt mit `npm run build`.",
     " */",
   ].join("\n");
   const plusMeta = `globalThis.__FP_PLUS_META__ = ${JSON.stringify({ version: pkg.version, upstream: base })};`;
-  return `${header}\n${plusMeta}\n// ---- dist/familienplaner-card.js (upstream ${base}, unverändert) ----\n${upstream.trimEnd()}\n${parts.join("")}`;
+  return `${header}\n${plusMeta}\n// ---- dist/familienplaner-card.js (Basis ${base}) ----\n${upstream.trimEnd()}\n${parts.join("")}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

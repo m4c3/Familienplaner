@@ -2,7 +2,7 @@
   "name": "familienplaner-plus",
   "version": "2.0.0-alpha.4",
   "private": true,
-  "description": "Fork des Familienplaners für Home Assistant mit Terminbearbeitung im Dashboard",
+  "description": "Familienplaner Plus für Home Assistant (basiert auf dem Familienplaner von Waechti) mit Terminbearbeitung im Dashboard",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {

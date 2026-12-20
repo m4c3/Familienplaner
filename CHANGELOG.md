@@ -1,9 +1,13 @@
 # Changelog – Familienplaner Plus
 
-Änderungen dieses Forks. Änderungen der Original-Karte stehen in den Commits von
-[Waechti/Familienplaner](https://github.com/Waechti/Familienplaner/commits/main).
+Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
+Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
 ## Unreleased
+
+### Hinweise
+- **Eigenständig:** Das Original-Repository ist nicht mehr erreichbar. Der tägliche Upstream-Abgleich entfällt, Installation und Fehlermeldungen laufen über `m4c3/Familienplaner`. Die Lizenz (PolyForm Noncommercial 1.0.0) und der Hinweis auf Waechti als Urheber der Grundlage bleiben.
+- README: Installation von Hand nutzt jetzt `familienplaner-plus.js` aus den Releases.
 
 ## 2.0.0-alpha.4
 
