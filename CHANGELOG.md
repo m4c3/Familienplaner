@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+### Verbesserungen
+- **Serientermine «dieser und alle folgenden»:** Beim Bearbeiten wählt man «nur diesen Termin» (vorgewählt) oder «diesen und alle folgenden», beim Löschen «Nur diesen» oder «Diesen und alle folgenden». Die Karte schickt dafür `recurrence_range: THISANDFUTURE` an Home Assistant; ob der Kalender das umsetzt, hängt von der Integration ab.
+- **Verständliche Fehlermeldungen:** Statt der rohen Meldung der Integration steht dort, was passiert ist (keine Verbindung, Kalender erlaubt das nicht, Kalender fehlt, Termin gibt es nicht mehr, Änderung abgelehnt …), die Meldung der Integration darunter. Ist der Termin inzwischen anderswo geändert worden, lädt die Ansicht neu.
+
 ## 2.0.0-alpha.3
 
 Basiert auf Familienplaner 1.17.0.

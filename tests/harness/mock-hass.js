@@ -105,6 +105,7 @@
     async callWS(msg) {
       window.__calls.push(JSON.parse(JSON.stringify(msg)));
       if (window.__failNext && window.__failNext === msg.type) { window.__failNext = null; throw { code: "unknown_error", message: "Server sagt nein" }; }
+      if (window.__failWith && window.__failWith.type === msg.type) { const e = window.__failWith.err; window.__failWith = null; throw e; }
       if (msg.type.startsWith("calendar/event/") && window.__writeGate) await window.__writeGate;
       const list = store[msg.entity_id];
       switch (msg.type) {

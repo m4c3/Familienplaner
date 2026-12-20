@@ -14,27 +14,45 @@
       btn: "Termin", newTitle: "Neuer Termin", editTitle: "Termin bearbeiten", title: "Titel", titlePh: "Was? z. B. Zahnarzt", when: "Wann?", more: "Ort oder Notiz",
       who: "Für wen?", cal: "Kalender", allDay: "Ganztägig", start: "Beginn", end: "Ende", location: "Ort", notes: "Notiz",
       save: "Speichern", saving: "Speichere …", cancel: "Abbrechen", edit: "Bearbeiten", del: "Löschen",
-      delQ: (t) => `«${t}» wirklich löschen?`, delQSeries: (t) => `Diesen einen Termin der Serie «${t}» löschen?`,
+      delQ: (t) => `«${t}» wirklich löschen?`, delQSeries: (t) => `«${t}» ist ein Serientermin. Was soll gelöscht werden?`,
+      delOne: "Nur diesen", delFuture: "Diesen und alle folgenden",
+      scope: "Ändern für", scopeOne: "nur diesen Termin", scopeFuture: "diesen und alle folgenden",
       readOnly: "Dieser Kalender kann hier nicht bearbeitet werden.", noTargets: "Kein beschreibbarer Kalender gefunden.",
-      series: "Serientermin: Änderungen gelten nur für diesen einen Termin.",
+      series: "Serientermin: Person und Kalender bleiben gleich.",
       move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
       errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
       errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
       retryDelete: "Löschen erneut versuchen", zone: "Zeitzone der Anzeige", chooseOffset: "Zeitoffset wählen", errAmbiguous: "Diese Uhrzeit kommt zweimal vor. Bitte den Zeitoffset wählen.",
       errMoveDel: "Der Termin wurde im neuen Kalender angelegt, aber im alten nicht gelöscht",
+      errConnection: "Keine Verbindung zu Home Assistant. Bitte gleich nochmals versuchen.",
+      errTimeout: "Home Assistant hat nicht rechtzeitig geantwortet. Bitte im Kalender prüfen, ob die Änderung angekommen ist, bevor du es nochmals versuchst.",
+      errNotSupported: "Dieser Kalender erlaubt das nicht.", errNoCalendar: "Diesen Kalender gibt es in Home Assistant nicht mehr.",
+      errInvalid: "Home Assistant hat die Angaben nicht angenommen.", errUnauthorized: "Dafür fehlt die Berechtigung in Home Assistant.",
+      errGone: "Den Termin gibt es so nicht mehr, vielleicht wurde er inzwischen anderswo geändert. Die Ansicht wird neu geladen.",
+      errRejected: "Der Kalender hat die Änderung abgelehnt.", errUnknown: "Unbekannter Fehler.",
+      errFutureHint: "Vielleicht kann dieser Kalender «alle folgenden» nicht. «Nur diesen» geht meist.", errDetail: "Meldung",
     },
     en: {
       btn: "Event", newTitle: "New event", editTitle: "Edit event", title: "Title", titlePh: "What? e.g. Dentist", when: "When?", more: "Location or note",
       who: "For whom?", cal: "Calendar", allDay: "All day", start: "Start", end: "End", location: "Location", notes: "Note",
       save: "Save", saving: "Saving …", cancel: "Cancel", edit: "Edit", del: "Delete",
-      delQ: (t) => `Really delete “${t}”?`, delQSeries: (t) => `Delete this one occurrence of “${t}”?`,
+      delQ: (t) => `Really delete “${t}”?`, delQSeries: (t) => `“${t}” is a recurring event. What should be deleted?`,
+      delOne: "Only this one", delFuture: "This and all following",
+      scope: "Change", scopeOne: "only this event", scopeFuture: "this and all following",
       readOnly: "This calendar can't be edited here.", noTargets: "No writable calendar found.",
-      series: "Recurring event: changes apply to this occurrence only.",
+      series: "Recurring event: person and calendar stay the same.",
       move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
       errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
       errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",
       retryDelete: "Retry deletion", zone: "Display time zone", chooseOffset: "Choose UTC offset", errAmbiguous: "This time occurs twice. Please choose the UTC offset.",
       errMoveDel: "The event was created in the new calendar but not deleted in the old one",
+      errConnection: "No connection to Home Assistant. Please try again in a moment.",
+      errTimeout: "Home Assistant did not answer in time. Please check the calendar for the change before trying again.",
+      errNotSupported: "This calendar doesn't allow that.", errNoCalendar: "This calendar no longer exists in Home Assistant.",
+      errInvalid: "Home Assistant did not accept the details.", errUnauthorized: "You lack the permission for this in Home Assistant.",
+      errGone: "This event no longer exists as shown; it may have been changed elsewhere. Reloading the view.",
+      errRejected: "The calendar rejected the change.", errUnknown: "Unknown error.",
+      errFutureHint: "This calendar may not support “all following”. “Only this one” usually works.", errDetail: "Message",
     },
   };
   // Gleiche Regel wie upstream _applyLang: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
@@ -44,6 +62,14 @@
     return want === "de" || want === "en" ? want : ha.startsWith("de") ? "de" : "en";
   };
   const T = (card) => TXT[lang(card)];
+  // «Nicht gespeichert: Der Kalender hat … abgelehnt.» + Meldung der Integration in der nächsten Zeile
+  const errText = (t, prefix, err, future = false) => {
+    const info = E.errorInfo(err);
+    let msg = `${prefix}: ${t[info.key]}`;
+    if (future && (info.key === "errRejected" || info.key === "errNotSupported" || info.key === "errUnknown")) msg += ` ${t.errFutureHint}`;
+    if (info.detail) msg += `\n${t.errDetail}: ${info.detail}`;
+    return { msg, refresh: info.refresh };
+  };
 
   // ---------- Stil (einmal pro Karte in den Shadow-Root) ----------
   const STYLE = `
@@ -54,7 +80,7 @@
   /* kompakter als upstream (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
   .dlg-b.fpp-form input:not([type=checkbox]), .dlg-b.fpp-form select, .dlg-b.fpp-form textarea { font-size:16px; padding:9px 12px; min-height:44px; font-weight:400; }
   .dlg-b.fpp-form select { width:100%; font:inherit; font-size:16px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
-  .fpp-notes:empty, .fpp-form .flash:empty { display:none; }
+  .fpp-notes:empty, .fpp-form .flash:empty, .fpp-delq .flash:empty { display:none; }
   .fpp-who { display:flex; flex-wrap:wrap; gap:6px; }
   .fpp-who button { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:6px 12px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:700; font-size:15px; }
   .fpp-who button::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); }
@@ -70,7 +96,10 @@
   .fpp-form.more .fpp-morebtn { display:none; }
   .fpp-morebtn { align-self:flex-start; padding:8px 4px; font-size:15px; font-weight:600; color:var(--ink2); background:none; }
   .fpp-note { margin:0; font-size:13px; color:var(--ink3); }
-  .fpp-form .flash { color:#b0413e; font-weight:600; }
+  .fpp-form .flash, .fpp-delq .flash { color:#b0413e; font-weight:600; white-space:pre-line; }
+  .fpp-scope { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:14px; font-weight:600; color:var(--ink2); }
+  .fpp-scope .chk { padding:4px 10px; font-weight:600; color:var(--ink); }
+  .dlg-f.fpp-delf { flex-wrap:wrap; }
   .dlg-f.fpp-foot { position:sticky; bottom:0; background:var(--paper); z-index:1; }
   .fpp-ro { flex:1; font-size:13px; color:var(--ink3); }
   @media (max-width: 520px) { .fpp-when { grid-template-columns:1fr 1fr; } .fpp-when > span { grid-column:1 / -1; margin-bottom:-4px; } .fpp-form.allday .fpp-when { grid-template-columns:1fr; } }
@@ -204,6 +233,7 @@
         <button type="button" class="fpp-morebtn" data-m="fpp-more">＋ ${esc(t.more)}</button>
         <label class="fpp-f fpp-extra">${esc(t.location)}<input id="fpp-loc" type="text" maxlength="200" value="${esc(f.location)}"></label>
         <label class="fpp-f fpp-extra">${esc(t.notes)}<textarea id="fpp-desc" rows="2">${esc(f.description)}</textarea></label>
+        ${orig?.rid ? `<div class="fpp-scope" role="radiogroup" aria-label="${esc(t.scope)}"><span>${esc(t.scope)}</span><label class="chk"><input type="radio" name="fpp-scope" id="fpp-scope1" value="one" checked><span>${esc(t.scopeOne)}</span></label><label class="chk"><input type="radio" name="fpp-scope" id="fpp-scope2" value="future"><span>${esc(t.scopeFuture)}</span></label></div>` : ""}
         <div class="fpp-notes">${notes()}</div>
         <div class="flash" role="alert"></div>
       </div>
@@ -287,15 +317,17 @@
         const controls = [...m.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled);
         controls.forEach(x => { x.disabled = true; });
         el.textContent = t.saving;
-        const ops = E.planSave(orig, target, r.event);
+        const future = !!orig?.rid && !moving && !!$("fpp-scope2")?.checked;
+        const ops = E.planSave(orig, target, r.event, future);
         let done = 0;
         try {
           for (const op of ops) { await card._hass.callWS(op); done++; }
         } catch (err) {
           // Nach halbem Verschieben (neu angelegt, alt nicht gelöscht) nicht nochmals speichern lassen: sonst Duplikat
           if (!done) { el.textContent = t.save; }
-          const why = err?.message || err?.code || String(err);
-          flash(`${done && ops.length > 1 ? t.errMoveDel : t.errSave}: ${why}`);
+          const x = errText(t, done && ops.length > 1 ? t.errMoveDel : t.errSave, err, future);
+          flash(x.msg);
+          if (x.refresh) refresh(card, [target, orig?.cal]);
           if (!done) return;
         } finally {
           card._fppBusy = false;
@@ -313,7 +345,7 @@
             if (card._fppBusy) return;
             card._fppBusy = true; el.disabled = true;
             try { await card._hass.callWS(ops[1]); }
-            catch (err) { flash(`${t.errMoveDel}: ${err?.message || err}`); return; }
+            catch (err) { flash(errText(t, t.errMoveDel, err).msg); return; }
             finally { card._fppBusy = false; el.disabled = false; }
             refresh(card, [target, orig.cal]); card._modal("");
           };
@@ -324,29 +356,29 @@
 
   function confirmDelete(card, e) {
     const t = T(card);
-    card._mh = {
-      ok: async (el) => {
-        if (card._fppBusy) return;
-        if (!E.permissions(card._hass, e).del) {
-          const f = card.shadowRoot.querySelector("#modal .flash");
-          if (f) f.textContent = t.readOnly;
-          return;
-        }
-        card._fppBusy = true; el.disabled = true;
-        try {
-          for (const op of E.planDelete(e)) await card._hass.callWS(op);
-        } catch (err) {
-          el.disabled = false;
-          const f = card.shadowRoot.querySelector("#modal .flash");
-          if (f) f.textContent = `${t.errDel}: ${err?.message || err?.code || err}`;
-          return;
-        } finally { card._fppBusy = false; }
-        refresh(card, [e.cal]);
-        card._modal("");
-      },
+    const run = (future) => async (el) => {
+      if (card._fppBusy) return;
+      const f = card.shadowRoot.querySelector("#modal .flash");
+      if (!E.permissions(card._hass, e).del) { if (f) f.textContent = t.readOnly; return; }
+      const btns = [...card.shadowRoot.querySelectorAll("#modal .dlg-f button")];
+      card._fppBusy = true; btns.forEach((b) => { b.disabled = true; });
+      try {
+        for (const op of E.planDelete(e, future)) await card._hass.callWS(op);
+      } catch (err) {
+        const x = errText(t, t.errDel, err, future);
+        if (f) f.textContent = x.msg;
+        if (x.refresh) refresh(card, [e.cal]);
+        return;
+      } finally { card._fppBusy = false; btns.forEach((b) => { b.disabled = false; }); }
+      refresh(card, [e.cal]);
+      card._modal("");
     };
-    card._modal(`<div class="dlg-b"><p class="q">${esc(e.rid ? t.delQSeries(e.title) : t.delQ(e.title))}</p><div class="flash" role="alert"></div></div>
-      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="ok">${esc(t.del)}</button></div>`);
+    card._mh = { ok: run(false), "fpp-delfuture": run(true) };
+    const buttons = e.rid
+      ? `<button class="btn ghost" data-m="fpp-delfuture">${esc(t.delFuture)}</button><button class="btn" data-m="ok">${esc(t.delOne)}</button>`
+      : `<button class="btn" data-m="ok">${esc(t.del)}</button>`;
+    card._modal(`<div class="dlg-b fpp-delq"><p class="q">${esc(e.rid ? t.delQSeries(e.title) : t.delQ(e.title))}</p><div class="flash" role="alert"></div></div>
+      <div class="dlg-f fpp-delf"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button>${buttons}</div>`);
   }
 
   function refresh(card, cals) {

@@ -108,17 +108,38 @@
 
   // Welche WebSocket-Aufrufe sind nötig?  orig: bestehender Termin (uid, rid, cal) oder null.
   // Verschieben in einen anderen Kalender = neu anlegen + im alten löschen.
-  function planSave(orig, targetCal, event) {
+  // future: bei Serienterminen «dieser und alle folgenden» (HA: recurrence_range THISANDFUTURE).
+  // Ob die Integration das umsetzt, meldet sie nicht; sie lehnt es höchstens mit einem Fehler ab.
+  const ridOf = (orig, future) => orig.rid ? { recurrence_id: orig.rid, ...(future ? { recurrence_range: "THISANDFUTURE" } : {}) } : {};
+  function planSave(orig, targetCal, event, future = false) {
     if (!orig) return [{ type: "calendar/event/create", entity_id: targetCal, event }];
-    const rid = orig.rid ? { recurrence_id: orig.rid } : {};
-    if (orig.cal === targetCal) return [{ type: "calendar/event/update", entity_id: targetCal, uid: orig.uid, ...rid, event }];
+    if (orig.cal === targetCal) return [{ type: "calendar/event/update", entity_id: targetCal, uid: orig.uid, ...ridOf(orig, future), event }];
     return [
       { type: "calendar/event/create", entity_id: targetCal, event },
-      { type: "calendar/event/delete", entity_id: orig.cal, uid: orig.uid, ...rid },
+      { type: "calendar/event/delete", entity_id: orig.cal, uid: orig.uid, ...ridOf(orig, false) },
     ];
   }
-  function planDelete(orig) {
-    return [{ type: "calendar/event/delete", entity_id: orig.cal, uid: orig.uid, ...(orig.rid ? { recurrence_id: orig.rid } : {}) }];
+  function planDelete(orig, future = false) {
+    return [{ type: "calendar/event/delete", entity_id: orig.cal, uid: orig.uid, ...ridOf(orig, future) }];
+  }
+
+  // Fehler von hass.callWS → Schlüssel für einen verständlichen Text und technisches Detail.
+  // HA-Kalender melden: not_found (Entität fehlt), not_supported, invalid_format, failed
+  // (HomeAssistantError der Integration, Text von ihr); dazu Verbindungsabbruch (Code 3) und timeout.
+  function errorInfo(err) {
+    const code = err && typeof err === "object" ? err.code : err;
+    const detail = String((err && typeof err === "object" ? err.message : "") || (typeof err === "string" ? err : "") || "").trim();
+    let key = "errUnknown";
+    if (code === 3 || code === "connection_lost" || /connection lost/i.test(detail)) key = "errConnection";
+    else if (code === "timeout") key = "errTimeout";
+    else if (code === "not_supported") key = "errNotSupported";
+    else if (code === "not_found") key = "errNoCalendar";
+    else if (code === "invalid_format") key = "errInvalid";
+    else if (code === "unauthorized") key = "errUnauthorized";
+    else if (/not found|no such|does not exist|nicht gefunden|404/i.test(detail)) key = "errGone";
+    else if (code === "failed" || code === "home_assistant_error" || detail) key = "errRejected";
+    const technical = key === "errConnection" || key === "errTimeout" ? "" : detail;
+    return { key, detail: technical, refresh: key === "errGone" };
   }
 
   // Was darf mit einem bestehenden Termin gemacht werden?
@@ -131,5 +152,5 @@
     };
   }
 
-  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, permissions, isoLocal, ymd, timeCandidates };
+  P.events = { FEAT, can, features, targets, defaults, fromEvent, buildEvent, planSave, planDelete, errorInfo, permissions, isoLocal, ymd, timeCandidates };
 })();
