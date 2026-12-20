@@ -5,9 +5,18 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.4
+
+Basiert auf Familienplaner 1.17.0.
+
 ### Verbesserungen
 - **Serientermine «dieser und alle folgenden»:** Beim Bearbeiten wählt man «nur diesen Termin» (vorgewählt) oder «diesen und alle folgenden», beim Löschen «Nur diesen» oder «Diesen und alle folgenden». Die Karte schickt dafür `recurrence_range: THISANDFUTURE` an Home Assistant; ob der Kalender das umsetzt, hängt von der Integration ab.
 - **Verständliche Fehlermeldungen:** Statt der rohen Meldung der Integration steht dort, was passiert ist (keine Verbindung, Kalender erlaubt das nicht, Kalender fehlt, Termin gibt es nicht mehr, Änderung abgelehnt …), die Meldung der Integration darunter. Ist der Termin inzwischen anderswo geändert worden, lädt die Ansicht neu.
+
+### Hinweise zum Update
+- Pre-Release zum Testen. In HACS bei «Familienplaner Plus» Beta-Versionen anzeigen lassen und 2.0.0-alpha.4 wählen, danach die Seite neu laden (in der HA-App ggf. Cache leeren).
+- Keine Konfigurationsänderung nötig.
+- «Diesen und alle folgenden» hängt von der Kalender-Integration ab. Bitte nach dem Update einmal an einem Test-Serientermin prüfen.
 
 ## 2.0.0-alpha.3
 
