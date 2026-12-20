@@ -5,9 +5,29 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 
 ## Unreleased
 
-### Hinweise
-- **Eigenständig:** Das Original-Repository ist nicht mehr erreichbar. Der tägliche Upstream-Abgleich entfällt, Installation und Fehlermeldungen laufen über `m4c3/Familienplaner`. Die Lizenz (PolyForm Noncommercial 1.0.0) und der Hinweis auf Waechti als Urheber der Grundlage bleiben.
-- README: Installation von Hand nutzt jetzt `familienplaner-plus.js` aus den Releases.
+## 2.0.0
+
+Erste stabile Version von Familienplaner Plus. Basiert auf dem Familienplaner 1.17.0 von Waechti. Fasst die Vorabversionen 2.0.0-alpha.1 bis alpha.4 zusammen (Details dort).
+
+### Verbesserungen
+- **Termine direkt im Planer anlegen, bearbeiten und löschen:** Knopf «Termin» in der Kopfzeile oder eine freie Stelle in der Spalte einer Person antippen. Titel, für wen (Familie oder Person), Kalender, ganztägig oder mit Uhrzeit, Ort, Notiz. Die Termine landen im echten Kalender (z. B. CalDAV, Local Calendar, Google). Bearbeiten nur, wenn der Kalender es in Home Assistant erlaubt (`supported_features`).
+- **Verschieben** zu einer anderen Person bzw. in einen anderen Kalender (neu anlegen + alt löschen, mit Rückfrage).
+- **Serientermine:** «nur diesen» oder «diesen und alle folgenden» beim Bearbeiten und Löschen.
+- **Verständliche Fehlermeldungen** statt roher Meldungen der Integration.
+- **Zeitzonen und Zeitumstellung:** doppelte Uhrzeiten im Herbst werden nachgefragt, Termine über Mitternacht möglich, ganztägige Termine behalten ihre Dauer.
+- **Kompakte Ansicht** (`kompakt: true`), **Terminbilder abschaltbar** (`kalenderbilder: false`), **Blättern mit Pfeilen**, zuverlässiges Wischen am Touchscreen.
+- Kalender zuverlässiger: bei Abruffehlern bleiben die zuletzt geladenen Termine sichtbar.
+- Deutsch und Englisch, helles und dunkles Design.
+
+### Fehlerbehebungen
+- Zahlreiche Darstellungsfehler auf Handys und Tablets behoben (Kopfzeile, Kacheln, Avatar-Kreise, senkrechtes Scrollen, Tagesansicht mit überlappenden Terminen), dazu einige Fehler des Originals (Kinderansicht, Essen im dunklen Design). Einzelheiten in den Vorabversionen unten.
+
+### Hinweise zum Update
+- **Eigenständig:** Das Original-Repository ist seit Dezember 2026 nicht mehr öffentlich. Familienplaner Plus wird hier weiterentwickelt; Installation und Fehlermeldungen über `m4c3/Familienplaner`. Lizenz (PolyForm Noncommercial 1.0.0) und Hinweis auf Waechti als Urheber der Grundlage bleiben.
+- Von einer Vorabversion: in HACS auf 2.0.0 aktualisieren, Seite neu laden (in der HA-App ggf. Cache leeren). Keine Konfigurationsänderung nötig.
+- Vom Original «Familienplaner»: Original-Karte in HACS entfernen, `https://github.com/m4c3/Familienplaner` als benutzerdefiniertes Repository (Typ Dashboard) hinzufügen und «Familienplaner Plus» installieren. Karten-Typ und Konfiguration bleiben gleich.
+- Installation von Hand: `familienplaner-plus.js` aus den Releases verwenden.
+- «Diesen und alle folgenden» bei Serienterminen hängt von der Kalender-Integration ab; bitte einmal an einem Test-Serientermin prüfen.
 
 ## 2.0.0-alpha.4
 

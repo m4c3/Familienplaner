@@ -45,4 +45,4 @@
    - Test am eigenen HA mit CalDAV Complete (SOGo).
 3. **Feinschliff** *(erledigt: Verschieben zwischen Kalendern, Englisch, Abschalten der Terminbilder mit `kalenderbilder: false`, Serientermine «dieser und alle folgenden», verständliche Fehlermeldungen; «alle folgenden» noch am eigenen HA mit CalDAV/SOGo zu testen)*
 4. ~~Upstream anbieten~~ – entfällt, das Original-Repository ist nicht mehr öffentlich (Dezember 2026).
-5. **Eigenständig** – Fork-Abhängigkeiten gelöst (Upstream-Sync entfernt, README/Installation auf dieses Repo). *(erledigt)* Offen: Release 2.0.0 auf `main`, sobald «alle folgenden» am eigenen HA getestet ist.
+5. **Eigenständig** – Fork-Abhängigkeiten gelöst (Upstream-Sync entfernt, README/Installation auf dieses Repo). *(erledigt mit 2.0.0)* Offen: «alle folgenden» am eigenen HA mit CalDAV/SOGo testen.
