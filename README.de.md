@@ -17,6 +17,8 @@
 >
 > - **Kalenderbilder** (optional): `kalenderbilder: false` deaktiviert automatische und eigene Terminbilder sowie die Bildzuweisung am Termin für die ganze Karte. Standard: `true`; bei aktivierter Option gelten weiterhin die individuellen `bilder`-Einstellungen. Personenfotos, Belohnungen und die gemeinsame Bilderliste bleiben unverändert.
 >
+> - **Bring!-Einkaufsliste:** Artikelname oder Details antippen, um die Details zu ändern oder zu leeren. Über «+» neue Artikel mit optionalen Details (z. B. Menge oder Sorte) hinzufügen. Das Kästchen bleibt zum Abhaken.
+>
 > **Installation über HACS**
 >
 > 1. Eine bereits installierte Original-Karte («Familienplaner») in HACS entfernen. Beide gleichzeitig vertragen sich nicht. Dashboards und Konfiguration bleiben erhalten.

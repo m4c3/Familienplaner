@@ -17,6 +17,8 @@
 >
 > - **Calendar images** (optional): `kalenderbilder: false` disables automatic and custom event images and the event image assignment action for the whole card. Default: `true`; individual `bilder` settings still apply when enabled. Avatars, rewards and the shared image list remain unchanged.
 >
+> - **Bring! shopping list:** tap an item name or its details to edit or clear the details. Use "+" to add items with optional details (e.g. quantity or variety). The checkbox still checks off the item.
+>
 > **Installation with HACS**
 >
 > 1. Remove the original card ("Familienplaner") in HACS if installed. Both at once don't work together. Dashboards and configuration are kept.
