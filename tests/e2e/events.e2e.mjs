@@ -216,6 +216,8 @@ test("Englisch und dunkles Design", async () => {
   await page.goto(PAGE + "?sprache=en&dunkel=dunkel");
   await page.locator('[data-act="fpp-new"]').waitFor();
   assert.equal(await page.locator('[data-act="fpp-new"]').innerText(), "Event");
+  assert.equal(await page.locator('[data-act="prev"]').getAttribute("aria-label"), "Back");
+  assert.equal(await page.locator('[data-act="next"]').getAttribute("title"), "Next");
   await page.locator('[data-act="fpp-new"]').click();
   assert.equal(await page.locator("#modal h2").innerText(), "New event");
   await shot("10-englisch-dunkel");
@@ -276,7 +278,7 @@ test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfz
       alertsOutside: !!r.querySelector("#app > .alerts"),
     };
   });
-  assert.ok(normal.alertsOutside, "ohne kompakt: Abfall-Hinweis als eigene Zeile (upstream)");
+  assert.ok(normal.alertsOutside, "ohne kompakt: Abfall-Hinweis als eigene Zeile (Basis)");
   assert.equal(kompakt.alertInWhen, true);
   assert.equal(kompakt.alertsOutside, false);
   assert.ok(kompakt.chip < normal.chip * 0.75, `Termin nicht flacher: ${kompakt.chip} vs ${normal.chip}`);
@@ -412,7 +414,7 @@ test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", as
       doc: document.documentElement.scrollWidth,
     };
   });
-  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Ämtli» zeigen");
+  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Aufgaben» zeigen");
   assert.deepEqual(r.narrow, [], "schmale Kacheln");
   assert.equal(r.mealText, false, "«Essen planen» in der Datumsspalte nur als Symbol");
   assert.ok(r.doc <= 412);
@@ -607,6 +609,44 @@ test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur �
   assert.deepEqual(bad, []);
 });
 
+test("Handy: Gerichte in der Datumsspalte und Uhrzeiten in der Tagesansicht brechen nicht mitten im Wort um", async () => {
+  // Demoseite mit festen Gerichten («Pizza», «Spaghetti Bolognese») und Terminen
+  const DEMO = new URL("../harness/demo.html", import.meta.url).href;
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date(2026, 10, 22, 14, 23));
+  await p.goto(DEMO + "?sprache=de&dunkel=hell");
+  await p.locator('[data-act="fpp-new"]').waitFor();
+  await p.waitForTimeout(300);
+  const week = await p.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+    const meals = [...root.querySelectorAll(".dcell .meal:not(.empty) span")];
+    const pizza = meals.find((m) => m.textContent.trim() === "Pizza");
+    return { n: meals.length, pizzaLines: pizza ? lines(pizza) : -1, wrap: meals[0] && getComputedStyle(meals[0]).overflowWrap, dir: meals[0] && getComputedStyle(meals[0].parentElement).flexDirection };
+  });
+  assert.ok(week.n > 0, "keine Gerichte auf der Demoseite");
+  assert.equal(week.pizzaLines, 1, "«Pizza» bricht um");
+  assert.equal(week.wrap, "normal");
+  assert.equal(week.dir, "column");
+  await p.locator('[data-act="view"][data-v="tag"]').click();
+  await p.waitForTimeout(300);
+  const day = await p.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    return [...root.querySelectorAll(".tev")].map((ev) => {
+      const tm = ev.querySelector(".tm"), b = ev.getBoundingClientRect(), t = tm.getBoundingClientRect();
+      return { title: ev.querySelector(".tt").textContent.trim(), h: Math.round(t.height), inside: t.bottom <= b.bottom + 1, bis: getComputedStyle(tm.querySelector(".bis")).display };
+    });
+  });
+  assert.ok(day.length >= 3, "zu wenige Termine in der Tagesansicht");
+  for (const d of day) {
+    assert.ok(d.h <= 18, `${d.title}: Uhrzeit bricht um (${d.h} px hoch)`);
+    assert.ok(d.inside, `${d.title}: Uhrzeit abgeschnitten`);
+    assert.equal(d.bis, "none", `${d.title}: in der schmalen Spalte nur die Anfangszeit`);
+  }
+  await ctx.close();
+});
+
 test("Termin-Dialog: Kalender gleich benannt wie Person → nur der Name; kurze Termine zeigen die Uhrzeit ganz", async () => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(PAGE + "?voll=1");
@@ -631,12 +671,12 @@ test("Termin-Dialog: Kalender gleich benannt wie Person → nur der Name; kurze 
       const ev = [...root.querySelectorAll(".tev")].find((x) => x.textContent.includes("Telefonat"));
       const b = ev.getBoundingClientRect(), tm = ev.querySelector(".tm").getBoundingClientRect(), tt = ev.querySelector(".tt").getBoundingClientRect();
       const tmHidden = getComputedStyle(ev.querySelector(".tm")).display === "none";
-      return { kurz: ev.classList.contains("fpp-kurz"), tmHidden, tmIn: tmHidden || tm.bottom <= b.bottom + 0.5 && tm.top >= b.top - 0.5, ttIn: tt.bottom <= b.bottom + 0.5, h: b.height };
+      return { kurz: ev.classList.contains("kurz"), tmHidden, tmIn: tmHidden || tm.bottom <= b.bottom + 0.5 && tm.top >= b.top - 0.5, ttIn: tt.bottom <= b.bottom + 0.5, h: b.height };
     });
     assert.ok(r.kurz, `${w}px: Telefonat (30 min) nicht als kurz markiert`);
     if (w === 1920) assert.ok(!r.tmHidden, "breit genug: Uhrzeit sollte sichtbar sein");
     assert.ok(r.tmIn && r.ttIn, `${w}px: Text im kurzen Termin angeschnitten (${JSON.stringify(r)})`);
-    await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector(".tev.fpp-kurz").scrollIntoView({ block: "center" }));
+    await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector(".tev.kurz").scrollIntoView({ block: "center" }));
     await shot(`26-kurzer-termin-${w}`);
   }
   await page.evaluate(() => localStorage.removeItem("fp-view"));
@@ -695,7 +735,7 @@ test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlic
   const closeDlg = () => page.evaluate(() => { const m = document.querySelector("familienplaner-card").shadowRoot.querySelector("#modal"); m.innerHTML = ""; });
 
   // Woche: Kind, übermorgen (2026-12-10), freie Zelle
-  const cell = page.locator('.pcell[data-fpp-key="p2"][data-fpp-day="2026-12-10"]');
+  const cell = page.locator('.pcell[data-slot-key="p2"][data-slot-day="2026-12-10"]');
   const box = await cell.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6);
   assert.deepEqual(await form(), { who: "Kind", d1: "2026-12-10", t1: "09:00", t2: "10:00" });
@@ -703,14 +743,14 @@ test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlic
   await closeDlg();
 
   // Familienband morgen (Ausflug) → Familie
-  const band = page.locator('.band[data-fpp-day="2026-12-09"]');
+  const band = page.locator('.band[data-slot-day="2026-12-09"]');
   const bb = await band.boundingBox();
   await page.mouse.click(bb.x + bb.width - 10, bb.y + bb.height / 2);
   assert.equal((await form()).who, "Familie");
   await closeDlg();
 
   // Datumszelle eines Tages ohne Familienband (2026-12-11) → Familie an diesem Tag
-  const dc = page.locator('.dcell[data-fpp-day="2026-12-11"]');
+  const dc = page.locator('.dcell[data-slot-day="2026-12-11"]');
   const db = await dc.boundingBox();
   await page.mouse.click(db.x + db.width / 2, db.y + 12);
   assert.deepEqual(await form(), { who: "Familie", d1: "2026-12-11", t1: "09:00", t2: "10:00" });
@@ -730,11 +770,11 @@ test("Antippen einer freien Stelle: Woche → Person und Tag, Tag → zusätzlic
   await page.evaluate(() => localStorage.setItem("fp-view", "tag"));
   await page.reload();
   await page.locator('[data-act="fpp-new"]').waitFor();
-  const col = page.locator('.tcol[data-fpp-key="p1"]');
-  const h0 = +(await col.getAttribute("data-fpp-h0"));
+  const col = page.locator('.tcol[data-slot-key="p1"]');
+  const h0 = +(await col.getAttribute("data-slot-h0"));
   await col.scrollIntoViewIfNeeded();
   const cb = await col.boundingBox();
-  await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector('.tcol[data-fpp-key="p1"]').scrollIntoView({ block: "start" }));
+  await page.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.querySelector('.tcol[data-slot-key="p1"]').scrollIntoView({ block: "start" }));
   const cb2 = await col.boundingBox();
   await page.mouse.click(cb2.x + cb2.width / 2, cb2.y + (14 - h0) * 60 + 10);
   assert.deepEqual(await form(), { who: "Papa", d1: "2026-12-08", t1: "14:00", t2: "15:00" });
@@ -763,7 +803,7 @@ test("Familienband: Familientermine nicht auf die Höhe der Datumszelle gestreck
     };
   });
   // Hover-Ton wie in den Personenspalten
-  const fb = page.locator('.band[data-act="fpp-slot"]').first();
+  const fb = page.locator('.band[data-act="slot"]').first();
   const bb = await fb.boundingBox();
   await page.mouse.move(bb.x + bb.width - 8, bb.y + bb.height / 2);
   assert.notEqual(await fb.evaluate((e) => getComputedStyle(e).backgroundColor), "rgba(0, 0, 0, 0)", "Familienband ohne Hover-Ton");

@@ -1,6 +1,6 @@
 {
   "name": "familienplaner-plus",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Familienplaner Plus für Home Assistant (basiert auf dem Familienplaner von Waechti) mit Terminbearbeitung im Dashboard",
   "license": "SEE LICENSE IN LICENSE",
@@ -12,7 +12,8 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check && node --check dist/familienplaner-plus.js && node --check dist/familienplaner-card.js",
     "test": "TZ=Europe/Berlin node --test \"tests/**/*.test.mjs\"",
-    "e2e": "TZ=Europe/Berlin node --test \"tests/e2e/*.e2e.mjs\""
+    "e2e": "TZ=Europe/Berlin node --test \"tests/e2e/*.e2e.mjs\"",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"

@@ -3,7 +3,36 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
-## Unreleased
+## 2.1.0
+
+Aufgeräumte Basis ohne Anfragen an fremde Server, «Aufgaben» statt «Ämtli», Bring!-Details und bessere Handy-Darstellung.
+
+### Verbesserungen
+- Einstellungen zeigen die Version von Familienplaner Plus statt 1.17.0; nur noch ein Banner in der Browser-Konsole.
+- Hinweise bei fehlenden Kalendern empfehlen beschreibbare Kalender (Local Calendar, CalDAV) statt des nur lesbaren «Remote Calendar». Die README weist darauf hin, dass «Remote Calendar» nur lesbar ist.
+- **Bring!-Einkaufsliste:** Artikel mit optionalen Details anlegen und vorhandene Details direkt bearbeiten oder leeren. Artikelname und Details öffnen den Dialog; das Kästchen hakt weiterhin ab. Stückzahlen 1, 2 und 3 für alle Artikel; keine fest vorgegebenen Liter- oder Milliliterangaben. Produktspezifische Detailvorschläge (lokale Beispiele) und frühere Beschreibungen derselben Liste per Fingertipp übernehmen; keine weiteren Zugangsdaten oder API-Aufrufe.
+- **Keine Anfragen an fremde Server mehr:** Google Fonts werden nicht mehr geladen, die Karte nutzt Systemschriften. Terminbilder (automatische Unsplash-Fotos, Bildsuche bei Unsplash und Wikimedia Commons, eigene Bilder und Emojis zu Terminen, «Bild zuweisen», lange drücken auf einen Termin, Einstellungen → Bilder) sind entfernt.
+- Der Termin-Dialog zeigt nicht mehr den veralteten Hinweis «Termine werden in Google Kalender bearbeitet.».
+
+### Fehlerbehebungen
+- Zeitgeber laufen nach dem Entfernen der Karte nicht mehr weiter (Mealie-Sitzung, Nachtanzeige, Koch-Timer, Kinderansicht, Meldungen); ein laufender Koch-Timer wird nach erneutem Einhängen fortgesetzt.
+- Ein fehlgeschlagener Abruf eines Kalenders leert die Schulferien nicht mehr; Kalenderfehler gelten nie als leerer Kalender (Kalender-Cache in die Basis übernommen).
+- Schlägt Abhaken in Einkaufsliste oder Aufgaben fehl, erscheint eine Meldung und die Liste wird neu geladen, statt dass der Eintrag halb ausgeblendet bleibt.
+- **Handy:** Gerichte in der Datumsspalte stehen unter dem Symbol und brechen nicht mehr mitten im Wort um («Pizz|a»). Termine in der Woche haben weniger Innenabstand, damit mehr ganze Wörter passen; sehr lange Wörter wie «Schwimmkurs» können in schmalen Spalten weiterhin umbrechen. Die Tagesansicht zeigt in schmalen Spalten nur die Anfangszeit, statt «11:00–12:00» abzuschneiden.
+
+### Hinweise zum Update
+- In HACS auf 2.1.0 aktualisieren und die Seite neu laden (in der HA-App ggf. Cache leeren). Bestehende Konfigurationen laufen ohne Änderung weiter.
+- **«Ämtli» heisst jetzt «Aufgaben»** (Kachel, Dialoge, Beispiele). Neuer Schlüssel bei den Personen: `aufgaben:`; der bisherige `aemtli:` wird weiterhin gelesen, bestehende Dashboards laufen unverändert. Neue Listen heissen «Aufgaben …»; bestehende «Ämtli …»-Listen funktionieren weiter. Wer das Paket `familienplaner_paket.yaml` aktualisiert: Das nächtliche Zurücksetzen erfasst Listen, deren Name mit «Aufgaben » oder «Ämtli » (mit Leerzeichen) beginnt; eine eigene Liste mit genau so einem Namen würde ebenfalls zurückgesetzt.
+- Terminbilder und die Option `kalenderbilder` gibt es nicht mehr. Ein vorhandener Eintrag `kalenderbilder:` in der YAML-Konfiguration (ebenso `bilder:` bei einer Person) wird einfach ignoriert.
+- Google Fonts werden nicht mehr geladen; Schriften sehen je nach Gerät etwas anders aus.
+- Personenfotos, Belohnungsbilder im Sternenweg, Rezeptbilder (Mealie) und die Nacht-Diashow bleiben. Die Liste «Planer Bilder» wird weiter gebraucht. Alte Einträge für Terminbilder (Stichwort → Bild) und «Bildsuche-Einstellungen» darin werden nicht mehr verwendet und können gelöscht werden.
+- In der Belohnungsauswahl entfallen die Themenfotos; Emoji, Schnellwahl und eigenes Foto per Link bleiben.
+- **Tagesansicht und Antippen freier Stellen intern umgebaut:** Spuren überlappender Termine, kurze Termine und die antippbaren Flächen erzeugt jetzt die Karte selbst statt nachträglicher Textersetzung. Aussehen und Verhalten bleiben gleich. Wer per card-mod eigene Stile setzt: `.tev.fpp-kurz` heisst jetzt `.tev.kurz`, `data-act="fpp-slot"` jetzt `data-act="slot"` (`data-slot-key`, `data-slot-day`, `data-slot-h0`).
+
+### Intern
+- Neue Bildschirmfotos (reproduzierbar mit `npm run screenshots`): aktuelle Karte mit erfundener Demo-Familie (Namen angelehnt an die Kinderserie «Bluey»), «Aufgaben», verbundener Bring!-Liste mit Details, Knopf «Termin» und Blätterpfeilen. Neu auch Bilder der Handy-Ansicht (Woche hell/dunkel, Tag, «Neuer Termin», Kacheln) in den READMEs. Demoseite `tests/harness/demo.html` mit eigenen Demo-Daten; die Testseite der Browsertests bleibt unverändert. Demo-Texte auf Hochdeutsch («Eis essen» statt «Glace essen», «Fischstäbchen», «Bioabfall» usw.).
+- Handy-Darstellung, Avatar-Kreise und kleine Stilkorrekturen (früher `src/25-mobil.js`, `src/27-korrekturen.js`) stehen jetzt direkt im Stil der Basis. Die Einkaufszeilen mit Kästchen und Stift zeichnet die Basis selbst (`_shopPanel`), Plus liefert nur noch Dialog und Vorschläge. Die Listen-ID im Reiter der Einkaufsliste wird jetzt escaped. Aussehen und Verhalten unverändert.
+- Kopfzeile ohne Umwege: Blätterpfeile ‹ ›, Wischen über Pointer- und Touch-Ereignisse (höchstens ein Schritt pro Geste) und der Abfall-Hinweis unter dem Datum im kompakten Modus kommen jetzt direkt aus der Basis statt nachträglich ins HTML eingefügt zu werden. Der Knopf «Termin» hängt sich über `_headerExtraButtons()` an. Erweiterungen `30-kompakt` und `40-navigation` entfallen; Aussehen und Verhalten unverändert.
 
 ## 2.0.0
 

@@ -66,9 +66,31 @@
     { datetime: day(1, 12).toISOString(), condition: "sunny", temperature: 34, templow: 21 },
   ] : [];
 
-  // ?listen=1: To-do-Liste «Planer Bilder» (upstream speichert dort Fotos, Farben, Belohnungen, Essen …)
+  // ?listen=1: To-do-Liste «Planer Bilder» (die Basis speichert dort Fotos, Farben, Belohnungen, Essen …)
   const todos = { "todo.planer_bilder": [] };
   if (new URLSearchParams(location.search).get("listen")) states["todo.planer_bilder"] = { entity_id: "todo.planer_bilder", state: "0", attributes: { friendly_name: "Planer Bilder" } };
+  const entities = {};
+  if (new URLSearchParams(location.search).get("shopping")) {
+    todos["todo.market"] = [
+      { uid: "p1", summary: "Birnen", description: "2 Stück", status: "needs_action" },
+      { uid: "p2", summary: "Mehl", status: "needs_action" },
+      { uid: "p3", summary: "Salz", status: "completed" },
+      { uid: "p4", summary: " Birnen ", description: '3 Stück & "reif"', status: "completed" },
+      { uid: "p5", summary: "BIRNEN", description: ' 3 Stück & "reif" ', status: "completed" },
+      { uid: "p6", summary: "Birnen", description: "2 Stück", status: "completed" },
+      { uid: "p7", summary: "Birnen", description: "<img src=x onerror=alert(1)>", status: "completed" },
+      { uid: "p8", summary: "Sonderartikel", description: "Spezialgrösse", status: "completed" },
+    ];
+    todos["todo.hardware"] = [
+      { uid: "p1", summary: "Schrauben", description: "M4", status: "needs_action" },
+      { uid: "p2", summary: "Birnen", description: "Nur Werkstatt", status: "completed" },
+    ];
+    todos["todo.basic"] = [{ uid: "b1", summary: "Seife", status: "needs_action" }];
+    for (const [id, label, feat] of [["todo.market", "Bring! Markt", 71], ["todo.hardware", "Bring! Werkstatt", 71], ["todo.basic", "Bring! Einfach", 7]]) {
+      states[id] = { entity_id: id, state: String(todos[id].filter((i) => i.status !== "completed").length), attributes: { friendly_name: label, supported_features: feat } };
+      entities[id] = { platform: "bring" };
+    }
+  }
   window.__todos = todos;
 
   window.__calls = [];
@@ -78,7 +100,7 @@
 
   window.createMockHass = () => ({
     states,
-    entities: {},
+    entities,
     user: { is_admin: true, name: "Test" },
     language: "de",
     locale: { language: "de" },
@@ -94,6 +116,11 @@
     },
     async callService(domain, service, data = {}, target = {}) {
       window.__calls.push({ type: `${domain}.${service}`, data, target });
+      if (window.__failNext === `${domain}.${service}`) {
+        window.__failNext = null;
+        throw { message: "Server sagt nein" };
+      }
+      if (domain === "todo" && window.__writeGate) await window.__writeGate;
       const list = domain === "todo" && todos[target.entity_id];
       if (!list) return {};
       const find = (k) => list.find((i) => i.uid === k || i.summary === k);

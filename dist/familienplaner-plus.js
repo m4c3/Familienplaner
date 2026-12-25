@@ -1,5 +1,5 @@
 /*
- * Familienplaner Plus 2.0.0 – basiert auf Familienplaner 1.17.0
+ * Familienplaner Plus 2.1.0 – basiert auf Familienplaner 1.17.0
  * Projekt: https://github.com/m4c3/Familienplaner
  *
  * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)
@@ -9,29 +9,22 @@
  * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
-globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
+globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
- * Wochenplan nach Person (Kalender), Essensplan, Einkaufsliste (z. B. Bring!), Ämtli mit Sternen,
- * Abfall, Schulferien, Feiertage, Geburtstage/Countdowns, Wetter, Pinnwand, Bilder auf Terminen.
+ * Wochenplan nach Person (Kalender), Essensplan, Einkaufsliste (z. B. Bring!), Aufgaben mit Sternen,
+ * Abfall, Schulferien, Feiertage, Geburtstage/Countdowns, Wetter, Pinnwand.
  * Hochformat zuerst, Querformat umschaltbar.
  * Lizenz: PolyForm Noncommercial 1.0.0 – nicht-kommerzielle Nutzung frei, Verkauf nicht erlaubt (siehe LICENSE).
  */
 (() => {
   const VERSION = "1.17.0";
+  // Angezeigte Version: Familienplaner Plus (vom Build gesetzt), VERSION bleibt der Stand der Basis
+  const SHOWN_VERSION = globalThis.__FP_PLUS_META__ ? `Plus ${globalThis.__FP_PLUS_META__.version}` : VERSION;
   if (customElements.get("familienplaner-card")) return;
   // Gestaltung 1.17: sanfte Farben, Sternenweg, Belohnungs-Poster, neue Monatsansicht (hell und dunkel)
   const STYLE2 = "\n/* Sanfte Farben */\n.ev, .ev.bg, .ev.ad { background:color-mix(in srgb, var(--c) 48%, transparent) !important; color:var(--ink) !important; box-shadow:none !important; border:none !important; border-radius:16px !important; }\n.ev.bg::before, .tev.bg::before { display:none !important; }\n.ev .tm { color:var(--ink2) !important; }\n.ev .tt { text-shadow:none !important; }\n.bgtint, .bgemo, .bgblur { display:none !important; }\n.bgimg { left:auto !important; width:38% !important; opacity:.9; -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%); mask-image:linear-gradient(90deg,transparent,#000 60%); }\n.av .ring { box-shadow:none !important; }\n.av .ini { color:color-mix(in srgb, var(--c) 45%, var(--ink)) !important; }\n.note { background:linear-gradient(170deg,#fbf3dc,#f6ead0) !important; color:#4a3d20 !important; box-shadow:0 14px 30px rgba(120,90,30,.12) !important; }\n.al { background:#fbf3dc !important; box-shadow:none !important; border-radius:16px !important; color:#4a3d20 !important; }\n\n\n\n/* Sterne-Menü: Sternenweg */\n.kwrap.weg { gap:20px; max-width:1100px; margin:0 auto; width:100%; box-sizing:border-box; }\n.weg .khead { gap:14px; flex-wrap:wrap; }\n.weg .kname { font-size:clamp(28px, 5vw, 44px); flex:1 1 auto; min-width:0; }\n.weg .kbtn { width:52px; height:52px; border-radius:50%; font-size:22px; }\n.weg .kbtn ha-icon { --mdc-icon-size:26px; }\n.weg .kbtn.ghost { background:color-mix(in srgb, var(--paper) 55%, transparent) !important; box-shadow:none !important; }\n.wcount { font-weight:800; font-size:20px; white-space:nowrap; padding:10px 16px; border-radius:999px; background:color-mix(in srgb, var(--paper) 60%, transparent); }\n.wboard { position:relative; width:100%; aspect-ratio:780 / 400; max-height:46vh; container-type:size; border-radius:clamp(24px, 5cqw, 44px); background:linear-gradient(160deg,color-mix(in srgb, var(--paper) 80%, transparent),color-mix(in srgb, var(--paper) 38%, transparent)); box-shadow:inset 1.5px 1.5px 0 color-mix(in srgb, var(--paper) 90%, transparent), 0 20px 50px rgba(40,70,140,.12); overflow:hidden; }\n.wboard svg { position:absolute; inset:0; width:100%; height:100%; }\n.wcap { position:absolute; left:4.5cqw; top:4cqw; font-size:clamp(13px, 2.4cqw, 20px); color:var(--ink2); font-weight:600; }\n.wcap b { color:var(--ink); }\n.wsp { position:absolute; width:var(--ds); height:var(--ds); transform:translate(-50%,-50%); border-radius:50%; background:var(--paper); box-shadow:0 .5cqw 1.4cqw rgba(40,70,140,.14); display:grid; place-items:center; font-size:calc(var(--ds) * .42); font-weight:800; color:color-mix(in srgb, var(--ink) 22%, transparent); }\n.wsp.on { background:linear-gradient(160deg,#ffe48a,#f5b82e); color:#fff; font-size:calc(var(--ds) * .5); }\n.wme { position:absolute; width:calc(var(--ds) * 1.6); height:calc(var(--ds) * 1.6); min-width:44px; min-height:44px; transform:translate(-50%,-50%); border-radius:50%; overflow:hidden; border:max(3px, .6cqw) solid var(--paper); background:var(--c); color:#fff; display:grid; place-items:center; font-weight:800; font-size:calc(var(--ds) * .7); box-shadow:0 1.2cqw 3cqw color-mix(in srgb, var(--c) 60%, transparent); z-index:3; transition:left .8s cubic-bezier(.3,1.4,.5,1), top .8s cubic-bezier(.3,1.4,.5,1); }\n.wme img { width:100%; height:100%; object-fit:cover; }\n.wprize { position:absolute; width:min(15cqw, 29cqh); height:min(15cqw, 29cqh); transform:translate(-50%,-50%); border-radius:4cqw; background:var(--paper); box-shadow:0 1.6cqw 4cqw rgba(40,70,140,.18); display:grid; place-items:center; padding:0; z-index:2; }\n.wprize .wpic { width:100%; height:100%; display:grid; place-items:center; font-size:min(8cqw, 15.5cqh); border-radius:4cqw; overflow:hidden; }\n.wprize .wpic img { width:100%; height:100%; object-fit:cover; }\n.wpt { position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:1cqw; font-size:clamp(12px, 2.2cqw, 18px); font-weight:700; white-space:nowrap; color:var(--ink); }\n.wboard.ready .wprize { box-shadow:0 0 0 1cqw #ffe48a, 0 1.6cqw 4cqw rgba(245,184,46,.5); animation:wiggle 1.2s ease-in-out infinite; }\n.wsect { margin:4px 0 -6px; font-family:var(--f-disp); font-size:24px; font-weight:800; }\n.wtasks { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:16px 12px; }\n.wtask { display:flex; flex-direction:column; align-items:center; gap:6px; background:none; text-align:center; min-width:0; }\n.wtask .wc { position:relative; width:clamp(84px, 12vw, 120px); aspect-ratio:1; border-radius:50%; background:var(--paper); display:grid; place-items:center; font-size:clamp(38px, 5.5vw, 54px); box-shadow:0 8px 20px rgba(40,70,140,.1); }\n.wtask b { font-size:17px; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }\n.wtask small { color:var(--ink3); font-weight:600; font-size:14px; margin-top:-4px; }\n.wtask.ok .wc { background:color-mix(in srgb, var(--c) 25%, var(--paper)); box-shadow:0 0 0 5px var(--c); }\n.wtask.ok .wc::after { content:\"✓\"; position:absolute; right:0; bottom:0; width:32%; height:32%; border-radius:50%; background:color-mix(in srgb, var(--c) 70%, #12151b); color:#fff; font-size:18px; font-weight:800; display:grid; place-items:center; }\n.wtask.wait .wc { box-shadow:0 0 0 5px #ffe48a; }\n.wtask:active .wc { transform:scale(.94); }\n.wgoals { display:flex; flex-direction:column; gap:12px; }\n.wgoal { display:flex; align-items:center; gap:16px; padding:16px 20px; border-radius:30px; background:color-mix(in srgb, var(--paper) 62%, transparent); min-width:0; }\n.wgi { font-size:42px; flex:none; }\n.wgb { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }\n.wgb b { font-size:19px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wgb small { color:var(--ink2); font-weight:600; font-size:14px; }\n.wsteps { display:flex; gap:6px; margin-top:6px; } .wsteps i { flex:1; height:12px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); } .wsteps i.on { background:#a6d4c2; } .wsteps i.wt { background:#ffe48a; }\n.wbar { display:block; height:12px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); margin-top:6px; overflow:hidden; } .wbar i { display:block; height:100%; background:#a6d4c2; border-radius:99px; }\n.wgr { flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; max-width:84px; }\n.wgr small { font-size:12px; font-weight:700; color:var(--ink2); max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wgrpic { width:56px; height:48px; border-radius:14px; overflow:hidden; display:grid; place-items:center; font-size:38px; }\n.wgrpic img { width:100%; height:100%; object-fit:cover; }\n.wbtn { flex:none; padding:14px 22px; border-radius:999px; background:var(--ink); color:var(--paper); font-weight:800; font-size:18px; white-space:nowrap; }\n.wbtn.soft { background:color-mix(in srgb, var(--ink) 7%, transparent); color:var(--ink2); }\n.wgoal.fertig { background:linear-gradient(145deg,#fff6d6,#ffeec0); }\n.weg .kconfirm { border-radius:999px; background:var(--ink); color:var(--paper); }\n.walbum { display:flex; flex-direction:column; gap:12px; }\n@media (max-width: 640px) { .wgoal { flex-wrap:wrap; } .wgr { display:none; } .wcount { order:5; } }\n\n.weg .fire.big { background:#fff0e0 !important; color:#e8590c; font-size:20px; }\n.wme { box-shadow:0 0 0 max(3px,.6cqw) var(--c), 0 1.2cqw 3cqw color-mix(in srgb, var(--c) 60%, transparent); }\n\n/* keine Auswahl-Seite; Kinder in der Kachel direkt antippbar, Wechsel oben über Fotos */\n.gkid { cursor:pointer; text-align:left; font:inherit; color:inherit; border:none; width:100%; }\n.gkid:active { transform:scale(.98); }\n.wswitch { display:flex; align-items:center; gap:8px; padding:5px 14px 5px 5px; border-radius:999px; background:color-mix(in srgb, var(--paper) 60%, transparent); font-weight:700; font-size:16px; color:var(--ink); }\n.wswitch .kav { box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--c) !important; font-size:20px; }\n.wswitch:active { transform:scale(.95); }\n\n/* Hintergrundfoto und grosse Ziele als Sternenweg */\n.wbg { position:absolute; top:0; right:0; bottom:0; width:70%; background-size:cover; background-position:center; opacity:.32; filter:saturate(.9); -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 45%, #000 85%); mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 45%, #000 85%); pointer-events:none; }\n.wboard svg, .wcap, .wsp, .wme, .wprize, .wgo { z-index:1; }\n.wme { z-index:3; } .wprize { z-index:2; }\n.wcap { background:color-mix(in srgb, var(--paper) 70%, transparent); padding:.6cqw 1.6cqw; border-radius:999px; max-width:calc(100% - 9cqw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wboard.goal .wsp.on { background:linear-gradient(160deg,#d9f0e5,#a6d4c2); color:#2d6b57; }\n.wboard.goal.ready .wprize { box-shadow:0 0 0 1cqw #a6d4c2, 0 1.6cqw 4cqw rgba(60,140,110,.4); }\n.wgo { position:absolute; right:3.5cqw; bottom:3.5cqw; font-size:clamp(15px, 2.4cqw, 20px); padding:clamp(10px, 1.8cqw, 16px) clamp(16px, 3cqw, 26px); }\n.wgo.soft { background:color-mix(in srgb, var(--paper) 85%, transparent); color:var(--ink2); }\n\n\n/* Sterne-Kachel als Belohnungs-Poster (je Kind Tagessterne und grosses Ziel gleich gross) */\n.starsp.posters { display:flex; flex-direction:column; gap:8px; overflow:hidden; cursor:pointer; container-type:size; }\n.starsp.posters .ph h3 { font-size:18px !important; }\n.pgrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(var(--kids, 2), minmax(0, 1fr)); gap:10px; }\n.pkid { min-height:0; min-width:0; display:grid; grid-template-rows:1fr 1fr; gap:8px; }\n.pkid.one { grid-template-rows:1fr; }\n.pstrip { position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:20px; padding:0; border:none; text-align:left; color:#fff; container-type:size; font:inherit; box-shadow:0 8px 20px rgba(40,70,140,.14); background:color-mix(in srgb, var(--c) 75%, #3a3f55); }\n.pstrip.gz { background:linear-gradient(135deg, #7fb8a3, #4f8f78); }\n.pbg { position:absolute; inset:0; background-size:cover; background-position:center; }\n.pbg.none { background:radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--c) 60%, var(--paper)) 0, var(--c) 45%, color-mix(in srgb, var(--c) 55%, #1d2230) 100%); }\n.pstrip.gz .pbg.none { background:radial-gradient(circle at 80% 30%, #cdeadd 0, #8cc4ae 45%, #3f7a65 100%); }\n.pbg::after { content:\"\"; position:absolute; inset:0; background:linear-gradient(100deg, rgba(10,14,25,.62) 0%, rgba(10,14,25,.35) 55%, rgba(10,14,25,.05) 100%); }\n.pemo { position:absolute; right:4cqw; top:50%; transform:translateY(-50%); font-size:clamp(20px, min(50cqh, 26cqw), 84px); line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,.3)); z-index:1; }\n.ptxt { position:absolute; left:0; top:0; bottom:0; right:calc(clamp(20px, min(50cqh, 26cqw), 84px) + 7cqw); padding:clamp(6px, 7cqh, 16px) clamp(8px, 5cqw, 18px); display:flex; flex-direction:column; justify-content:center; gap:clamp(1px, 2cqh, 5px); z-index:2; min-width:0; }\n.pkopf { display:flex; align-items:center; gap:8px; font-size:clamp(12px, 13cqh, 17px); min-width:0; white-space:nowrap; overflow:hidden; }\n.pkopf b { overflow:hidden; text-overflow:ellipsis; }\n.pkopf .kav { box-shadow:0 0 0 2px color-mix(in srgb, var(--paper) 90%, transparent) !important; flex:none; width:clamp(20px, 22cqh, 30px) !important; height:clamp(20px, 22cqh, 30px) !important; font-size:12px; }\n.pkopf.ziel { font-weight:600; }\n.pnum { font-weight:800; font-size:clamp(15px, min(30cqh, 14cqw), 46px); line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(0,0,0,.25); white-space:nowrap; }\n.pnum small { font-size:.45em; opacity:.8; font-weight:700; }\n.plab { font-weight:700; font-size:clamp(11px, 11cqh, 16px); opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.pbar { display:block; height:clamp(5px, 6cqh, 9px); border-radius:99px; background:color-mix(in srgb, var(--paper) 30%, transparent); overflow:hidden; margin-top:clamp(1px, 2cqh, 4px); }\n.pbar i { display:block; height:100%; border-radius:99px; background:var(--paper); }\n.pstrip:active { transform:scale(.98); }\n@container (max-height: 70px) { .plab { display:none; } }\n@container (max-height: 52px) { .pkopf { display:none; } }\n/* schmale Kachel (Querformat): Kinder untereinander, Sterne und Ziel nebeneinander */\n@container (max-width: 520px) { .pgrid { grid-template-columns:1fr; grid-template-rows:repeat(var(--kids, 2), minmax(0, 1fr)); } .pkid { grid-template-rows:none; grid-template-columns:1fr 1fr; } .pkid.one { grid-template-columns:1fr; } }\n@container (max-width: 300px) and (min-height: 340px) { .pkid { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } }\n.quer .starsp.posters { height:clamp(230px, calc(100vh - 560px), 360px); }\n\n/* Poster dezent wie Kalendereinträge (helle Fläche, Foto rechts weich eingeblendet) */\n.pstrip { color:var(--ink) !important; background:color-mix(in srgb, var(--c) 34%, color-mix(in srgb, var(--paper) 75%, transparent)) !important; box-shadow:none !important; }\n.pstrip.gz { background:color-mix(in srgb, #a6d4c2 40%, color-mix(in srgb, var(--paper) 75%, transparent)) !important; }\n.pbg { left:auto !important; width:50%; opacity:.7; -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 40%, #000 80%); mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 40%, #000 80%); }\n.pbg::after { display:none !important; }\n.pbg.none { display:none; }\n.pstrip.hasfoto .pemo { display:none; }\n.pemo { font-size:clamp(18px, min(40cqh, 20cqw), 60px) !important; filter:none !important; opacity:.9; }\n.pstrip.hasfoto .ptxt { right:30cqw; }\n.pnum { text-shadow:none !important; }\n.pnum small { opacity:.55 !important; }\n.plab { opacity:1 !important; color:var(--ink2); }\n.pbar { background:color-mix(in srgb, var(--ink) 10%, transparent) !important; }\n.pbar i { background:color-mix(in srgb, var(--c) 80%, #12151b) !important; }\n.pstrip.gz .pbar i { background:#4f8f78 !important; }\n.pkopf .kav { box-shadow:0 0 0 2px var(--paper) !important; }\n\n/* Foto per Google und Link */\n.flinkbox { display:flex; flex-direction:column; gap:8px; }\n.fgoogle { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; }\n.fgoogle ha-icon { --mdc-icon-size:20px; }\n.fprev { display:flex; align-items:center; gap:12px; min-height:40px; }\n.fprev img { width:120px; height:80px; object-fit:cover; border-radius:14px; box-shadow:0 4px 12px rgba(0,0,0,.12); }\n\n/* Monatsansicht neu – 5 Wochen ab heute, lesbare Einträge, Tag antippen öffnet Tagesansicht */\n.vmonth { padding:4px 6px 8px; }\n.vmonth .mhead { padding:0 2px 4px; }\n.vgrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:repeat(5, minmax(58px,1fr)); gap:6px; overflow-y:auto; overscroll-behavior:contain; }\n.vcell { position:relative; min-width:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:3px; padding:6px 6px 6px; border-radius:14px; background:color-mix(in srgb, var(--paper) 55%, transparent); text-align:left; font:inherit; color:var(--ink); container-type:size; }\n.vcell.we { background:color-mix(in srgb, var(--paper) 35%, transparent); }\n.vcell.fer { background:color-mix(in srgb, #a6d4c2 28%, color-mix(in srgb, var(--paper) 50%, transparent)); }\n.vcell.past { opacity:.45; }\n.vcell.now { background:var(--paper); box-shadow:0 0 0 2px var(--ink); }\n.vtop { display:flex; align-items:center; gap:3px; flex:none; }\n.vn { font-weight:800; font-size:clamp(13px, 15cqw, 20px); line-height:1; }\n.vn small { font-size:.6em; font-weight:700; color:var(--ink2); margin-left:4px; text-transform:uppercase; letter-spacing:.04em; }\n\n.vtop .trash { --mdc-icon-size:15px; color:var(--c); }\n.vtop .vmore[hidden] + .trash, .vtop .vn + .trash { margin-left:auto; }\n.vmore[hidden] { display:none !important; }\n.vhol { flex:none; font-size:10px; font-weight:700; color:#b0413e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.vlist { flex:1; min-height:0; display:flex; flex-direction:column; gap:2px; overflow:hidden; }\n.vev { flex:none; display:flex; align-items:center; gap:4px; font-size:clamp(10px, 11cqw, 13px); font-weight:600; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }\n.vev::before { content:\"\"; flex:none; width:7px; height:7px; border-radius:50%; background:var(--c); }\n.vev.ad { padding:1px 5px; border-radius:6px; background:color-mix(in srgb, var(--c) 45%, var(--paper)); }\n.vev.ad::before { display:none; }\n.vmore { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); font-size:11px; font-weight:800; display:grid; place-items:center; color:var(--ink2); }\n@container (max-width: 70px) { .vev { font-size:0; gap:0; } .vev::before { width:8px; height:8px; } .vlist { flex-direction:row; flex-wrap:wrap; align-content:flex-start; gap:3px; } .vev.ad { font-size:0; padding:0; width:8px; height:8px; border-radius:50%; background:var(--c); } }\n\n/* Öffentliche Version: Sterne-Poster brauchen Breite */\n.hoch .side.tileonly { grid-template-columns:1fr 1.2fr 1fr; }\n\n.kidview { --wline: color-mix(in srgb, var(--ink) 16%, transparent); }\n@media (max-width: 700px) { .starsp.posters { height:330px; } }\n";
-
-  // ---------- Schrift ----------
-  if (!document.getElementById("fp-fonts")) {
-    const l = document.createElement("link");
-    l.id = "fp-fonts";
-    l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap";
-    document.head.appendChild(l);
-  }
 
   // ---------- Hilfen ----------
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,7 +44,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const MOS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   const kw = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
   const daysUntil = (d) => Math.round((sod(d) - sod(new Date())) / 864e5);
-  const inTage = (n) => (n === 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`);
 
   // Feiertage: Ostern wird berechnet. Welche gelten, bestimmt die Option «feiertage».
   const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
@@ -115,63 +107,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant",
   };
 
-  // Foto-Themen (Unsplash, frei verwendbar). Reihenfolge = Vorrang: das erste passende Thema gewinnt.
-  const THEMEN = [
-    ["Nachtschicht", "nachtdienst|nachtschicht|\\bnacht\\b|night shift|nightshift", "1506606401543-2e73709cebb4"],
-    ["Laternenumzug", "laterne|räbeliechtli|räbe", "1628024564458-b3dfcceb3f34"],
-    ["Weihnachten", "weihnacht|christkind|samichlaus|christmas|xmas", "1514377006585-6e7975371bd6"],
-    ["1. August", "1\\.\\s?august|bundesfeier", "1549194400-06e6874c2fd1"],
-    ["Ferien", "ferien|urlaub|hotel|vacation|holiday", "1531129630896-1744cab0cafd"],
-    ["Elternabend / Schule", "eltern|besuchstag|schule|schulreise|parents|\\bschool", "1580582932707-520aed937b7b"],
-    ["Kindergarten Wald", "wald", "1647627611823-d08fa901678e"],
-    ["Turnen", "turnen|kinderturnen|muki|vaki|gymnastics", "1655842556539-db2d2099ded1"],
-    ["Ballett / Tanz", "ballett|dance|tanz", "1555656220-46e30749d330"],
-    ["Kindergarten", "kindergarten|kiga|chindsgi|preschool|nursery", "1588075592446-265fd1e6e76f"],
-    ["Spielgruppe", "spielgruppe|playgroup|daycare", "1484820540004-14229fe36ca4"],
-    ["Hüten / Grosseltern", "hüete|hueten|hüten|grosi|grossmami|grosspapi|\\boma\\b|\\bopa\\b|nonna|babysit|grandma|grandpa|granny", "1593100126453-19b562a800c1"],
-    ["Haustiere füttern", "hase|kaninchen|katze|meerschwein|füttern|feed the|\\bpets?\\b", "1729172311760-f50e9ec48b35"],
-    ["Physio / Therapie", "physio|osteo|therapie|massage", "1649751361457-01d3a696c7e6"],
-    ["Zahnarzt", "zahnarzt|dentalhygiene|dentist|orthodont", "1598256989800-fe5f95da9787"],
-    ["Augen", "auge|optician|\\beye", "1576210117723-cd06449a467d"],
-    ["Arzt", "arzt|doktor|impf|spital|klinik|doctor|vaccin|hospital|clinic", "1632053002928-1919605ee6f7"],
-    ["Coiffeur", "coiffeur|friseur|haare schneiden|hairdress|haircut|barber", "1704072650662-76df3af134a7"],
-    ["Geburtstag", "geburi|geburtstag|🎂|🎁|birthday|bday", "1545696563-af8f6ec2295a"],
-    ["Kürbis", "kürbis|pumpkin|halloween", "1570586437263-ab629fccc818"],
-    ["Europa-Park", "europapark|europa-park|freizeitpark", "1628835788312-41d61f5ddce8"],
-    ["Reisen / Flug", "reise|flug|flughafen|airport|abreise|travel|flight", "1436491865332-7a61a109cc05"],
-    ["Zug / Bahn", "\\bzug\\b|zugfahrt|bahnhof|\\bsbb\\b|\\bbahn\\b|\\btrain\\b", "1593186344142-ef775a6e596f"],
-    ["Umzug", "\\bumzug|zügeln|umziehen|moving house|\\bmove\\b", "1714647211902-bb711d643a17"],
-    ["Zoo / Tierpark", "zoo|tierpark|affen|wildpark", "1535489158666-8d856534a6ef"],
-    ["Kino", "kino|movie|film|cinema", "1578849278619-e73505e9610f"],
-    ["Jahrestag / Date", "jahrestag|\\bdate\\b|dinner|❤️|valentin|anniversary", "1513279922550-250c2129b13a"],
-    ["Konzert / Theater", "konzert|concert|musical|theater|\\boper\\b|theatre", "1470229722913-7c0e2dbbafd3"],
-    ["Fest / Party", "fest|party|feier|apéro|apero", "1504196606672-aef5c9cefc92"],
-    ["Essen", "zmittag|essen|brunch|restaurant|znacht|brötle|grill|picknick|lunch|restaurant", "1600891964599-f61ba0e24092"],
-    ["Garage / Werkstatt", "garage|werkstatt|reifen|pneu|\\bmfk\\b|\\btüv\\b|auto\\s*service|mechanic|\\btyres?\\b|\\btires?\\b", "1727893119356-1702fe921cf9"],
-    ["Handwerker / Service", "boiler|handwerker|reparatur|installat|elektriker|zähler|monteur|sanitär|heizung|maler\\b|schreiner|service|plumber|electrician|repair", "1426927308491-6380b6a9936f"],
-    ["Auto laden", "\\bladen\\b|ladestation|wallbox|batterie|e-auto|charging|charge car", "1593941707874-ef25b8b4a92b"],
-    ["Auto", "\\bauto\\b|autowasch|waschanlage|tanken|vignette|\\bcar\\b|car wash", "1683444126212-50c0aa2a421b"],
-    ["Einkauf", "einkauf|ikea|migros|coop|denner|\\blidl\\b|\\baldi\\b|shopping|\\bdm\\b|baumarkt|jumbo|hornbach|grocer|supermarket", "1670684684445-a4504dca0bbc"],
-    ["Meeting", "meeting|sitzung|besprechung|gespräch|\\bcall\\b|teams|zoom|termin mit", "1542744173-8e7e53415bb0"],
-    ["Notar / Vertrag", "notar|vertrag|unterschrift|notary|contract", "1450101499163-c8848c66ca85"],
-    ["Büro", "büro|buero|fokus|office", "1497215728101-856f4ea42174"],
-    ["Kurs / Weiterbildung", "weiterbildung|kurs|schulung|seminar|workshop|vortrag|class\\b|lesson|training", "1524178232363-1fb2b075b655"],
-    ["Schwimmen", "schwimm|badi|swim", "1592484806287-7bc9c8af5405"],
-    ["Fussball", "fussball|fußball|tschutten|soccer|football", "1622659097972-68f1d8c1829f"],
-    ["Reiten", "reiten|pony|pferd|riding|horse", "1718045330352-7b800f3bba80"],
-    ["Musik", "musik|klavier|gitarre|flöte|singen|music|piano|guitar|violin|choir", "1577877777751-3f1ec20a0715"],
-    ["Malen / Basteln", "\\bmalen|basteln|zeichnen|werken|painting|crafts|drawing", "1605627079912-97c3810a11a4"],
-    ["Spielplatz", "spielplatz|playground", "1596997000103-e597b3ca50df"],
-    ["Velo", "velo|fahrrad|\\bbike|cycling", "1629056007607-f3e5de821891"],
-    ["Ski / Schnee", "\\bski|schlitteln|schnee|snow|sledg", "1631779202803-7f1415c87a9d"],
-    ["Bibliothek", "bibliothek|ludothek|bücherei|library", "1767356326735-2da0a10cf1f0"],
-    ["Garten", "garten|rasen|dünger|hecke|mähen|pflanzen|gärtner|garden|lawn", "1642541744624-7a2a89545a32"],
-    ["Hund", "hund|gassi|tierarzt|hundeschule|\\bdog\\b|\\bvet\\b|puppy", "1517849845537-4d257902454a"],
-    ["Wandern / Ausflug", "wander|ausflug|\\balp\\b|berg\\b|bergtour|hike|hiking|\\btrip\\b|outing", "1527095655060-4026c4af2b25"],
-    ["Fitness / Sport", "fitness|\\bgym\\b|training|joggen|\\blauf|lauf\\b|crossfit|sport|workout|running|yoga", "1534438327276-14e5300c3a48"],
-    ["Familie", "familie|family", "1679274742187-1aa949703203"],
-    ["Putzen", "putzen|reinigung|putzfrau|fensterputz|cleaning|cleaner", "1563453392212-326f5e854473"],
-  ].map(([name, keys, id]) => ({ name, keys, re: new RegExp(keys, "i"), url: `https://images.unsplash.com/photo-${id}?w=640&h=320&fit=crop&q=70` }));
   // Belohnungen zum schnellen Wählen: [Text, Emoji, Sterne]
   const BELOHNUNGEN = [
     ["Lolli", "🍭", 3], ["Gummibärli", "🐻", 3], ["Sticker", "⭐", 3], ["Seifenblasen", "🫧", 4], ["Ballon", "🎈", 4],
@@ -229,25 +164,26 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const EN = {
     // Allgemein
     "Abbrechen": "Cancel", "Speichern": "Save", "Schliessen": "Close", "Entfernen": "Remove", "Löschen": "Delete", "Hinzufügen": "Add",
-    "Fertig": "Done", "Zurück": "Back", "← Zurück": "← Back", "Bestätigen": "Confirm", "Übernehmen": "Apply", "Mehr": "More", "Weniger": "Less",
+    "Fertig": "Done", "Zurück": "Back", "Weiter": "Next", "← Zurück": "← Back", "Bestätigen": "Confirm", "Übernehmen": "Apply", "Mehr": "More", "Weniger": "Less",
     "Nochmals": "Again", "Name": "Name", "Farbe": "Colour", "Eigene Farbe": "Custom colour", "Standard": "Default", "Person": "Person",
     "Heute": "Today", "Morgen": "Tomorrow", "heute": "today", "morgen": "tomorrow", "ganztags": "all day", "Tage": "days", "Tag": "Day",
     "Woche": "Week", "Monat": "Month", "Familie": "Family", "Bilder": "Pictures", "Bald": "Coming up", "⏳ Bald": "⏳ Coming up",
     "Bald gross anzeigen": "Show coming up full screen", "Noch nichts geplant.": "Nothing planned yet.", "Die Liste ist leer.": "The list is empty.",
     "Antippen zum Schliessen": "Tap to close", "Jetzt anlegen": "Create now", "Lege an …": "Creating …", "Speichere …": "Saving …", "Lade hoch …": "Uploading …",
     "Vergrössern": "Zoom in", "Grösser": "Bigger", "Kleiner": "Smaller", "Ausschnitt": "Crop", "geändert": "changed", "Mär": "Mar", "März": "March",
+    "Nicht gespeichert. Bitte erneut versuchen.": "Not saved. Please try again.",
     "OK": "OK", "Ja": "Yes", "Nein": "No", "Einstellungen": "Settings", "Querformat": "Landscape", "Hochformat": "Portrait", "Hoch": "Portrait", "Quer": "Landscape", "Automatisch": "Automatic",
     // Kopf und Ansichten
     "Zuhause": "Home", "Eigene Bilder": "Pictures", "Ausrichtung": "Orientation", "Zum Dashboard «Zuhause»": "Go to the Home dashboard",
     "Familienplaner: Kalender": "Family planner: calendar", "Familienplaner: Liste": "Family planner: list",
-    "Wochenplan der Familie mit Essen, Einkauf und Ämtli": "Family week planner with meals, shopping and chores",
+    "Wochenplan der Familie mit Essen, Einkauf und Aufgaben": "Family week planner with meals, shopping and chores",
     "Vorherige": "Previous", "Nächste": "Next", "Vorherige Woche": "Previous week", "Nächste Woche": "Next week", "Zu heute": "Go to today",
     "Antippen und eine Nachricht für alle hinterlassen …": "Tap to leave a message for everyone …", "Pinnwand bearbeiten": "Edit message board", "Pinnwand": "Message board",
     "Antippen: ein/ausblenden · Lange drücken: Foto ändern": "Tap: show/hide · Long press: change photo",
-    "Termine werden in Google Kalender bearbeitet.": "Events are edited in Google Calendar.", "Termin": "Event", "Termine": "Events",
+    "Termin": "Event", "Termine": "Events",
     "Noch keine Kalender verbunden.": "No calendars connected yet.",
-    "Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Remote Calendar»).": "No calendars in Home Assistant yet. Add a calendar first (e.g. “Remote Calendar”).",
-    "Kalender in Home Assistant einbinden (z. B. «Remote Calendar») und unter «kalender» bei der Person eintragen.": "Add a calendar in Home Assistant (e.g. “Remote Calendar”) and list it under “kalender” for the person.",
+    "Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).": "No calendars in Home Assistant yet. Add a calendar first (e.g. “Local Calendar” or CalDAV).",
+    "Kalender in Home Assistant einbinden (z. B. «Local Calendar» oder CalDAV) und unter «kalender» bei der Person eintragen.": "Add a calendar in Home Assistant (e.g. “Local Calendar” or CalDAV) and list it under “kalender” for the person.",
     // Wetter
     "Klar": "Clear", "Bewölkt": "Cloudy", "Unwetter": "Severe weather", "Nebel": "Fog", "Hagel": "Hail", "Gewitter": "Thunderstorm",
     "Gewitter mit Regen": "Thunderstorm with rain", "Teilweise bewölkt": "Partly cloudy", "Starkregen": "Heavy rain", "Regen": "Rain",
@@ -269,10 +205,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     "Bereits geplante Tage bleiben, wie sie sind. Einzelne Essen kannst du danach wie gewohnt ändern.": "Days already planned stay as they are. You can change single meals afterwards as usual.",
     "Noch keine Vorschläge: Sobald ein paar Wochen geplant sind, lernt der Planer eure Gewohnheiten. Lieblingsessen mit dem Herz markieren.": "No suggestions yet: once a few weeks are planned, the planner learns your habits. Mark favourite meals with the heart.",
     // Einkauf
-    "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "Artikel hinzufügen": "Add item", "Bring! ist nicht verbunden.": "Bring! is not connected.", "z. B. Milch": "e.g. milk",
-    // Ämtli
-    "Ämtli": "Chores", "Keine Ämtli": "No chores", "Neues Ämtli": "New chore", "Ämtli hinzufügen": "Add chore",
-    "Die Ämtli-Listen werden mit «Jetzt anlegen» erstellt.": "The chore lists are created with “Create now”.", "z. B. Tisch decken": "e.g. set the table",
+    "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "Artikel hinzufügen": "Add item", "Details bearbeiten": "Edit details", "Bring! ist nicht verbunden.": "Bring! is not connected.", "z. B. Milch": "e.g. milk",
+    // Aufgaben (früher «Ämtli»)
+    "Aufgaben": "Chores", "Keine Aufgaben": "No chores", "Neue Aufgabe": "New chore", "Aufgabe hinzufügen": "Add chore",
+    "Die Aufgabenlisten werden mit «Jetzt anlegen» erstellt.": "The chore lists are created with “Create now”.", "z. B. Tisch decken": "e.g. set the table",
     "Stern abziehen": "Remove a star", "Auf 0": "Reset", "Auf 0 setzen": "Reset to 0",
     // Countdowns
     "Countdown hinzufügen": "Add countdown", "Neuer Countdown": "New countdown", "z. B. Ferien in Italien": "e.g. holiday in Italy", "Jetzt! 🎉": "Now! 🎉", "Heute! 🎉": "Today! 🎉",
@@ -284,15 +220,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     "Bild mit dem Finger verschieben, mit dem Regler oder zwei Fingern vergrössern.": "Move the picture with your finger, zoom with the slider or two fingers.",
     "Bild konnte nicht geladen werden.": "Could not load the picture.", "Bild konnte nicht gelesen werden": "Could not read the picture", "Bild konnte nicht erstellt werden": "Could not create the picture",
     "z. B. Grosi, Leo": "e.g. Grandma, Leo",
-    // Bilder zu Terminen
-    "Bilder zu Terminen": "Pictures for events", "Bild für Termine": "Picture for events", "Bilder auf den Terminen zeigen": "Show pictures on events",
-    "Bild zuweisen": "Assign picture", "Bild ändern": "Change picture", "Neues Thema": "New topic", "+ Neues Thema": "+ New topic", "Bestehendes Thema wählen": "Choose an existing topic",
-    "Gilt für alle Termine mit": "Applies to all events containing", "Oder eigenes Bild wählen": "Or choose your own picture", "Oder ein Emoji": "Or an emoji",
-    "Oder Bild-Adresse aus dem Internet einfügen": "Or paste a picture address from the internet", "Planer Bilder": "Planner pictures",
+    "Oder ein Emoji": "Or an emoji",
+    "Planer Bilder": "Planner pictures",
     "Liste «Planer Bilder» fehlt": "List “Planer Bilder” is missing",
     "Dafür braucht es die Liste «Planer Bilder». Oben auf «Jetzt anlegen» tippen.": "This needs the list “Planer Bilder”. Tap “Create now” at the top.",
     "Zuerst oben «Jetzt anlegen» tippen (Liste «Planer Bilder»).": "First tap “Create now” at the top (list “Planer Bilder”).",
-    "Ein Termin bekommt das Bild des ersten Themas, dessen Stichwort im Titel vorkommt. Antippen, um ein Bild zu ändern.": "An event gets the picture of the first topic whose keyword appears in its title. Tap to change a picture.",
     // Themen
     "Nachtschicht": "Night shift", "Laternenumzug": "Lantern parade", "1. August": "1 August", "Elternabend / Schule": "Parents' evening / school",
     "Kindergarten Wald": "Forest kindergarten", "Turnen": "Gymnastics", "Ballett / Tanz": "Ballet / dance", "Kindergarten": "Kindergarten", "Spielgruppe": "Playgroup",
@@ -344,7 +276,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     "Ausblenden gilt nur für dieses Gerät. Fest eingerichtete Personen (aus der Konfiguration) lassen sich nicht löschen, ihre Kalender aber hier ändern.": "Hiding only applies to this device. People set up in the configuration can't be deleted here, but you can change their calendars.",
     "Aufgaben & Ziele": "Tasks & goals", "Sterne auf 0": "Stars to 0", "Für alle Kinder": "For all children", "Ändern": "Change", "Zurücksetzen": "Reset",
     "✓ Sterne erst nach Bestätigung durch Eltern": "✓ Stars only after a parent confirms", "Sterne zählen sofort": "Stars count right away", "🔒 Eltern-Code aktiv": "🔒 Parent code on", "kein Eltern-Code": "no parent code",
-    "🔔 Ton an": "🔔 Sound on", "🔕 Ton aus": "🔕 Sound off", "＋ Neues Thema": "＋ New topic", "♥ Lieblingsessen": "♥ Favourite meals", "Lieblingsessen": "Favourite",
+    "🔔 Ton an": "🔔 Sound on", "🔕 Ton aus": "🔕 Sound off", "♥ Lieblingsessen": "♥ Favourite meals", "Lieblingsessen": "Favourite",
     "Noch keine. Im Essen-Fenster auf das Herz tippen.": "None yet. Tap the heart in the meal window.", "Keine. ✕ antippen holt ein Essen zurück in die Vorschläge.": "None. Tapping ✕ brings a meal back into the suggestions.",
     "🎉 Countdowns": "🎉 Countdowns", "Keine eigenen Countdowns.": "No countdowns of your own.", "＋ Countdown": "＋ Countdown", "Bei «Bald» ausgeblendet": "Hidden from coming up",
     "Nichts ausgeblendet. In der grossen «Bald»-Ansicht einen Eintrag antippen, um ihn auszublenden.": "Nothing hidden. Tap an entry in the big coming-up view to hide it.",
@@ -398,18 +330,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     "Das Foto erscheint dezent im Hintergrund der Sterne-Kachel und des Sternenwegs.": "The photo appears subtly in the background of the stars tile and the star path.",
     "Link zum Bild (https://…)": "Link to the image (https://…)", "Foto für das grosse Ziel wählen": "Choose a photo for the big goal", "Sterne und Belohnungen öffnen": "Open stars and rewards",
     "Sticker-Album": "Sticker album", "Einstellungen für Eltern": "Settings for parents", "Mai": "May", "Okt": "Oct", "Dez": "Dec",
-    "Beim Zuweisen eines Bildes sucht der Planer passende Fotos. Ohne Einstellung bei Wikimedia Commons (frei, eher dokumentarische Fotos). Mit einem kostenlosen Unsplash-Zugangsschlüssel gibt es schönere Fotos: unsplash.com/developers → «New Application» → «Access Key» hier einfügen.": "When you assign a picture, the planner searches for matching photos. Without a key it uses Wikimedia Commons (free, rather documentary photos). With a free Unsplash access key you get nicer photos: unsplash.com/developers → “New Application” → paste the “Access Key” here.",
-    "Bitte als Tag.Monat eingeben, z. B. 18.11. oder 18.11.2023": "Please enter as day.month, e.g. 18.11. or 18.11.2023", "Foto wird übernommen …": "Saving photo …",
-    "Jede Nacht wird das Ämtli wieder offen.": "The chore opens again every night.", "Nach dem Abhaken verschwindet die Aufgabe in der Nacht.": "After it is ticked off, the task disappears overnight.",
-    "Nichts gefunden. Ein anderes Wort probieren, z. B. allgemeiner («Turnen» statt «Kinderturnen Halle 2»).": "Nothing found. Try another word, e.g. more general (“gym” instead of “kids gym hall 2”).",
+    "Bitte als Tag.Monat eingeben, z. B. 18.11. oder 18.11.2023": "Please enter as day.month, e.g. 18.11. or 18.11.2023",
+    "Jede Nacht wird die Aufgabe wieder offen.": "The chore opens again every night.", "Nach dem Abhaken verschwindet die Aufgabe in der Nacht.": "After it is ticked off, the task disappears overnight.",
     "Noch keine Aufgaben. Eltern: Einstellungen antippen.": "No tasks yet. Parents: tap settings.", "Suchen": "Search", "Tag und Monat (Jahr freiwillig)": "Day and month (year optional)",
-    "Unsplash Access Key": "Unsplash access key", "leer = Wikimedia Commons": "empty = Wikimedia Commons", "z. B. 18.11. oder 18.11.2023": "e.g. 18.11. or 18.11.2023",
-    "z. B. Kindergarten, Schwimmen": "e.g. kindergarten, swimming", "🔍 Bildsuche im Web": "🔍 Web photo search", "🔍 Im Web suchen": "🔍 Search the web",
-    "🔁 Jeden Tag": "🔁 Every day", "1× Nur einmal": "1× Only once", "Neues Ämtli": "New chore", "Nichts gefunden. Ein anderes Wort probieren.": "Nothing found. Try another word.",
+    "z. B. 18.11. oder 18.11.2023": "e.g. 18.11. or 18.11.2023",
+    "🔁 Jeden Tag": "🔁 Every day", "1× Nur einmal": "1× Only once", "Nichts gefunden. Ein anderes Wort probieren.": "Nothing found. Try another word.",
     "Montag": "Monday", "Dienstag": "Tuesday", "Mittwoch": "Wednesday", "Donnerstag": "Thursday", "Freitag": "Friday", "Samstag": "Saturday", "Sonntag": "Sunday",
   };
   // Texte mit Zahlen oder Namen
   const EN_RX = [
+    [/^Abhaken: (.+)$/, "Check off: $1"], [/^Details bearbeiten: (.+)$/, "Edit details: $1"],
     [/^⭐ (\d+) von (\d+)$/, "⭐ $1 of $2"], [/^(\d+) von (\d+)( · einmal pro Tag)?$/, (m, a, b, c) => `${a} of ${b}${c ? " · once a day" : ""}`],
     [/^bis (?!\d\d:\d\d$)(.+)$/, "for $1"], [/^(.+) öffnen$/, "Open $1"], [/^Zu (.+) wechseln$/, "Switch to $1"], [/^Foto für «(.+)»$/, "Photo for “$1”"], [/^Suche «(.+)» …$/, "Searching “$1” …"],
     [/^in (\d+) Tagen$/, "in $1 days"], [/^(\d+) Tage$/, "$1 days"], [/^(\d+) Tagen$/, "$1 days"], [/^bis (\d\d:\d\d)$/, "until $1"], [/^ab (\d\d:\d\d)$/, "from $1"],
@@ -443,7 +373,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     [/^Für (\d+) Portionen(.*)\. Häkchen weg bei allem, was ihr schon habt\.$/, "For $1 servings$2. Untick anything you already have."], [/^(\d+) Zutaten auf «(.+)»$/, "$1 ingredients added to “$2”"],
     [/^Verbunden · (\d+) Rezepte$/, "Connected · $1 recipes"], [/^Hat nicht geklappt: (.*)$/, "Didn't work: $1"], [/^Rezept konnte nicht geladen werden: (.*)$/, "Could not load recipe: $1"],
     [/^Essen nicht gespeichert: (.*)$/, "Meal not saved: $1"], [/^· (\d+) Rezepte$/, "· $1 recipes"],
-        [/^Person (\d)$/, "Person $1"], [/^Ämtli (.+)$/, "Chores $1"], [/^Foto (.+)$/, "Photo $1"],
+        [/^Person (\d)$/, "Person $1"], [/^(?:Ämtli|Aufgaben) (.+)$/, "Chores $1"], [/^Foto (.+)$/, "Photo $1"],
   ];
   // Datumsformen nach dem Umstellen der Monatsnamen: «3. Nov» -> «Nov 3»
   const EN_MON = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December";
@@ -532,15 +462,34 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
 
     static getStubConfig() { return {}; }
+    // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
+    // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
+    static dayLanes(items) {
+      const out = items.map(() => ({ lane: 0, n: 1 }));
+      const order = items.map((_, i) => i).sort((a, b) => items[a].top - items[b].top || a - b);
+      let group = [], groupEnd = -Infinity;
+      const flush = () => {
+        const lanes = [];
+        for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > items[i].top) l++; lanes[l] = items[i].end; out[i].lane = l; }
+        for (const i of group) out[i].n = lanes.length;
+        group = [];
+      };
+      for (const i of order) {
+        if (group.length && items[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
+        group.push(i); groupEnd = Math.max(groupEnd, items[i].end);
+      }
+      if (group.length) flush();
+      return out;
+    }
     getCardSize() { return 12; }
 
     setConfig(config) {
       const def = {
         personen: [
-          { name: "Person 1", farbe: "#d6336c", foto: "input_text.fp_foto_1", kalender: [], aemtli: "Ämtli Person 1", bilder: true },
-          { name: "Person 2", farbe: "#e8590c", foto: "input_text.fp_foto_2", kalender: [], aemtli: "Ämtli Person 2", bilder: true },
-          { name: "Person 3", farbe: "#2b8a3e", foto: "input_text.fp_foto_3", kalender: [], aemtli: "Ämtli Person 3", bilder: true, sterne: "counter.fp_sterne_3" },
-          { name: "Person 4", farbe: "#7048e8", foto: "input_text.fp_foto_4", kalender: [], aemtli: "Ämtli Person 4", bilder: true, sterne: "counter.fp_sterne_4" },
+          { name: "Person 1", farbe: "#d6336c", foto: "input_text.fp_foto_1", kalender: [], aufgaben: "Aufgaben Person 1", bilder: true },
+          { name: "Person 2", farbe: "#e8590c", foto: "input_text.fp_foto_2", kalender: [], aufgaben: "Aufgaben Person 2", bilder: true },
+          { name: "Person 3", farbe: "#2b8a3e", foto: "input_text.fp_foto_3", kalender: [], aufgaben: "Aufgaben Person 3", bilder: true, sterne: "counter.fp_sterne_3" },
+          { name: "Person 4", farbe: "#7048e8", foto: "input_text.fp_foto_4", kalender: [], aufgaben: "Aufgaben Person 4", bilder: true, sterne: "counter.fp_sterne_4" },
         ],
         familie: { name: "Familie", farbe: "#1971c2", kalender: [] },
         schulferien: [],
@@ -582,10 +531,24 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       window.addEventListener("resize", this._rsH);
       this._mq.addEventListener?.("change", this._mqH);
       if (this._hass) this._subscribeWeather();
+      // Nach erneutem Einhängen (z. B. Dashboard-Bearbeitung): offene Ansichten wieder aufnehmen
+      if (this._kidOpen === "__kochen__" && this._cook?.timers?.length) this._cookT = setInterval(() => this._cookTick(), 1000);
+      if (this._kidOpen) this._kidTouch();
     }
 
     disconnectedCallback() {
       clearInterval(this._tick); clearInterval(this._poll);
+      // Alle übrigen Zeitgeber der Karte stoppen, sonst laufen sie nach dem Entfernen weiter
+      clearInterval(this._cookT); this._cookT = null;
+      clearTimeout(this._kidT); this._kidT = null;
+      clearTimeout(this._partyT); this._partyT = null;
+      clearTimeout(this._msgT); this._msgT = null;
+      clearTimeout(this._swipedT); this._swipedT = null; this._swiped = false;
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+      // Nachtanzeige ausblenden; der nächste _nightCheck blendet sie bei Bedarf wieder ein
+      if (this._nightOn || this._nightT) this._nightHide();
+      // Mealie-Sitzung: nicht weiter beim Supervisor anfragen, beim nächsten Bedarf neu holen
+      clearInterval(this._mSessT); this._mSessT = null; this._mImgTried = false;
       this._mq?.removeEventListener?.("change", this._mqH);
       window.removeEventListener("resize", this._rsH);
       if (this._unsubWx) { this._unsubWx.then((u) => u && u()).catch(() => {}); this._unsubWx = null; }
@@ -656,17 +619,19 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       if (c.bring && c.bring.length) return c.bring.filter((id) => this._hass.states[id]);
       return Object.keys(this._hass.states).filter((id) => id.startsWith("todo.") && this._hass.entities?.[id]?.platform === "bring");
     }
-    _aemtliId(p) { return this._findByName("todo", p.aemtli); }
+    // Liste der Aufgaben einer Person: «aufgaben», früher «aemtli» (wird weiter gelesen)
+    _aufgabenName(p) { return p.aufgaben ?? p.aemtli; }
+    _aufgabenId(p) { return this._findByName("todo", this._aufgabenName(p)); }
     _watchIds() {
       if (!this._hass) return [];
       const c = this._config;
       const ids = [c.wetter, c.abfall, c.notiz, "sun.sun", this._aussenId()];
-      c.personen.forEach((p) => { ids.push(p.foto); if (p.sterne) ids.push(p.sterne); const a = this._aemtliId(p); if (a) ids.push(a); });
+      c.personen.forEach((p) => { ids.push(p.foto); if (p.sterne) ids.push(p.sterne); const a = this._aufgabenId(p); if (a) ids.push(a); });
       const cd = this._findByName("todo", c.countdowns); if (cd) ids.push(cd);
       const bl = this._bildListe(); if (bl) ids.push(bl);
       ids.push(...this._bringLists());
       ids.push(...this._allCalendars());
-      return ids.filter(Boolean);
+      return [...new Set(ids.filter(Boolean))];
     }
 
     // ---------- Daten laden ----------
@@ -720,32 +685,60 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 
     // Ein Abruf pro Kalender für «gestern bis +4 Monate» (bzw. grösser, falls nötig); alle Ansichten bedienen sich daraus
     _calWindow() { const t = sod(new Date()); return [addDays(t, -1), addDays(t, 122)]; }
+    // Nur die jeweils neueste Anfrage schreibt den Cache. Schlägt ein Abruf fehl, bleiben die zuletzt
+    // geladenen Termine sichtbar (ohne als frisch zu gelten); ein Fehler ist kein leerer Kalender.
     async _getCal(id, s, e, maxAge = 300000) {
-      this._cc = this._cc || {}; this._ccP = this._ccP || {};
+      this._cc ||= Object.create(null);
+      this._ccP ||= Object.create(null);
       const pick = (ev) => ev.filter((x) => x.end > s && x.start < e);
-      const c = this._cc[id];
-      if (c && c.s <= s && c.e >= e && Date.now() - c.t < maxAge) return pick(c.ev);
-      const pend = this._ccP[id];
-      if (pend && pend.s <= s && pend.e >= e) return pick(await pend.p);
+      const covers = (c) => c && c.s <= s && c.e >= e;
+      const cached = this._cc[id];
+      if (covers(cached) && Date.now() - cached.t < maxAge) return pick(cached.ev);
+      const pending = this._ccP[id];
+      if (covers(pending)) return pick(await pending.p);
       let [ws, we] = this._calWindow();
-      if (c && Date.now() - c.t < 30 * 60000) { if (c.s < ws) ws = c.s; if (c.e > we) we = c.e; }
+      if (cached && Date.now() - cached.t < 30 * 60000) { if (cached.s < ws) ws = cached.s; if (cached.e > we) we = cached.e; }
       if (s < ws) ws = s;
       if (e > we) we = e;
-      const pr = this._fetchCal(id, ws, we);
-      this._ccP[id] = { s: ws, e: we, p: pr };
-      const ev = await pr;
-      if (this._ccP[id]?.p === pr) delete this._ccP[id];
-      this._cc[id] = { s: ws, e: we, ev, t: Date.now() };
-      return pick(ev);
+      const entry = { s: ws, e: we, p: null };
+      // _calInvalidate ersetzt die Einträge; ältere Anfragen schreiben dann nichts mehr
+      const cache = this._cc, inflight = this._ccP;
+      entry.p = Promise.resolve().then(() => this._fetchCal(id, ws, we)).then((ev) => {
+        if (this._cc === cache && inflight[id] === entry) cache[id] = { s: ws, e: we, ev, t: Date.now() };
+        return ev;
+      }).catch((err) => {
+        console.warn("Familienplaner: Kalender", id, err);
+        const last = this._cc?.[id] || this._ccLast?.[id] || cached;
+        if (last) return last.ev;
+        // Kaltstart: Termine aus dem gespeicherten Schnappschuss
+        return [...new Set(Object.values(this._events || {}).flat().filter((x) => x.cal === id))];
+      }).finally(() => {
+        if (inflight[id] === entry) delete inflight[id];
+      });
+      inflight[id] = entry;
+      return pick(await entry.p);
     }
-    _calInvalidate(id) { if (this._cc) delete this._cc[id]; if (this._ccP) delete this._ccP[id]; }
+    _calInvalidate(id) {
+      // Letzten guten Stand nur als Rückfall bei Fehlern aufheben, nie als frischen Cache
+      this._ccLast ||= Object.create(null);
+      if (this._cc?.[id]) this._ccLast[id] = this._cc[id];
+      if (this._cc) delete this._cc[id];
+      if (this._ccP) delete this._ccP[id];
+    }
 
+    // Wirft bei Fehlern (Aufrufer entscheiden über den Rückfall). Einzelne kaputte Termine werden übersprungen.
     async _fetchCal(id, start, end) {
       const q = `calendars/${id}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
-      try {
-        const res = await this._hass.callApi("GET", q);
-        return res.map((e) => this._norm(e, id));
-      } catch (err) { console.warn("Familienplaner: Kalender", id, err); return []; }
+      const res = await this._hass.callApi("GET", q);
+      if (!Array.isArray(res)) throw new Error("Ungültige Antwort des Kalenders");
+      const out = [];
+      for (const raw of res) {
+        try {
+          const ev = this._norm(raw, id);
+          if (Number.isFinite(+ev.start) && Number.isFinite(+ev.end)) out.push(ev);
+        } catch (err) { console.warn("Familienplaner: ungültiger Termin", id, err); }
+      }
+      return out;
     }
 
     _norm(e, cal) {
@@ -783,7 +776,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const ids = this._cals(this._config.schulferien_kalender);
       if (!ids.length) { FERIEN_KAL = []; return; }
       const t = sod(new Date());
-      const lists = await Promise.all(ids.map((id) => this._fetchCal(id, addDays(t, -60), addDays(t, 400))));
+      let lists;
+      // Bei einem Fehler die bisherigen Ferien behalten statt sie zu leeren
+      try { lists = await Promise.all(ids.map((id) => this._fetchCal(id, addDays(t, -60), addDays(t, 400)))); }
+      catch (err) { console.warn("Familienplaner: Schulferien", err); return; }
       FERIEN_KAL = lists.flat().filter((e) => e.allDay).map((e) => [ymd(e.start), ymd(addDays(e.end, -1)), e.title]);
     }
     async _loadExtras() {
@@ -816,7 +812,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 
     _loadTodos() {
       const c = this._config;
-      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aemtliId(p)), this._findByName("todo", c.countdowns), this._bildListe()].filter(Boolean);
+      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aufgabenId(p)), this._findByName("todo", c.countdowns), this._bildListe()].filter(Boolean);
       ids.forEach((id) => this._loadTodo(id));
     }
 
@@ -848,31 +844,12 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       return (this._todos[this._bildListe()] || []).filter((i) => /^Ausgeblendet: /.test(i.summary || "")).map((i) => i.summary.slice(14));
     }
     _bildListe() { return this._findByName("todo", this._config.bilderliste); }
-    _customBilder() {
-      const id = this._bildListe();
-      return (this._todos[id] || []).filter((i) => i.summary && i.description && !/^(Farbe |Ausgeblendet: |Belohnung |Essen [♥✗] |Person |Foto |Kind |Sterne-Einstellungen|Geburtstag: |Essen ★ |Essen-Einstellungen|Bildsuche-Einstellungen)/.test(i.summary)).map((i) => ({ uid: i.uid, key: i.summary.trim(), val: i.description.trim() }))
-        .sort((a, b) => b.key.length - a.key.length);
-    }
-    _themaFor(title) { return THEMEN.find((t) => t.re.test(title || "")) || null; }
-    _bildFor(title) {
-      const t = (title || "").toLowerCase();
-      const c = this._customBilder().find((m) => t.includes(m.key.toLowerCase()));
-      if (c) return c.val;
-      const th = this._themaFor(title);
-      return th ? "url:" + th.url : null;
-    }
     _bildSrc(val) {
       if (!val) return null;
       if (val.startsWith("img:")) return `/api/image/serve/${val.slice(4)}/512x512`;
       if (val.startsWith("url:")) return val.slice(4);
       if (/^https?:\/\//.test(val)) return val;
       return null;
-    }
-    _bildBg(val) {
-      if (!val) return "";
-      const src = this._bildSrc(val);
-      if (src) { const u = `background-image:url('${esc(cssUrl(src))}')`; return `<span class="bgimg" style="${u}"></span><span class="bgblur" style="${u}"></span><span class="bgtint"></span>`; }
-      return `<span class="bgemo" aria-hidden="true">${esc(val)}</span>`;
     }
     _bildHtml(val, cls = "pic") {
       if (!val) return "";
@@ -978,8 +955,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         save: async () => {
           if (p && !p.extra) {
             const kal0 = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-            const bilder0 = this.shadowRoot.querySelector("#fp-bilder").checked;
-            const d0 = JSON.stringify({ basis: true, kalender: kal0, bilder: bilder0 });
+            const d0 = JSON.stringify({ basis: true, kalender: kal0 });
             if (p.override) await h.callService("todo", "update_item", { item: p.override, description: d0 }, { entity_id: liste });
             else await h.callService("todo", "add_item", { item: `Person ${p.name}`, description: d0 }, { entity_id: liste });
             await this._loadTodo(liste);
@@ -993,8 +969,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           const clash = this._config.personen.some((x) => x.name.toLowerCase() === name.toLowerCase() && x !== p);
           if (clash) { fl.textContent = `«${name}» gibt es schon.`; return; }
           const kal = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-          const bilder = this.shadowRoot.querySelector("#fp-bilder").checked;
-          const description = JSON.stringify({ farbe, kalender: kal, bilder });
+          const description = JSON.stringify({ farbe, kalender: kal });
           if (p?.uid) {
             if (p.name !== name) {
               await h.callService("todo", "update_item", { item: p.uid, rename: `Person ${name}`, description }, { entity_id: liste });
@@ -1023,8 +998,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           <div class="farben left"><span class="lbl">Farbe</span>
             ${FARBEN.map((c) => `<button class="sw ${c === farbe ? "on" : ""}" data-m="farbe" data-v="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`}
           <div class="sect">Kalender dieser Person</div>
-          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Remote Calendar»).</p>`}</div>
-          <label class="chk"><input id="fp-bilder" type="checkbox" ${p?.bilder === false ? "" : "checked"}><span>Bilder auf den Terminen zeigen</span></label>
+          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
           <p class="hint2">Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.</p>
           <div class="flash"></div>
         </div>
@@ -1082,10 +1056,12 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
     _draw() {
       if (!this._config) return;
+      // «kompakt: true»: Attribut am Karten-Element, Styles über :host([kompakt]) (STYLE_KOMPAKT)
+      this.toggleAttribute("kompakt", !!this._config.kompakt);
       this._farbenAnwenden();
       const root = this.shadowRoot;
       if (!root.querySelector("#app")) {
-        root.innerHTML = `<style>${STYLE}${STYLE2}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
+        root.innerHTML = `<style>${STYLE}${STYLE2}${STYLE_FIX}${STYLE_KOMPAKT}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
         root.querySelector("#app").addEventListener("click", (e) => this._click(e));
         root.querySelector("#modal").addEventListener("click", (e) => this._modalClick(e));
         root.querySelector("#kid").addEventListener("click", (e) => this._kidClick(e));
@@ -1166,6 +1142,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       if (this._view === "tag") label = `${WDL[s.getDay()]}, ${s.getDate()}. ${MO[s.getMonth()]}`;
       else if (this._view === "monat") label = `${MO[this._anchor.getMonth()]} ${this._anchor.getFullYear()}`;
       else { const l = addDays(e, -1); label = `${s.getDate()}.${s.getMonth() !== l.getMonth() ? " " + MOS[s.getMonth()] : ""} – ${l.getDate()}. ${MOS[l.getMonth()]} <span class="kw">KW ${kw(s)}${kw(l) !== kw(s) ? "–" + kw(l) : ""}</span>`; }
+      // Vergangenes zeigt die Karte nicht: steht die Ansicht schon bei heute, geht es nicht weiter zurück
+      const atToday = s <= sod(now);
+      // kompakt: Abfall-Hinweis als kleines Schild unter dem Datum statt als eigene Zeile
+      const kompakt = !!this._config.kompakt;
+      const alerts = this._alertBar();
       const orientIcon = { auto: "mdi:phone-rotate-portrait", hoch: "mdi:tablet", quer: "mdi:tablet" }[this._orient];
       const orientLabel = { auto: "Auto", hoch: "Hoch", quer: "Quer" }[this._orient];
       return `
@@ -1173,13 +1154,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           <div class="when">
             <div class="clock">${hm(now)}</div>
             <div class="date">${WDL[now.getDay()]}, ${now.getDate()}. ${MO[now.getMonth()]}</div>
+            ${kompakt ? alerts : ""}
           </div>
           <div class="nav">
             <div class="seg" role="tablist">
               ${["tag", "woche", "monat"].map((v) => `<button data-act="view" data-v="${v}" class="${this._view === v ? "on" : ""}">${{ tag: "Tag", woche: "Woche", monat: "Monat" }[v]}</button>`).join("")}
             </div>
             <div class="pager">
+              <button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" ${atToday ? "disabled" : ""}>‹</button>
               <button class="today" data-act="heute">Heute</button>
+              <button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›</button>
             </div>
             <div class="range">${label}</div>
           </div>
@@ -1195,12 +1179,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
                 </div></div>`;
             })() : ""}
             ${this._config.zuhause_link ? `<button class="homebtn" data-act="zuhause" title="Zum Dashboard «${esc(this._config.zuhause_name || "Zuhause")}»" aria-label="${esc(this._config.zuhause_name || "Zuhause")}"><ha-icon icon="mdi:home"></ha-icon><span>${esc(this._config.zuhause_name || "Zuhause")}</span></button>` : ""}
+            ${this._headerExtraButtons()}
             <button class="homebtn" data-act="essen" title="Essen"><ha-icon icon="mdi:silverware-fork-knife"></ha-icon><span>Essen</span></button>
             <button class="homebtn wide" data-act="einstellungen" title="Einstellungen"><ha-icon icon="mdi:cog"></ha-icon><span>Einstellungen</span></button>
           </div>
         </header>
-        ${this._alertBar()}`;
+        ${kompakt ? "" : alerts}`;
     }
+
+    // Zusätzliche Knöpfe in der Kopfzeile vor «Essen» (Erweiterungen hängen sich hier an)
+    _headerExtraButtons() { return ""; }
 
     _alertBar() {
       const now = new Date();
@@ -1216,7 +1204,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     _setupBanner() {
       const c = this._config;
       const missing = [];
-      c.personen.forEach((p) => { if (p.aemtli && !this._aemtliId(p)) missing.push({ handler: "local_todo", name: p.aemtli }); });
+      c.personen.forEach((p) => { const n = this._aufgabenName(p); if (n && !this._aufgabenId(p)) missing.push({ handler: "local_todo", name: n }); });
       if (c.countdowns && !this._findByName("todo", c.countdowns)) missing.push({ handler: "local_todo", name: c.countdowns });
       if (c.essensplan && !this._findByName("calendar", c.essensplan)) missing.push({ handler: "local_calendar", name: c.essensplan });
       if (c.bilderliste && c.personen.some((p) => p.bilder) && !this._bildListe()) missing.push({ handler: "local_todo", name: c.bilderliste });
@@ -1227,7 +1215,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         parts.push(`<div class="setup"><ha-icon icon="mdi:playlist-plus"></ha-icon><div><b>Noch ${missing.length === 1 ? "eine Liste" : missing.length + " Listen"} anlegen:</b> ${missing.map((m) => esc(m.name)).join(", ")}</div>
           <button class="btn" data-act="setup" ${this._busy ? "disabled" : ""}>${this._busy ? "Lege an …" : "Jetzt anlegen"}</button></div>`);
       }
-      if (noCal) parts.push(`<div class="setup soft"><ha-icon icon="mdi:google"></ha-icon><div><b>Noch keine Kalender verbunden.</b> Kalender in Home Assistant einbinden (z. B. «Remote Calendar») und unter «kalender» bei der Person eintragen.</div></div>`);
+      if (noCal) parts.push(`<div class="setup soft"><ha-icon icon="mdi:calendar-plus"></ha-icon><div><b>Noch keine Kalender verbunden.</b> Kalender in Home Assistant einbinden (z. B. «Local Calendar» oder CalDAV) und unter «kalender» bei der Person eintragen.</div></div>`);
       if (this._msg) parts.push(`<div class="setup soft"><ha-icon icon="mdi:information-outline"></ha-icon><div>${esc(this._msg)}</div></div>`);
       return parts.join("");
     }
@@ -1244,13 +1232,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     _chip(e, color, opts = {}) {
       const time = e.allDay ? "" : `<span class="tm">${opts.day ? this._timeLabel(e, opts.day) : hm(e.start)}</span>`;
       const multi = e.allDay && (e.end - e.start) > 864e5 + 3600e3;
-      const bild = opts.pic ? this._bildFor(e.title) : null;
-      if (bild) {
-        return `<button class="ev bg ${this._bildSrc(bild) ? "bgphoto" : "bgemoji"} ${e.allDay ? "ad" : ""}" style="--c:${color}" data-act="ev" data-key="${esc(opts.key)}" data-idx="${opts.idx}" data-lp="bild">
-          ${this._bildBg(bild)}<span class="txt">${time}<span class="tt">${esc(e.title)}</span></span>
-        </button>`;
-      }
-      return `<button class="ev ${e.allDay ? "ad" : ""} ${opts.cls || ""}" style="--c:${color}" data-act="ev" data-key="${esc(opts.key)}" data-idx="${opts.idx}" data-lp="bild">
+      return `<button class="ev ${e.allDay ? "ad" : ""} ${opts.cls || ""}" style="--c:${color}" data-act="ev" data-key="${esc(opts.key)}" data-idx="${opts.idx}">
           ${time}<span class="tt">${esc(e.title)}</span>${multi ? `<ha-icon class="mi" icon="mdi:arrow-expand-horizontal"></ha-icon>` : ""}
         </button>`;
     }
@@ -1303,15 +1285,15 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         const band = famEv.length || hol;
         const isToday = sameDay(d, today);
         rows += `<div class="wrow ${isToday ? "now" : ""} ${d < today ? "past" : ""} ${d.getDay() === 0 || d.getDay() === 6 ? "we" : ""}" style="grid-template-columns:${cols}">
-          <div class="dcell" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
-          ${band ? `<div class="band" style="grid-column:2 / -1">
+          <div class="dcell" data-act="slot" data-slot-key="tag" data-slot-day="${ymd(d)}" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
+          ${band ? `<div class="band" data-act="slot" data-slot-key="familie" data-slot-day="${ymd(d)}" style="grid-column:2 / -1${fam.farbe ? `;--c:${esc(fam.farbe)}` : ""}">
             ${hol ? `<span class="hol"><ha-icon icon="mdi:flag-variant-outline"></ha-icon>${esc(hol)}</span>` : ""}
             ${famEv.map((e) => this._chip(e, fam.farbe, { key: "familie", idx: this._events.familie.indexOf(e), day: d })).join("")}
           </div>` : ""}
           ${all.map((p) => {
             if (this._hidden.has(p.name)) return `<div class="pcell hid"></div>`;
             const ev = this._onChips(this._events["p" + p.i], d).sort((a, b) => (a.start < sod(d) ? -1 : 0) - (b.start < sod(d) ? -1 : 0) || a.start - b.start);
-            return `<div class="pcell" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
+            return `<div class="pcell" data-act="slot" data-slot-key="p${p.i}" data-slot-day="${ymd(d)}" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d })).join("")}</div>`;
           }).join("")}
         </div>`;
       }
@@ -1343,25 +1325,25 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const grid = `grid-template-columns: 52px repeat(${colsDef.length}, minmax(0,1fr))`;
       const allday = colsDef.map((c) => {
         const ev = this._on(this._events[c.key], d).filter((e) => e.allDay);
-        return `<div class="adcell">${ev.map((e) => this._chip(e, c.farbe, { key: c.key, idx: this._events[c.key].indexOf(e), pic: !!c.bilder })).join("")}</div>`;
+        return `<div class="adcell">${ev.map((e) => this._chip(e, c.farbe, { key: c.key, idx: this._events[c.key].indexOf(e) })).join("")}</div>`;
       }).join("");
       const colsHtml = colsDef.map((c) => {
         const ev = this._on(this._events[c.key], d).filter((e) => !e.allDay);
-        // Spuren für Überschneidungen
-        const lanes = [];
+        // Position in px (inkl. Mindesthöhe), Spuren je Gruppe sich überschneidender Termine
         const placed = ev.map((e) => {
-          let l = 0; while (lanes[l] && lanes[l] > e.start) l++; lanes[l] = e.end; return { e, l };
+          const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
+          const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
+          const top = ((a - ds) / 3600e3 - h0) * PX;
+          const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+          return { e, top, hgt };
         });
-        const n = Math.max(1, lanes.length);
-        return `<div class="tcol" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
-          ${placed.map(({ e, l }) => {
-            const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
-            const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
-            const top = ((a - ds) / 3600e3 - h0) * PX;
-            const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
-            const bild = c.bilder ? this._bildFor(e.title) : null;
-            return `<button class="tev ${bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
-              ${bild ? this._bildBg(bild) : ""}<span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}–${hm(e.end)}</span></button>`;
+        const lanes = FamilienplanerCard.dayLanes(placed.map((p) => ({ top: p.top, end: p.top + p.hgt })));
+        return `<div class="tcol" data-act="slot" data-slot-key="${c.key}" data-slot-day="${ymd(d)}" data-slot-h0="${h0}" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
+          ${placed.map(({ e, top, hgt }, i) => {
+            const { lane: l, n } = lanes[i];
+            const cls = hgt <= 40 ? "kurz" : "";
+            return `<button class="tev ${cls}" data-act="ev" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
+              <span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}<span class="bis">–${hm(e.end)}</span></span></button>`;
           }).join("")}
         </div>`;
       }).join("");
@@ -1439,7 +1421,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
     // ---------- Seitenleiste ----------
     _hasChores() {
-      return this._config.personen.some((p) => { const id = this._aemtliId(p); return id && (this._todos[id] || []).length > 0; });
+      return this._config.personen.some((p) => { const id = this._aufgabenId(p); return id && (this._todos[id] || []).length > 0; });
     }
     _hasStars() { return this._config.personen.some((p) => p.sterne && this._hass.states[p.sterne]); }
     _sidePanels() {
@@ -1752,7 +1734,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     _settingsChange(e) {
       const el = e.target;
       if (this._kidOpen !== "__settings__" || !el.dataset) return;
-      if (el.dataset.k === "s-unsplash") { this._saveBildSucheCfg({ unsplash: el.value.trim() }); return; }
       if (el.dataset.k === "s-murl") { const v = el.value.trim().replace(/\/$/, ""); if (!v || /^https?:\/\//.test(v)) this._saveEssenCfg({ mealie_url: v }); return; }
       if (el.dataset.k === "s-nvon" || el.dataset.k === "s-nbis") {
         if (/^\d\d:\d\d$/.test(el.value)) this._setNightCfg(el.dataset.k === "s-nvon" ? { von: el.value } : { bis: el.value });
@@ -2326,7 +2307,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const scroll = prevBody ? prevBody.scrollTop : 0;
       k.className = `kidview setview ${app0?.classList.contains("dark") ? "dark" : ""}`;
       const tab = this._setTab;
-      const tabs = [["familie", "👨‍👩‍👧", "Familie"], ["kinder", "⭐", "Kinder & Sterne"], ["bilder", "🖼️", "Bilder"], ["essen", "🍝", "Essen"], ["bald", "⏳", "Bald"], ["anzeige", "🎨", "Anzeige"]]
+      const tabs = [["familie", "👨‍👩‍👧", "Familie"], ["kinder", "⭐", "Kinder & Sterne"], ["essen", "🍝", "Essen"], ["bald", "⏳", "Bald"], ["anzeige", "🎨", "Anzeige"]]
         .filter(([t]) => t !== "kinder" || this._kids().length);
       const liste = this._bildListe();
       const items = this._todos[liste] || [];
@@ -2338,7 +2319,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           const cal = this._calNames(p);
           return `<div class="setrow ${hid ? "off" : ""}">
             ${this._kidAvatar(p, 56)}
-            <div class="settxt"><b>${esc(p.name)}</b><span>${cal ? `📅 ${esc(cal)}` : "Kein Kalender"}${p.bilder === false ? " · ohne Bilder" : ""}${hid ? " · ausgeblendet" : ""}</span></div>
+            <div class="settxt"><b>${esc(p.name)}</b><span>${cal ? `📅 ${esc(cal)}` : "Kein Kalender"}${hid ? " · ausgeblendet" : ""}</span></div>
             <button class="btn ghost" data-k="s-bday" data-name="${esc(p.name)}">🎂 ${this._bdayDate(p) ? `${this._bdayDate(p).d}.${this._bdayDate(p).m}.` : "Geburtstag"}</button>
             <button class="btn ghost" data-k="s-photo" data-name="${esc(p.name)}">Foto &amp; Farbe</button>
             <button class="btn ghost" data-k="s-person" data-name="${esc(p.name)}">${p.extra ? "Name &amp; Kalender" : "Kalender"}</button>
@@ -2362,14 +2343,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         <div class="setcard"><b>Für alle Kinder</b>
           <span>${st.bestaetigen ? "✓ Sterne erst nach Bestätigung durch Eltern" : "Sterne zählen sofort"} · ${st.pin ? "🔒 Eltern-Code aktiv" : "kein Eltern-Code"} · ${st.ton ? "🔔 Ton an" : "🔕 Ton aus"}</span>
           <button class="btn ghost" data-k="s-kidopt">Ändern</button></div>`;
-      } else if (tab === "bilder") {
-        const it = this._bilderItems();
-        const bs = this._bildSucheCfg();
-        body = `<div class="setcard col"><b>🔍 Bildsuche im Web</b><span class="sethint">Beim Zuweisen eines Bildes sucht der Planer passende Fotos. Ohne Einstellung bei Wikimedia Commons (frei, eher dokumentarische Fotos). Mit einem kostenlosen Unsplash-Zugangsschlüssel gibt es schönere Fotos: unsplash.com/developers → «New Application» → «Access Key» hier einfügen.</span>
-            <div class="settimes"><label>Unsplash Access Key <input type="text" data-k="s-unsplash" value="${esc(bs.unsplash)}" placeholder="leer = Wikimedia Commons" autocomplete="off"></label></div></div>
-          <p class="sethint">Ein Termin bekommt das Bild des ersten Themas, dessen Stichwort im Titel vorkommt. Antippen, um ein Bild zu ändern.</p>
-          <div class="blist">${it.map((x, i) => `<button class="bitem" data-k="s-bild" data-i="${i}">${this._bildHtml(x.val, "bthumb")}<span class="bt"><b>${esc(x.name)}</b><span>${esc(x.keys)}</span></span>${x.changed ? `<span class="bchg">geändert</span>` : ""}</button>`).join("")}</div>
-          <button class="btn setadd" data-k="s-bildneu">＋ Neues Thema</button>`;
       } else if (tab === "essen") {
         const fav = items.filter((i) => /^Essen ♥ /.test(i.summary || "")).sort((a, b) => a.summary.localeCompare(b.summary));
         const no = items.filter((i) => /^Essen ✗ /.test(i.summary || "")).sort((a, b) => a.summary.localeCompare(b.summary));
@@ -2403,7 +2376,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
             ${nc.modus === "fotos" ? `<div class="settimes"><span>📁 ${esc(nc.ordnerName || "Alle Medien")}</span><button class="btn ghost" data-k="s-nfolder">Ordner wählen</button></div>` : ""}
             <span class="sethint">${nc.modus === "aus" ? "Nachts zeigt der Planer statt dem Kalender eine ruhige, dunkle Uhr oder eure Familienfotos." : "Antippen zeigt den Planer für 2 Minuten."}</span>
             ${nc.modus !== "aus" ? `<button class="btn ghost" data-k="s-ntest">Jetzt ansehen</button>` : ""}</div>
-          <p class="sethint">Diese Einstellungen gelten nur für dieses Gerät. Familienplaner ${VERSION}.</p>`;
+          <p class="sethint">Diese Einstellungen gelten nur für dieses Gerät. Familienplaner ${SHOWN_VERSION}.</p>`;
       }
       k.innerHTML = `<div class="kwrap setwrap">
         <header class="khead"><div class="kname">⚙️ Einstellungen</div><button class="kbtn close" data-k="close" aria-label="Schliessen">✕</button></header>
@@ -2444,8 +2417,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         case "s-kidopt": { const p = this._kids()[0]; if (p && need()) { this._kidSetTab = "opt"; this._openKidSettings(p); } return; }
         case "s-reward": { const p = person(); if (p && need()) this._openReward(p); return; }
         case "s-stars0": { const p = person(); if (p) this._openConfirm(`Sterne von ${p.name} auf 0 setzen?`, "Auf 0 setzen", () => h.callService("counter", "reset", { entity_id: p.sterne })); return; }
-        case "s-bild": { const it = this._bilderItems()[+el.dataset.i]; if (it) this._openBildKey(it.name, it.key); return; }
-        case "s-bildneu": this._openBildKey("Neues Thema", ""); return;
         case "s-rm": if (liste && el.dataset.uid) { await h.callService("todo", "remove_item", { item: el.dataset.uid }, { entity_id: liste }); await this._loadTodo(liste); } return;
         case "s-cdrm": { const cd = this._findByName("todo", this._config.countdowns); if (cd) { await h.callService("todo", "remove_item", { item: el.dataset.uid }, { entity_id: cd }); await this._loadTodo(cd); } return; }
         case "s-cdadd": this._openCountdown(); return;
@@ -2570,21 +2541,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           }).join("")}` : ""}`}
         </div>`;
     }
-    // Hintergrundfoto für den Sternenweg: eigenes Foto, Foto-Belohnung, sonst passendes Thema
-    _wegFoto(foto, bild, ...texte) {
+    // Hintergrundfoto für den Sternenweg: eigenes Foto, sonst Foto-Belohnung
+    _wegFoto(foto, bild) {
       const src = (v) => (v && /^(url:|img:|https?:)/.test(v) ? this._bildSrc(v) : null);
-      if (src(foto)) return src(foto);
-      if (src(bild)) return src(bild);
-      const EXTRA = [[/mc ?donald|pommes|burger|pizza|glace|restaurant/i, "Essen"], [/heftli|buch|comic|bibliothek/i, "Bibliothek"], [/spielzeug|lego|playmobil/i, "Malen / Basteln"]];
-      for (const t of texte) {
-        if (!t) continue;
-        const v = this._bildFor(t);
-        if (src(v)) return src(v);
-        const ex = EXTRA.find(([re]) => re.test(t));
-        const th = ex && THEMEN.find((x) => x.name === ex[1]);
-        if (th) return th.url;
-      }
-      return null;
+      return src(foto) || src(bild) || null;
     }
     // Sternenweg: Felder als Spielweg, Kind steht auf seinem Feld, am Ende die Belohnung
     _wegBoard(p, n, ziel, o = {}) {
@@ -2899,17 +2859,12 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const r = this._reward(p);
       let wahl = r.bild, ziel = r.ziel, foto = r.foto;
       const n = Math.max(0, parseInt(h.states[p.sterne]?.state, 10) || 0);
-      // Für Belohnungen passende Themen zuerst, Arbeit/Arzt/Handwerker weglassen
-      const PREF = ["zoo", "kino", "europa", "spielplatz", "schwimm", "ferien", "essen", "velo", "ski", "bibliothek", "reiten", "musik", "malen", "fest", "geburtstag", "wander", "fussball", "ballett", "turnen", "haustier", "zug", "reisen", "konzert", "kürbis", "weihnacht", "laterne", "familie", "einkauf"];
-      const rank = (n) => { const i = PREF.findIndex((k) => n.toLowerCase().includes(k)); return i < 0 ? 99 : i; };
-      const themen = THEMEN.filter((t) => rank(t.name) < 99).sort((x, y) => rank(x.name) - rank(y.name)).map((t) => ({ name: t.name, val: "url:" + t.url }));
       const prev = () => { const el = this.shadowRoot.querySelector("#fp-prev"); if (el) el.innerHTML = wahl ? this._bildHtml(wahl, "bigpic") : `<span class="bigpic empty"><ha-icon icon="mdi:gift-outline"></ha-icon></span>`; };
       const setZ = (z) => { ziel = Math.max(1, Math.min(50, z)); const el = this.shadowRoot.querySelector("#fp-ziel"); if (el) el.textContent = ziel; };
-      const mark = (el) => this.shadowRoot.querySelectorAll(".emo button, .thm button").forEach((b) => b.classList.toggle("on", b === el));
+      const mark = (el) => this.shadowRoot.querySelectorAll(".emo button").forEach((b) => b.classList.toggle("on", b === el));
       this._mh = {
         zp: () => setZ(ziel + 1), zm: () => setZ(ziel - 1),
         pick: (el) => { wahl = el.dataset.v; prev(); mark(el); },
-        thema: (el) => { wahl = themen[+el.dataset.i].val; prev(); mark(el); },
         quick: (el) => {
           const [t, e, z] = BELOHNUNGEN[+el.dataset.i];
           this.shadowRoot.querySelector("#fp-in").value = L(t); wahl = e; setZ(z); prev();
@@ -2932,8 +2887,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
             <span class="have">aktuell ${n} ${n === 1 ? "Stern" : "Sterne"}</span></div>
           <div class="sect">Schnell wählen</div>
           <div class="rwquick">${BELOHNUNGEN.map(([t, e, z], i) => `<button data-m="quick" data-i="${i}" class="${L(t) === r.text ? "on" : ""}"><span class="qe">${e}</span><span>${esc(t)}</span><small>${z} ★</small></button>`).join("")}</div>
-          <div class="sect">Oder eigenes Bild wählen</div>
-          <div class="thm">${themen.map((t, i) => `<button data-m="thema" data-i="${i}" class="${t.val === wahl ? "on" : ""}">${this._bildHtml(t.val, "thpic")}<span>${esc(t.name)}</span></button>`).join("")}</div>
           <div class="sect">Oder ein Emoji</div>
           <div class="emo">${EMOJI_WAHL.map((e) => `<button data-m="pick" data-v="${e}" class="${e === wahl ? "on" : ""}">${e}</button>`).join("")}</div>
           <div class="sect">Foto im Hintergrund des Sternenwegs</div>
@@ -3023,8 +2976,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
     _soonBild(i) {
       const emo = { "mdi:cake-variant-outline": "🎂", "mdi:party-popper": "🎉", "mdi:beach": "🏖️" }[i.icon] || "⭐";
-      const custom = this._customBilder().find((m) => i.title.toLowerCase().includes(m.key.toLowerCase()));
-      return custom ? custom.val : emo;
+      return emo;
     }
     _soonWhen(i) {
       if (i.live) return `<span class="bheute">Jetzt! 🎉</span>`;
@@ -3067,32 +3019,38 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       if (!lists.includes(this._shopList)) this._shopList = lists.find((l) => l.includes("zuhause")) || lists[0];
       const items = (this._todos[this._shopList] || []).filter((i) => i.status !== "completed");
       const nm = (id) => (this._hass.states[id]?.attributes.friendly_name || id).replace(/^Bring!?\s*/i, "");
+      // Listen mit änderbaren Details (todo: UPDATE_TODO_ITEM 4 + SET_DESCRIPTION_ON_ITEM 64): Abhaken und
+      // Bearbeiten getrennt, damit ein Tippen auf den Artikel ihn nicht abhakt. Den Dialog liefert Plus.
+      const detail = (this._hass.states[this._shopList]?.attributes?.supported_features & 68) === 68;
+      const row = (i) => detail
+        ? `<li class="fpp-shop-row"><button data-act="shopdone" data-uid="${esc(i.uid)}" aria-label="${esc(`Abhaken: ${i.summary}`)}"><span class="box"></span></button><button data-act="fpp-shop-edit" data-uid="${esc(i.uid)}" aria-label="${esc(`Details bearbeiten: ${i.summary}`)}" title="Details bearbeiten"><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}<ha-icon class="shop-pencil" icon="mdi:pencil-outline"></ha-icon></button></li>`
+        : `<li><button data-act="shopdone" data-uid="${esc(i.uid)}"><span class="box"></span><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}</button></li>`;
       return `<div class="panel shop">
         <div class="ph"><ha-icon icon="mdi:cart-outline"></ha-icon><h3>Einkauf</h3><span class="cnt">${items.length}</span><button class="add" data-act="addshop" aria-label="Artikel hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
-        ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${l}" class="${l === this._shopList ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
-        <ul class="items" data-scroll="shop">${items.map((i) => `<li><button data-act="shopdone" data-uid="${esc(i.uid)}"><span class="box"></span><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}</button></li>`).join("") || `<li class="ph-empty">Die Liste ist leer.</li>`}</ul>
+        ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${esc(l)}" class="${l === this._shopList ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
+        <ul class="items" data-scroll="shop">${items.map(row).join("") || `<li class="ph-empty">Die Liste ist leer.</li>`}</ul>
       </div>`;
     }
 
     _choresPanel() {
       const ps = this._config.personen.map((p, i) => ({ ...p, i }));
-      const any = ps.some((p) => this._aemtliId(p));
+      const any = ps.some((p) => this._aufgabenId(p));
       return `<div class="panel chores">
-        <div class="ph"><ha-icon icon="mdi:broom"></ha-icon><h3>Ämtli</h3></div>
+        <div class="ph"><ha-icon icon="mdi:broom"></ha-icon><h3>Aufgaben</h3></div>
         ${any ? `<div class="cgrid">${ps.map((p) => {
-          const id = this._aemtliId(p);
+          const id = this._aufgabenId(p);
           if (!id) return "";
           const items = this._todos[id] || [];
           const open = items.filter((i) => i.status !== "completed");
           const done = items.filter((i) => i.status === "completed");
           const stars = p.sterne ? this._hass.states[p.sterne]?.state : null;
           return `<div class="cper" style="--c:${p.farbe}">
-            <div class="cph">${this._avatar(p, "xs")}${stars != null ? `<button class="stars" data-act="stars" data-id="${p.sterne}" data-name="${esc(p.name)}"><ha-icon icon="mdi:star"></ha-icon>${esc(stars)}</button>` : ""}<button class="add" data-act="addchore" data-id="${id}" aria-label="Ämtli hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
+            <div class="cph">${this._avatar(p, "xs")}${stars != null ? `<button class="stars" data-act="stars" data-id="${p.sterne}" data-name="${esc(p.name)}"><ha-icon icon="mdi:star"></ha-icon>${esc(stars)}</button>` : ""}<button class="add" data-act="addchore" data-id="${id}" aria-label="Aufgabe hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
             <ul>${open.map((i) => `<li><button data-act="chore" data-id="${id}" data-uid="${esc(i.uid)}" data-st="${p.sterne || ""}" data-done="0"><span class="box"></span><span class="tt">${esc(i.summary)}${/\[einmalig\]/.test(i.description || "") ? ` <small class="once">1×</small>` : ""}</span></button></li>`).join("")}
             ${done.map((i) => `<li class="done"><button data-act="chore" data-id="${id}" data-uid="${esc(i.uid)}" data-st="${p.sterne || ""}" data-done="1"><span class="box"><ha-icon icon="mdi:check"></ha-icon></span><span class="tt">${esc(i.summary)}${/\[einmalig\]/.test(i.description || "") ? ` <small class="once">1×</small>` : ""}</span></button></li>`).join("")}
-            ${!items.length ? `<li class="ph-empty">Keine Ämtli</li>` : ""}</ul>
+            ${!items.length ? `<li class="ph-empty">Keine Aufgaben</li>` : ""}</ul>
           </div>`;
-        }).join("")}</div>` : `<p class="ph-empty">Die Ämtli-Listen werden mit «Jetzt anlegen» erstellt.</p>`}
+        }).join("")}</div>` : `<p class="ph-empty">Die Aufgabenlisten werden mit «Jetzt anlegen» erstellt.</p>`}
       </div>`;
     }
 
@@ -3113,11 +3071,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
 
     _longPress(el) {
-      if (el.dataset.lp === "bild") {
-        const ev = (this._events[el.dataset.key] || [])[+el.dataset.idx];
-        if (ev) this._openBild(ev);
-        return;
-      }
       if (el.dataset.lp === "foto") {
         const p = this._config.personen.find((x) => x.name === el.dataset.name);
         if (p) this._openPhoto(p);
@@ -3126,6 +3079,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 
     // Vor/zurück (Wischen). Vergangene Tage werden nicht angezeigt.
     _go(dir) {
+      if (this._fppBusy) return; // während ein Termin gespeichert wird, nicht blättern
       const today = sod(new Date());
       let a;
       if (this._view === "tag") { a = addDays(this._anchor, dir); if (a < today) a = today; }
@@ -3145,19 +3099,36 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       if (!m) return;
       m.classList.remove("bump-l", "bump-r"); void m.offsetWidth; m.classList.add(dir > 0 ? "bump-l" : "bump-r");
     }
+    // Wischen erkennen. Am Touchscreen bricht der Browser die Pointer-Ereignisse oft mit pointercancel ab,
+    // sobald er die Geste selbst übernehmen will – darum zusätzlich touchstart/touchend. Beide Wege teilen
+    // sich einen Startpunkt; wer den Wisch zuerst erkennt, verbraucht ihn (höchstens ein Schritt pro Geste).
     _bindSwipe(root) {
       let st = null;
-      root.addEventListener("pointerdown", (e) => {
-        if (!e.target.closest(".main") || e.target.closest("input,textarea")) { st = null; return; }
-        st = { x: e.clientX, y: e.clientY, t: Date.now() };
-      });
-      root.addEventListener("pointerup", (e) => {
+      const start = (x, y, target) => {
+        st = target?.closest?.(".main") && !target.closest("input,textarea,select") ? { x, y, t: Date.now() } : null;
+      };
+      const end = (x, y) => {
         if (!st) return;
-        const dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t;
+        const dx = x - st.x, dy = y - st.y, dt = Date.now() - st.t;
         st = null;
-        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && dt < 900) { this._swiped = true; this._go(dx < 0 ? 1 : -1); }
-      });
-      root.addEventListener("pointercancel", () => (st = null));
+        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && dt < 900) {
+          // Ein evtl. folgender click soll nicht als Tippen zählen. Am Touchscreen folgt aber oft kein click:
+          // Merker kurz danach zurücksetzen, sonst verschluckt er das nächste echte Tippen.
+          this._swiped = true;
+          clearTimeout(this._swipedT);
+          this._swipedT = setTimeout(() => { this._swiped = false; }, 400);
+          this._go(dx < 0 ? 1 : -1);
+        }
+      };
+      root.addEventListener("pointerdown", (e) => start(e.clientX, e.clientY, e.target));
+      root.addEventListener("pointerup", (e) => end(e.clientX, e.clientY));
+      // pointercancel nicht auswerten: touchend schliesst die Geste ab
+      root.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) { st = null; return; }
+        start(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      root.addEventListener("touchend", (e) => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); }, { passive: true });
+      root.addEventListener("touchcancel", () => (st = null), { passive: true });
     }
 
     _click(e) {
@@ -3188,16 +3159,21 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         case "shoplist": this._shopList = el.dataset.id; lsSet("fp-shop", this._shopList); this._render(); break;
         case "shopdone": {
           const uid = el.dataset.uid;
+          const list = this._shopList;
           el.closest("li").classList.add("going");
-          h.callService("todo", "update_item", { item: uid, status: "completed" }, { entity_id: this._shopList }).then(() => this._loadTodo(this._shopList));
+          // Bei einem Fehler Meldung zeigen und neu laden, sonst bleibt der Artikel halb ausgeblendet
+          h.callService("todo", "update_item", { item: uid, status: "completed" }, { entity_id: list })
+            .catch((err) => { console.warn("Familienplaner: Einkauf", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); })
+            .then(() => this._loadTodo(list));
           break;
         }
         case "addshop": this._openText({ title: "Auf die Einkaufsliste", placeholder: "z. B. Milch", repeat: true,
           save: (v) => h.callService("todo", "add_item", { item: v }, { entity_id: this._shopList }).then(() => this._loadTodo(this._shopList)) }); break;
         case "chore": {
           const id = el.dataset.id, done = el.dataset.done === "1", st = el.dataset.st;
-          h.callService("todo", "update_item", { item: el.dataset.uid, status: done ? "needs_action" : "completed" }, { entity_id: id }).then(() => this._loadTodo(id));
-          if (st) h.callService("counter", done ? "decrement" : "increment", { entity_id: st });
+          const fail = (err) => { console.warn("Familienplaner: Aufgaben", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); };
+          h.callService("todo", "update_item", { item: el.dataset.uid, status: done ? "needs_action" : "completed" }, { entity_id: id }).catch(fail).then(() => this._loadTodo(id));
+          if (st) h.callService("counter", done ? "decrement" : "increment", { entity_id: st }).catch(fail);
           if (!done) this._celebrate(el);
           break;
         }
@@ -3218,7 +3194,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           break;
         }
         case "setup": this._runSetup(); break;
-        case "bilder": this._openBilderListe(); break;
         case "einstellungen": this._openSettings(); break;
         case "bdparty": { const { members } = this._bdayToday(); if (members.length) this._bdayParty(members[0].p, members[0].b); break; }
         case "addperson": this._openPerson(null); break;
@@ -3321,7 +3296,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         const last = addDays(e.end, -1);
         when = sameDay(e.start, last) ? `${WDL[e.start.getDay()]}, ${e.start.getDate()}. ${MO[e.start.getMonth()]}, ganztags` : `${e.start.getDate()}. ${MOS[e.start.getMonth()]} – ${last.getDate()}. ${MOS[last.getMonth()]}, ganztags`;
       } else when = `${WDL[e.start.getDay()]}, ${e.start.getDate()}. ${MO[e.start.getMonth()]}, ${hm(e.start)}–${hm(e.end)}`;
-      this._mh = { bild: () => this._openBild(e) };
+      this._mh = {};
       this._modal(`
         <div class="dlg-h" style="--c:${who?.farbe}"><span class="bar"></span><h2>${esc(e.title)}</h2></div>
         <div class="dlg-b">
@@ -3330,7 +3305,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           <p class="row"><ha-icon icon="mdi:calendar-account"></ha-icon>${esc(who?.name || "")} · ${esc(calName)}</p>
           ${e.description ? `<p class="desc">${esc(e.description).replace(/\n/g, "<br>")}</p>` : ""}
         </div>
-        <div class="dlg-f"><button class="btn ghost" data-m="bild">${this._bildFor(e.title) ? "Bild ändern" : "Bild zuweisen"}</button><span class="hint">Termine werden in Google Kalender bearbeitet.</span><button class="btn" data-m="close">Schliessen</button></div>`);
+        <div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">Schliessen</button></div>`);
     }
 
     // ---------- Essen: Vorlieben und Vorschläge ----------
@@ -3344,7 +3319,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       });
       return { fav, no };
     }
-    _noItem(title) { return (this._todos[this._bildListe()] || []).find((i) => i.summary === `Essen ✗ ${title}`); }
     async _toggleMealPref(kind, title) {
       const h = this._hass, liste = this._bildListe();
       if (!liste || !title) return;
@@ -3475,13 +3449,13 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !multiline) this._mh.save(); });
     }
 
-    // Ämtli hinzufügen: «Jeden Tag» (wird jede Nacht wieder offen) oder «Nur einmal» (wird nach dem Abhaken in der Nacht gelöscht)
+    // Aufgabe hinzufügen: «Jeden Tag» (wird jede Nacht wieder offen) oder «Nur einmal» (wird nach dem Abhaken in der Nacht gelöscht)
     _openChoreAdd(id) {
       const h = this._hass;
       let einmal = false;
       const segHtml = () => `<div class="seg big">${[[false, "🔁 Jeden Tag"], [true, "1× Nur einmal"]].map(([v, t]) => `<button class="${einmal === v ? "on" : ""}" data-m="art" data-v="${v ? 1 : 0}">${t}</button>`).join("")}</div>`;
       this._mh = {
-        art: (el) => { einmal = el.dataset.v === "1"; this.shadowRoot.querySelector("#fp-art").innerHTML = segHtml(); this.shadowRoot.querySelector("#fp-arthint").textContent = einmal ? "Nach dem Abhaken verschwindet die Aufgabe in der Nacht." : "Jede Nacht wird das Ämtli wieder offen."; },
+        art: (el) => { einmal = el.dataset.v === "1"; this.shadowRoot.querySelector("#fp-art").innerHTML = segHtml(); this.shadowRoot.querySelector("#fp-arthint").textContent = einmal ? "Nach dem Abhaken verschwindet die Aufgabe in der Nacht." : "Jede Nacht wird die Aufgabe wieder offen."; },
         save: async () => {
           const inp = this.shadowRoot.querySelector("#fp-in");
           const v = inp.value.trim();
@@ -3491,9 +3465,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           inp.value = ""; inp.focus(); this._flash(`«${v}» hinzugefügt`);
         },
       };
-      this._modal(`<div class="dlg-h"><h2>Neues Ämtli</h2></div>
+      this._modal(`<div class="dlg-h"><h2>Neue Aufgabe</h2></div>
         <div class="dlg-b"><input id="fp-in" type="text" maxlength="255" autofocus placeholder="z. B. Tisch decken" enterkeyhint="done">
-          <div id="fp-art" style="margin-top:12px">${segHtml()}</div><p class="hint2" id="fp-arthint">Jede Nacht wird das Ämtli wieder offen.</p><div class="flash"></div></div>
+          <div id="fp-art" style="margin-top:12px">${segHtml()}</div><p class="hint2" id="fp-arthint">Jede Nacht wird die Aufgabe wieder offen.</p><div class="flash"></div></div>
         <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">Fertig</button><button class="btn" data-m="save">Hinzufügen</button></div>`);
       this.shadowRoot.querySelector("#fp-in").addEventListener("keydown", (e) => { if (e.key === "Enter") this._mh.save(); });
     }
@@ -3524,167 +3498,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
           <input id="fp-d" type="date" value="${ymd(addDays(new Date(), 14))}">
         </div>
         <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">Abbrechen</button><button class="btn" data-m="save">Hinzufügen</button></div>`);
-    }
-
-    _openBild(ev) { this._openBildKey(ev.title, null); }
-    _bilderItems() {
-      const custom = this._customBilder();
-      const items = THEMEN.map((t) => {
-        const first = t.keys.split("|")[0];
-        const key = /^[a-zäöü ]+$/i.test(first) ? first : t.name;
-        const c = custom.find((m) => t.re.test(m.key) || m.key.toLowerCase() === key.toLowerCase());
-        return { name: t.name, keys: t.keys.replace(/\\[bs]|\\\.|\?/g, "").split("|").slice(0, 4).join(", "), val: c ? c.val : "url:" + t.url, key, changed: !!c };
-      });
-      custom.filter((m) => !THEMEN.some((t) => t.re.test(m.key))).forEach((m) => items.push({ name: m.key, keys: m.key, val: m.val, key: m.key, changed: true }));
-      return items;
-    }
-    _openBilderListe() {
-      const items = this._bilderItems();
-      this._mh = { open: (el) => { const it = items[+el.dataset.i]; this._openBildKey(it.name, it.key); }, neu: () => this._openBildKey("Neues Thema", "") };
-      this._modal(`
-        <div class="dlg-h"><ha-icon icon="mdi:image-multiple-outline"></ha-icon><h2>Bilder zu Terminen</h2></div>
-        <div class="dlg-b"><p class="hint2">Ein Termin bekommt das Bild des ersten Themas, dessen Stichwort im Titel vorkommt. Antippen, um ein Bild zu ändern.</p>
-          <div class="blist">${items.map((it, i) => `<button class="bitem" data-m="open" data-i="${i}">${this._bildHtml(it.val, "bthumb")}<span class="bt"><b>${esc(it.name)}</b><span>${esc(it.keys)}</span></span>${it.changed ? `<span class="bchg">geändert</span>` : ""}</button>`).join("")}</div>
-        </div>
-        <div class="dlg-f"><button class="btn ghost" data-m="neu">+ Neues Thema</button><span class="sp"></span><button class="btn" data-m="close">Fertig</button></div>`);
-      this.shadowRoot.querySelector("#modal .dlg").classList.add("wide");
-    }
-    // Suchwort aus dem Termintitel: ohne Namen der Familie, Uhrzeiten, «@Ort», Klammern und Zahlen
-    _suchwort(t) {
-      let q = String(t || "").replace(/\(.*?\)/g, " ").replace(/@.*$/, " ").replace(/\d{1,2}[.:]\d{2}/g, " ").replace(/\d+/g, " ");
-      this._config.personen.forEach((p) => { q = q.replace(new RegExp(`(^|\\s)${p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$|[,:.!-])`, "gi"), " "); });
-      return q.replace(/[|,:;!?–-]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ");
-    }
-    _bildSucheCfg() {
-      const it = (this._todos[this._bildListe()] || []).find((i) => i.summary === "Bildsuche-Einstellungen");
-      let d = {};
-      try { d = JSON.parse(it?.description || "{}") || {}; } catch (e) { d = {}; }
-      return { unsplash: d.unsplash || "", uid: it?.uid };
-    }
-    async _bildSuche(q) {
-      const key = this._bildSucheCfg().unsplash;
-      if (key) {
-        const r = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=12&orientation=squarish&content_filter=high&lang=de&client_id=${encodeURIComponent(key)}`);
-        if (!r.ok) throw new Error(r.status === 401 ? "Unsplash-Schlüssel ungültig" : `Unsplash ${r.status}`);
-        const j = await r.json();
-        return (j.results || []).map((x) => ({ thumb: x.urls.thumb, full: x.urls.small, titel: x.alt_description || x.description || "", quelle: "Unsplash" }));
-      }
-      const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=${encodeURIComponent(q + " filetype:bitmap filew:>500")}&prop=imageinfo&iiprop=url|mime&iiurlwidth=400`;
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`Wikimedia ${r.status}`);
-      const j = await r.json();
-      return Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index)
-        .filter((x) => /jpe?g|png|webp/.test(x.imageinfo?.[0]?.mime || "") && !/logo|map|karte|plan|wappen|coat of arms|diagram|signature/i.test(x.title))
-        .slice(0, 12).map((x) => ({ thumb: x.imageinfo[0].thumburl, full: x.imageinfo[0].thumburl, titel: x.title.replace(/^File:|\.\w+$/g, ""), quelle: "Wikimedia Commons" }));
-    }
-    async _saveBildSucheCfg(patch) {
-      const h = this._hass, liste = this._bildListe();
-      if (!liste) return;
-      const cur = this._bildSucheCfg();
-      const description = JSON.stringify({ unsplash: cur.unsplash, ...patch });
-      if (cur.uid) await h.callService("todo", "update_item", { item: cur.uid, description }, { entity_id: liste });
-      else await h.callService("todo", "add_item", { item: "Bildsuche-Einstellungen", description }, { entity_id: liste });
-      await this._loadTodo(liste);
-    }
-
-    _openBildKey(title, fixedKey) {
-      const ev = { title };
-      const h = this._hass;
-      const liste = this._bildListe();
-      if (!liste) { this._mh = {}; this._modal(`<div class="dlg-h"><h2>Bild für Termine</h2></div><div class="dlg-b"><p>Dafür braucht es die Liste «${esc(this._config.bilderliste)}». Oben auf «Jetzt anlegen» tippen.</p></div><div class="dlg-f"><span class="sp"></span><button class="btn" data-m="close">OK</button></div>`); return; }
-      const t = ev.title.toLowerCase();
-      const cur = this._customBilder().find((m) => t.includes(m.key.toLowerCase()));
-      const def = this._themaFor(ev.title);
-      let wahl = cur ? cur.val : def ? "url:" + def.url : "";
-      const keyDefault = fixedKey === "" ? "" : fixedKey || (cur ? cur.key : ev.title.replace(/\s*\(.*?\)\s*/g, " ").trim());
-      const prev = () => { const el = this.shadowRoot.querySelector("#fp-prev"); if (el) el.innerHTML = wahl ? this._bildHtml(wahl, "bigpic") : `<span class="bigpic empty">?</span>`; };
-      const save = async (val) => {
-        const key = this.shadowRoot.querySelector("#fp-in").value.trim();
-        if (!key) return;
-        const same = this._customBilder().find((m) => m.key.toLowerCase() === key.toLowerCase());
-        if (same) await h.callService("todo", "update_item", { item: same.uid, description: val }, { entity_id: liste });
-        else await h.callService("todo", "add_item", { item: key, description: val }, { entity_id: liste });
-        await this._loadTodo(liste);
-        this._modal("");
-      };
-      let webWahl = "";
-      const suchen = async () => {
-        const q = this.shadowRoot.querySelector("#fp-wq")?.value.trim();
-        const box = this.shadowRoot.querySelector("#fp-wt");
-        if (!q || !box) return;
-        box.innerHTML = `<p class="hint2">Suche «${esc(q)}» …</p>`;
-        try {
-          const list = await this._bildSuche(q);
-          if (!this.shadowRoot.querySelector("#fp-wt")) return;
-          box.innerHTML = list.length ? list.map((x) => `<button data-m="wpick" data-v="${esc(x.full)}" title="${esc(x.titel)}"><img src="${esc(x.thumb)}" alt="" loading="lazy"></button>`).join("") + `<p class="hint2 quelle">Fotos: ${esc(list[0].quelle)}</p>`
-            : `<p class="hint2">Nichts gefunden. Ein anderes Wort probieren, z. B. allgemeiner («Turnen» statt «Kinderturnen Halle 2»).</p>`;
-        } catch (err) { box.innerHTML = `<p class="hint2">Suche hat nicht geklappt: ${esc(err.message || err)}</p>`; }
-      };
-      const themen = [
-        ...THEMEN.map((t) => { const c = this._customBilder().find((m) => t.re.test(m.key)); return { name: t.name, val: c ? c.val : "url:" + t.url }; }),
-        ...this._customBilder().filter((m) => !THEMEN.some((t) => t.re.test(m.key))).map((m) => ({ name: m.key, val: m.val })),
-      ];
-      this._mh = {
-        pick: (el) => { wahl = el.dataset.v; prev(); this.shadowRoot.querySelectorAll(".emo button, .thm button").forEach((b) => b.classList.toggle("on", b === el)); },
-        thema: (el) => { wahl = themen[+el.dataset.i].val; prev(); this.shadowRoot.querySelectorAll(".emo button, .thm button").forEach((b) => b.classList.toggle("on", b === el)); },
-        foto: () => this.shadowRoot.querySelector("#fp-file").click(),
-        wsuche: () => suchen(),
-        wpick: (el) => { wahl = "url:" + el.dataset.v; webWahl = el.dataset.v; prev(); this.shadowRoot.querySelectorAll(".emo button, .thm button, .webtreffer button").forEach((b) => b.classList.toggle("on", b === el)); },
-        save: async () => {
-          if (!wahl) return;
-          // Foto aus dem Web: einmal in Home Assistant ablegen, damit es lokal und dauerhaft verfügbar ist
-          if (webWahl && wahl === "url:" + webWahl) {
-            this._flash("Foto wird übernommen …");
-            try {
-              const r = await fetch(webWahl, { mode: "cors" });
-              if (!r.ok) throw new Error(`HTTP ${r.status}`);
-              const blob = await this._squareJpeg(await r.blob(), 400);
-              const fd = new FormData();
-              fd.append("file", blob, "termin.jpg");
-              const res = await h.fetchWithAuth("/api/image/upload", { method: "POST", body: fd });
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              wahl = `img:${(await res.json()).id}`;
-            } catch (err) { /* sonst als Link speichern */ }
-          }
-          save(wahl);
-        },
-        del: async () => { await h.callService("todo", "remove_item", { item: cur.uid }, { entity_id: liste }); await this._loadTodo(liste); this._modal(""); },
-      };
-      this._modal(`
-        <div class="dlg-h"><h2>Bild für «${esc(ev.title)}»</h2></div>
-        <div class="dlg-b">
-          <div class="bildtop"><div id="fp-prev"></div>
-            <label class="kw">Gilt für alle Termine mit<input id="fp-in" type="text" value="${esc(keyDefault)}"></label></div>
-          <div class="sect">🔍 Im Web suchen</div>
-          <div class="websuche"><input id="fp-wq" type="search" value="${esc(this._suchwort(keyDefault || ev.title))}" placeholder="z. B. Kindergarten, Schwimmen" enterkeyhint="search"><button class="btn" data-m="wsuche">Suchen</button></div>
-          <div class="webtreffer" id="fp-wt"></div>
-          <div class="sect">Bestehendes Thema wählen</div>
-          <div class="thm">${themen.map((t, i) => `<button data-m="thema" data-i="${i}" class="${t.val === wahl ? "on" : ""}">${this._bildHtml(t.val, "thpic")}<span>${esc(t.name)}</span></button>`).join("")}</div>
-          <div class="sect">Oder ein Emoji</div>
-          <div class="emo">${EMOJI_WAHL.map((e) => `<button data-m="pick" data-v="${e}" class="${e === wahl ? "on" : ""}">${e}</button>`).join("")}</div>
-          <label class="kw">Oder Bild-Adresse aus dem Internet einfügen<input id="fp-url" type="url" placeholder="https://…" value="${esc(wahl.startsWith("url:") && !def ? wahl.slice(4) : "")}"></label>
-          <input id="fp-file" type="file" accept="image/*" hidden>
-          <div class="flash"></div>
-        </div>
-        <div class="dlg-f">${cur ? `<button class="btn ghost" data-m="del">Standard</button>` : ""}<button class="btn ghost" data-m="foto">Eigenes Foto …</button><span class="sp"></span><button class="btn ghost" data-m="close">Abbrechen</button><button class="btn" data-m="save">Speichern</button></div>`);
-      prev();
-      this.shadowRoot.querySelector("#fp-wq").addEventListener("keydown", (e4) => { if (e4.key === "Enter") suchen(); });
-      if (!cur && !def) suchen();
-      this.shadowRoot.querySelector("#fp-url").addEventListener("input", (e3) => { const v = e3.target.value.trim(); if (/^https?:\/\//.test(v)) { wahl = "url:" + v; prev(); } });
-      this.shadowRoot.querySelector("#fp-file").addEventListener("change", async (e2) => {
-        const f = e2.target.files[0];
-        if (!f) return;
-        this._flash("Lade hoch …");
-        try {
-          const blob = await this._squareJpeg(f, 400);
-          const fd = new FormData();
-          fd.append("file", blob, "termin.jpg");
-          const res = await h.fetchWithAuth("/api/image/upload", { method: "POST", body: fd });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const j = await res.json();
-          wahl = `img:${j.id}`; prev(); this._flash("Foto bereit, jetzt speichern.");
-        } catch (err) { this._flash(`Hochladen fehlgeschlagen: ${err.message || err}`); }
-      });
     }
 
     _openPhoto(p) {
@@ -3816,23 +3629,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         } catch (err) { this._flash(`Speichern fehlgeschlagen: ${err.message || err}`); }
       };
     }
-
-    _squareJpeg(file, size) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const im = new Image();
-        im.onload = () => {
-          const s = Math.min(im.naturalWidth, im.naturalHeight);
-          const cv = document.createElement("canvas");
-          cv.width = cv.height = size;
-          cv.getContext("2d").drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, size, size);
-          URL.revokeObjectURL(url);
-          cv.toBlob((b) => (b ? resolve(b) : reject(new Error("Bild konnte nicht gelesen werden"))), "image/jpeg", 0.88);
-        };
-        im.onerror = () => reject(new Error("Bild konnte nicht gelesen werden"));
-        im.src = url;
-      });
-    }
   }
 
   // ---------- Gestaltung ----------
@@ -3841,7 +3637,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .fp, .fp-modal {
     --bg:#f3f5f8; --paper:#ffffff; --ink:#18212d; --ink2:#5b6676; --ink3:#97a1ae; --line:#e3e7ed; --soft:#eef1f5;
     --today:#fff6cc; --todayline:#f2c200; --ferien:#e9f6ef; --accent:#18212d;
-    --f-ui:'Figtree', system-ui, -apple-system, sans-serif; --f-disp:'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+    --f-ui:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; --f-disp:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif;
     font-family:var(--f-ui); color:var(--ink);
   }
   .fp.dark, .fp-modal.dark {
@@ -3862,7 +3658,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .seg { display:inline-flex; background:var(--soft); border-radius:12px; padding:3px; }
   .seg button { padding:8px 14px; border-radius:9px; font-weight:600; font-size:14px; color:var(--ink2); }
   .seg button.on { background:var(--paper); color:var(--ink); box-shadow:0 1px 2px rgba(20,30,45,.12); }
-  .pager { display:inline-flex; align-items:center; gap:2px; }
+  .pager { display:inline-flex; align-items:center; gap:6px; }
+  .pager .arr { width:40px; height:36px; padding:0; border-radius:10px; border:1px solid var(--line); font-size:24px; font-weight:600; line-height:1; color:var(--ink); display:inline-grid; place-items:center; }
+  .pager .arr:disabled { opacity:.3; }
+  .pager .arr:active:not(:disabled) { transform:scale(.94); }
   .ib { width:38px; height:38px; display:inline-grid; place-items:center; border-radius:10px; }
   .ib:active, .today:active { background:var(--soft); }
   .ib ha-icon { --mdc-icon-size:24px; }
@@ -4057,53 +3856,24 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .ev.ad { background:var(--c); color:#fff; box-shadow:none; }
   .ev .mi { --mdc-icon-size:14px; opacity:.8; margin-left:auto; }
   .ev:active { filter:brightness(.95); }
-  .ev.bg, .tev.bg { position:relative; overflow:hidden; isolation:isolate; }
-  .ev.bg { min-height:62px; align-items:flex-start; padding:7px 9px; }
-  .ev.bg .txt, .tev.bg .tt, .tev.bg .tm { position:relative; z-index:2; }
-  .ev.bg:not(.ad)::before, .tev.bg::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c); z-index:3; }
-  .bgemo { position:absolute; right:-8%; top:50%; transform:translateY(-50%) rotate(-10deg); font-size:96px; line-height:1; opacity:.42; z-index:1; pointer-events:none; filter:blur(.6px) saturate(1.15); }
-  .ev.ad .bgemo { opacity:.5; }
-  /* Bild: rechts scharf, nach links unscharf und in die Personenfarbe übergehend */
-  .bgimg, .bgblur { position:absolute; background-size:cover; background-position:center right; pointer-events:none; }
-  .bgimg { inset:0; z-index:0; }
-  .bgblur { inset:-10px; z-index:0; filter:blur(5px) saturate(1.05);
-    -webkit-mask-image:linear-gradient(90deg, #000 0%, #000 calc(10px + 30%), transparent calc(10px + 75%)); mask-image:linear-gradient(90deg, #000 0%, #000 calc(10px + 30%), transparent calc(10px + 75%)); }
-  .bgtint { position:absolute; inset:0; z-index:1; pointer-events:none;
-    background:linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, var(--paper)) 0%, color-mix(in srgb, var(--c) 22%, var(--paper) 88%) 30%, color-mix(in srgb, var(--c) 18%, transparent 75%) 62%, transparent 92%); }
-  .ev.ad .bgtint { background:linear-gradient(90deg, var(--c) 0%, color-mix(in srgb, var(--c) 90%, transparent) 30%, color-mix(in srgb, var(--c) 35%, transparent) 65%, transparent 92%); }
-  .ev.bgphoto .tt, .tev.bgphoto .tt { text-shadow:0 0 6px color-mix(in srgb, var(--paper) 80%, transparent); }
-  .ev.ad.bgphoto .tt { text-shadow:0 1px 4px rgba(0,0,0,.35); }
-  .tev.bg .bgemo { font-size:110px; }
-  /* Tagesansicht: Termine mit Bild bleiben absolut positioniert (sonst rutschen sie im Raster nach unten) */
-  .tcol > .tev.bg { position:absolute; }
   .ev .pic { flex:none; width:40px; height:40px; border-radius:10px; background:var(--paper); display:grid; place-items:center; font-size:28px; line-height:1; overflow:hidden; }
   .ev.ad .pic { background:rgba(255,255,255,.9); }
   .ev .pic img, .tpic img, .mpic img, .bigpic img { width:100%; height:100%; object-fit:cover; display:block; }
   .ev .txt { display:flex; flex-direction:column; min-width:0; flex:1 1 auto; width:100%; }
-  .ev.bg .tt { padding-right:18px; }
   .tpic { width:30px; height:30px; border-radius:8px; background:var(--paper); display:grid; place-items:center; font-size:22px; overflow:hidden; margin-bottom:2px; flex:none; }
   .mpic { display:inline-grid; place-items:center; width:15px; height:15px; margin-right:3px; vertical-align:-2px; font-size:12px; overflow:hidden; border-radius:3px; }
   .dlg.wide { width:min(760px, calc(100vw - 32px)); }
   .hint2 { margin:0; color:var(--ink2); font-size:14px; }
   .blist { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; }
   .bitem { display:flex; align-items:center; gap:10px; padding:6px; border-radius:12px; background:var(--soft); position:relative; }
-  .bthumb { width:72px; height:46px; border-radius:8px; overflow:hidden; flex:none; display:grid; place-items:center; font-size:30px; background:var(--paper); }
-  .bthumb img { width:100%; height:100%; object-fit:cover; display:block; }
   .bt { display:flex; flex-direction:column; min-width:0; font-size:13px; }
   .bt b { font-size:14px; }
   .bt span { color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bchg { position:absolute; top:4px; right:6px; font-size:10px; font-weight:700; background:var(--todayline); color:#2a2100; padding:1px 5px; border-radius:5px; }
   .bildtop { display:flex; gap:14px; align-items:center; }
   .bigpic { width:84px; height:84px; border-radius:18px; background:var(--soft); display:grid; place-items:center; font-size:56px; overflow:hidden; flex:none; }
   .bigpic.empty { color:var(--ink3); font-size:36px; }
   .kw { flex:1; display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--ink2); }
   .sect { font-size:13px; color:var(--ink2); margin-top:4px; }
-  .thm { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:6px; max-height:236px; overflow:auto; padding:2px; grid-auto-rows:max-content; }
-  .thm button { display:flex; flex-direction:column; border-radius:10px; overflow:hidden; background:var(--soft); text-align:left; }
-  .thm button.on { box-shadow:0 0 0 3px var(--accent); }
-  .thpic { flex:none; display:grid; place-items:center; height:58px; font-size:30px; background:var(--paper); overflow:hidden; }
-  .thpic img { width:100%; height:100%; object-fit:cover; display:block; }
-  .thm span:last-child { font-size:12px; font-weight:600; padding:4px 6px 5px; line-height:1.15; }
   .emo { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; }
   .emo button { font-size:24px; aspect-ratio:1; display:grid; place-items:center; border-radius:12px; background:var(--soft); text-align:center; }
   .emo button.on { box-shadow:inset 0 0 0 3px var(--accent); background:var(--paper); }
@@ -4127,7 +3897,15 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .tcol { position:relative; border-left:1px dashed var(--line); background:repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 60px); }
   .tev { position:absolute; border-radius:8px; padding:4px 7px; background:color-mix(in srgb, var(--c) 16%, var(--paper)); box-shadow:inset 3px 0 0 var(--c); overflow:hidden; display:flex; flex-direction:column; font-size:13px; line-height:1.2; }
   .tev .tt { font-weight:700; }
-  .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* schmale Spalte (Handy): nur die Anfangszeit, statt «11:00–12:00» umzubrechen und abzuschneiden */
+  .tev { container-type:inline-size; }
+  @container (max-width: 100px) { .tev .tm .bis { display:none; } }
+  /* kurze Termine (bis 40 px): Titel und Uhrzeit in einer Zeile, bei zu wenig Breite nur der Titel */
+  .tev.kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; container-type:inline-size; }
+  .tev.kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .tev.kurz .tm { white-space:nowrap; flex:none; }
+  @container (max-width: 130px) { .tev.kurz .tm { display:none; } }
   .nowline { position:absolute; left:58px; right:10px; height:2px; background:#e03131; pointer-events:none; }
   .nowline::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:#e03131; }
 
@@ -4170,7 +3948,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     background:linear-gradient(315deg, transparent 50%, rgba(0,0,0,.08) 51%, #f2df55 60%, #fbef8a 100%); border-radius:0 0 18px 0; }
   .note .tape { position:absolute; top:-9px; left:50%; width:84px; height:22px; transform:translateX(-50%) rotate(2deg);
     background:rgba(255,255,255,.55); box-shadow:0 1px 2px rgba(0,0,0,.12); backdrop-filter:blur(1px); }
-  .note p { margin:0; font-family:'Caveat', 'Bradley Hand', 'Segoe Print', cursive; font-weight:600; font-size:25px; line-height:1.15;
+  .note p { margin:0; font-family:'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive; font-weight:600; font-size:25px; line-height:1.15;
     white-space:pre-wrap; overflow:hidden; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; }
   .note .ph-empty { opacity:.55; font-size:22px; }
   .note:active { transform:rotate(-1.6deg) scale(.98); }
@@ -4254,7 +4032,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   /* Höhere Terminblöcke */
   .ev { min-height:58px; padding:9px 10px; font-size:15px; flex-direction:column; align-items:flex-start; gap:2px; border-radius:10px; }
   .ev .tm { font-size:13.5px; }
-  .ev.bg { min-height:78px; padding:10px 11px; }
   .pcell { gap:6px; padding:8px 5px; }
   .wrow { min-height:96px; }
   /* Schmal (Handy) */
@@ -4274,8 +4051,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     .ev { font-size:12px; padding:4px 6px; flex-direction:column; gap:0; }
     .ev .tm { font-size:11px; }
     .ev .pic { width:30px; height:30px; font-size:21px; }
-    .ev.bg { min-height:52px; }
-    .bgemo { font-size:64px; }
     .homebtn { width:56px; height:54px; border-radius:16px; } .homebtn ha-icon { --mdc-icon-size:30px; } .homebtn span { font-size:10px; }
   }
   @media (prefers-reduced-motion: reduce) { .burst { display:none; } .av .ring { transition:none; } }
@@ -4290,7 +4065,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   /* Kinder-Ansicht */
   #kid:empty, #party:empty { display:none; }
   .kidview { position:fixed; inset:0; z-index:15; background:var(--bg); color:var(--ink); font-family:var(--f-ui); overflow:auto; animation:pop .18s ease-out;
-    --f-ui:'Figtree', system-ui, -apple-system, sans-serif; --f-disp:'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; --accent:#1d2430;
+    --f-ui:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; --f-disp:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; --accent:#1d2430;
     --bg:#fff9ec; --paper:#ffffff; --ink:#1d2430; --ink2:#5b6676; --ink3:#a0a8b4; --soft:#f4ecd9; --line:#eadfc6; --jarbg:#fff4cf; --jarline:#c9b37a; --jarlid:#b08d4a; }
   .kidview.dark { --bg:#141a22; --paper:#1d2530; --ink:#eef2f6; --ink2:#a9b3c0; --ink3:#6e7887; --soft:#26303d; --line:#2f3a48; --jarbg:#2a2f36; --jarline:#8d7d55; --jarlid:#7a6334; }
   .kwrap { min-height:100%; display:flex; flex-direction:column; padding:20px 24px 28px; gap:18px; }
@@ -4403,9 +4178,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .ppic.round img { width:100%; height:100%; object-fit:cover; }
   /* Nachtmodus */
   #night:empty { display:none; }
-  .night { position:fixed; inset:0; z-index:18; background:#000; color:#7d8794; font-family:'Figtree', system-ui, sans-serif; display:grid; place-items:center; overflow:hidden; cursor:pointer; }
+  .night { position:fixed; inset:0; z-index:18; background:#000; color:#7d8794; font-family:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; display:grid; place-items:center; overflow:hidden; cursor:pointer; }
   .night .nwrap { text-align:center; transition:transform 2s ease; }
-  .night .nclock { font-family:'Bricolage Grotesque', 'Figtree', sans-serif; font-size:min(30vw, 260px); font-weight:700; line-height:1; letter-spacing:-.02em; color:#9aa4b1; }
+  .night .nclock { font-family:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; font-size:min(30vw, 260px); font-weight:700; line-height:1; letter-spacing:-.02em; color:#9aa4b1; }
   .night .ndate { font-size:min(5vw, 36px); margin-top:10px; }
   .night .nnext { font-size:min(4vw, 26px); margin-top:22px; color:#5f6976; display:flex; align-items:center; justify-content:center; gap:8px; }
   .night .nnext ha-icon { --mdc-icon-size:30px; }
@@ -4421,12 +4196,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .once { display:inline-block; padding:0 6px; border-radius:8px; background:var(--soft); color:var(--ink2); font-size:11px; font-weight:700; text-decoration:none; vertical-align:1px; }
   .websuche { display:flex; gap:8px; }
   .websuche input { flex:1; font:inherit; font-size:15px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--paper); color:var(--ink); }
-  .webtreffer { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; margin:8px 0 4px; }
-  .webtreffer button { aspect-ratio:1; border-radius:12px; overflow:hidden; padding:0; background:var(--soft); box-shadow:0 0 0 0 transparent; }
-  .webtreffer button.on { box-shadow:0 0 0 3px var(--accent, #1971c2); }
-  .webtreffer img { width:100%; height:100%; object-fit:cover; display:block; }
-  .webtreffer .hint2 { grid-column:1 / -1; margin:0; }
-  .webtreffer .quelle { font-size:11px; text-align:right; }
   /* Einstellungen */
   .homebtn.wide { width:auto; min-width:100px; padding:0 12px; }
   .seg.big { display:flex; flex-wrap:wrap; gap:4px; border-radius:16px; }
@@ -4558,7 +4327,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .pbox { position:relative; background:#fff; color:#1d2430; border-radius:32px; padding:32px 40px 22px; text-align:center; box-shadow:0 0 0 8px var(--c), 0 30px 80px rgba(0,0,0,.35); animation:boom .5s cubic-bezier(.2,1.6,.4,1); max-width:min(560px, 90vw); }
   @keyframes boom { from { transform:scale(.3); opacity:0; } }
   .ppic { width:220px; height:160px; margin:0 auto 10px; border-radius:24px; overflow:hidden; display:grid; place-items:center; font-size:130px; line-height:1; }
-  .pbox h2 { margin:6px 0 4px; font-family:'Bricolage Grotesque', sans-serif; font-size:40px; }
+  .pbox h2 { margin:6px 0 4px; font-family:Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif; font-size:40px; }
   .pbox p { margin:0 0 8px; font-size:20px; color:#5b6676; }
   .pbox small { color:#97a1ae; }
   /* Eltern-Code */
@@ -4599,7 +4368,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .flash { min-height:18px; font-size:14px; color:var(--ink2); }
   .dlg-f { display:flex; gap:8px; align-items:center; padding:10px 20px 18px; flex-wrap:wrap; }
   .dlg-f .sp { flex:1; }
-  .dlg-f .hint { flex:1; font-size:13px; color:var(--ink3); }
   .farben { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; max-width:420px; margin-top:6px; }
   .farben .lbl { width:100%; text-align:center; font-size:13px; color:var(--ink2); }
   .sw { width:36px; height:36px; border-radius:50%; box-shadow:inset 0 0 0 2px rgba(0,0,0,.08); position:relative; }
@@ -4617,52 +4385,171 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .bigav img, .bigav .ini { width:100%; height:100%; border-radius:50%; border:5px solid var(--paper); object-fit:cover; display:grid; place-items:center; font-family:var(--f-disp); font-size:72px; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 15%, var(--paper)); }
   `;
 
+  // Korrekturen (früher Plus-Module 25-mobil und 27-korrekturen). Stehen nach STYLE und STYLE2,
+  // weil einige Regeln gleich spezifische Regeln davor überschreiben müssen.
+  const STYLE_FIX = `
+  /* Dunkle Vollbild-Ansichten (Essen, Kinderansicht) setzen alle Farben neu, aber nicht --accent:
+     Hauptknöpfe («✨ Woche füllen») waren dunkel auf dunklem Grund. */
+  .kidview.dark { --accent:#eef2f6; }
+  /* Familienband der Woche: die Datumszelle reicht über Band und Personenzeile, das Grid verteilte ihre
+     Höhe auf beide Zeilen. Band nur so hoch wie nötig, Rest an die Personenzeile, Termine nicht strecken. */
+  .wrow:has(> .band) { grid-template-rows:auto 1fr; }
+  .band { align-content:flex-start; align-items:flex-start; }
+  /* Handys (bis 700 px): Knöpfe nur mit Symbol, Wetter ohne Beschreibung, nichts breiter als die Karte
+     (sonst rutschte z. B. auf einem Pixel 9 die ganze Karte seitlich). */
+  @media (max-width: 700px) {
+    .fp { max-width:100%; overflow-x:hidden; }
+    .hd { min-width:0; }
+    .hd > * { min-width:0; }
+    .wx { gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
+    .wxbox { gap:6px; margin-right:0; }
+    .wxt .cond { display:none; }
+    .homebtn, .homebtn.wide { width:46px; min-width:46px; height:46px; padding:0; border-radius:14px; flex:none; }
+    .homebtn span { display:none; }
+    .homebtn ha-icon { --mdc-icon-size:26px; }
+    .wx .homebtn + .homebtn { margin-left:0; }
+    /* Langes Datum und zweistellige Temperatur: Wetter zuerst, Datum bricht um. */
+    .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
+    :host([kompakt]) .when .al { white-space:normal; }
+    /* Navigation: Zeile 1 Zeitraum + Blättern, Zeile 2 Tag/Woche/Monat in voller Breite. */
+    .hoch .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"range pager" "seg seg"; gap:10px 10px; align-items:center; }
+    .hoch .nav .range { grid-area:range; }
+    .hoch .nav .pager { grid-area:pager; }
+    .hoch .nav .seg { grid-area:seg; display:flex; }
+    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
+    /* Termine in schmalen Personenspalten: lange Wörter umbrechen statt in den Nachbartermin zu laufen. */
+    .ev { overflow:hidden; }
+    .ev .tt, .ev .txt, .tev .tt { max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
+    /* Kacheln unter dem Kalender untereinander (überschreibt «.hoch .side.tileonly» aus STYLE2). */
+    .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
+    /* Datumsspalte: leeres «Essen planen» nur als Symbol */
+    .dcell .meal.empty span { display:none; }
+    /* Datumsspalte (rund 76 px breit): Symbol über dem Gericht und Silbentrennung statt Umbruch mitten
+       im Wort («Pizz|a»). Sehr lange Wörter werden nach drei Zeilen abgeschnitten. */
+    .wrow .dcell { padding:8px 4px 8px 8px; }
+    .dcell .meal { flex-direction:column; gap:1px; padding:2px 4px; margin-left:-4px; font-size:12px; }
+    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:3; }
+    /* Termine der Woche: weniger Innenabstand und etwas kleinere Schrift, damit ganze Silben passen
+       («Schwimm-kurs» statt «Schwim|mkurs»). */
+    .wrow .ev { padding:6px 5px 6px 7px; font-size:12.5px; }
+    /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
+    :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
+    /* Senkrecht scrollen: «overscroll-behavior:contain» passt zum Wandtablet, auf Handys ist die Karte
+       so hoch wie ihr Inhalt und die Scrollgeste kam nie bei der Seite an. */
+    .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
+  }
+  /* Avatar-Kreise: Ring und Scheibe aus einem Element (Scheibe + Schatten-Ring), sonst runden beide bei
+     krummer Pixeldichte (Pixel 9: 2,625) unterschiedlich und der Ring wirkt oval. Die Scheibe liegt
+     absolut im Ring, damit grosse Android-Schrift sie nicht streckt. */
+  .av .ring { position:relative; padding:0; background:transparent !important; }
+  .av .ring > img, .av .ring > .ini { position:absolute; inset:3px; width:auto; height:auto; line-height:1; overflow:hidden; box-shadow:0 0 0 3px var(--c); }
+  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
+  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
+  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
+  /* Sternenweg: «Belohnung wählen» bei schmalem Brett rechtsbündig am Geschenk, lange Texte brechen um. */
+  @container (max-width: 640px) {
+    .wpt { left:auto; right:0; transform:none; text-align:right; white-space:normal; width:max-content; max-width:46cqw; }
+  }
+  @media (max-width: 380px) {
+    .wxbox { display:none; }
+  }  /* Einkauf mit änderbaren Details: Abhaken (Kästchen) und Bearbeiten (Stift) nebeneinander */
+  .shop .fpp-shop-row { display:flex; align-items:stretch; border-bottom:1px solid var(--soft); }
+  .shop .items .fpp-shop-row button { border-bottom:0; min-height:44px; }
+  .shop .fpp-shop-row [data-act="shopdone"] { width:44px; flex:none; justify-content:center; padding:0; }
+  .shop .fpp-shop-row [data-act="fpp-shop-edit"] { flex:1; min-width:0; text-align:left; gap:8px; padding:6px 2px; }
+  .shop .fpp-shop-row .tt, .shop .fpp-shop-row .sub { min-width:0; overflow-wrap:anywhere; }
+  .shop .fpp-shop-row .sub { text-align:right; }
+  .shop .fpp-shop-row .shop-pencil { flex:none; color:var(--ink3); --mdc-icon-size:17px; margin-left:auto; }
+  .shop .fpp-shop-row .sub + .shop-pencil { margin-left:0; }
+  .shop .fpp-shop-row button:focus-visible { outline:2px solid var(--ink2); outline-offset:-2px; border-radius:8px; }
+  @media (hover:hover) { .shop .fpp-shop-row button:hover { background:var(--soft); border-radius:8px; } }
+  `;
+
+  // «kompakt: true» in der Karten-Konfiguration: alles über das Attribut am Karten-Element, ohne die Option
+  // bleibt die Darstellung unverändert. Der Abfall-Hinweis steht dann als kleines Schild unter dem Datum (_header).
+  const STYLE_KOMPAKT = `
+  /* Kopfzeile: kleinere Uhr, Wetter ohne Heute/Morgen-Details (stehen ohnehin an jedem Tag), flachere Knöpfe */
+  :host([kompakt]) .hd { padding:10px 20px 6px; gap:12px; }
+  :host([kompakt]) .clock { font-size:34px; }
+  :host([kompakt]) .date { font-size:14px; margin-top:2px; }
+  :host([kompakt]) .range { font-size:17px; min-width:0; }
+  :host([kompakt]) .wxi { --mdc-icon-size:40px; }
+  :host([kompakt]) .wxt .t { font-size:34px; }
+  :host([kompakt]) .wxt .cond { font-size:12px; }
+  :host([kompakt]) .wxd { display:none; }
+  :host([kompakt]) .homebtn { width:auto; min-width:56px; height:52px; padding:0 10px; border-radius:16px; gap:3px; }
+  :host([kompakt]) .homebtn ha-icon { --mdc-icon-size:24px; }
+  :host([kompakt]) .homebtn span { font-size:11px; }
+
+  /* Abfall-Hinweis als kleines Schild unter dem Datum */
+  :host([kompakt]) .when .alerts { padding:6px 0 0; gap:6px; }
+  :host([kompakt]) .when .al { font-size:13px; padding:3px 10px 3px 8px; gap:5px; border-radius:999px; box-shadow:none; white-space:nowrap; }
+  :host([kompakt]) .when .al > ha-icon, :host([kompakt]) .when .al .abt ha-icon { --mdc-icon-size:16px; }
+  :host([kompakt]) .when .al .abt { margin-left:0; gap:3px; }
+
+  /* Termine einzeilig: «15:00 Kino» */
+  :host([kompakt]) .ev { flex-direction:row; align-items:center; gap:6px; min-height:0; padding:6px 10px; font-size:14px; }
+  :host([kompakt]) .ev .tm { font-size:12.5px; }
+  :host([kompakt]) .ev .tt { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  :host([kompakt]) .ev .txt { flex-direction:row; align-items:center; gap:6px; }
+  :host([kompakt]) .ev .pic { width:22px; height:22px; font-size:15px; border-radius:6px; }
+  :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
+  :host([kompakt]) .band { padding:5px 6px 0; }
+  :host([kompakt]) .wrow { min-height:56px; }
+  /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
+  @media (max-width: 700px) {
+    :host([kompakt]) .ev { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
+    :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
+    :host([kompakt]) .ev .tm { font-size:11px; }
+    :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  }
+  `;
+
   customElements.define("familienplaner-card", FamilienplanerCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner", description: "Wochenplan der Familie mit Essen, Einkauf und Ämtli / Family week planner with meals, shopping and chores" });
-  console.info(`%c FAMILIENPLANER %c ${VERSION} `, "background:#18212d;color:#fff;border-radius:4px 0 0 4px;padding:2px 4px", "background:#f2c200;color:#18212d;border-radius:0 4px 4px 0;padding:2px 4px");
+  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner Plus", description: "Wochenplan der Familie mit Essen, Einkauf und Aufgaben / Family week planner with meals, shopping and chores" });
 })();
 // ---- src/00-core.js ----
 // Familienplaner Plus – Kern der Erweiterungen.
-// Die Upstream-Karte bleibt unverändert; Erweiterungen hängen sich an ihre Klasse.
-// Jede Methode, die wir überschreiben, muss in UPSTREAM_CONTRACT stehen – der Vertragstest
-// (tests/contract.test.mjs) schlägt fehl, wenn upstream sie umbenennt oder entfernt.
+// Erweiterungen hängen sich an die Klasse der Basis-Karte (dist/familienplaner-card.js).
+// Jede Methode der Basis, die wir überschreiben oder aufrufen, muss in BASE_CONTRACT stehen – der Vertragstest
+// (tests/contract.test.mjs) schlägt fehl, wenn die Basis sie umbenennt oder entfernt.
 (() => {
-  const meta = globalThis.__FP_PLUS_META__ || { version: "dev", upstream: "?" };
+  const meta = globalThis.__FP_PLUS_META__ || { version: "dev", base: "?" };
   const TAG = "familienplaner-card";
 
-  // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_getCal", "_calWindow", "_customBilder", "_bildListe", "_watchIds"];
+  // Methoden der Basis, auf die sich die Erweiterungen verlassen
+  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
-    console.error("Familienplaner Plus: Upstream-Karte nicht gefunden – Erweiterungen inaktiv.");
+    console.error("Familienplaner Plus: Basis-Karte nicht gefunden – Erweiterungen inaktiv.");
     return;
   }
   if (Card.prototype.__fpPlus) return; // bereits erweitert (Datei doppelt geladen)
 
-  const missing = UPSTREAM_CONTRACT.filter((m) => typeof Card.prototype[m] !== "function");
+  const missing = BASE_CONTRACT.filter((m) => typeof Card.prototype[m] !== "function");
   const ok = missing.length === 0;
-  if (!ok) console.error("Familienplaner Plus: Upstream-Methoden fehlen, Erweiterungen inaktiv:", missing.join(", "));
+  if (!ok) console.error("Familienplaner Plus: Basis-Methoden fehlen, Erweiterungen inaktiv:", missing.join(", "));
 
-  // patch(name, (original) => function (...args) { … }) – ersetzt eine Upstream-Methode
+  // patch(name, (original) => function (...args) { … }) – ersetzt eine Methode der Basis
   const patch = (name, wrap) => {
     if (!ok) return false;
-    if (!UPSTREAM_CONTRACT.includes(name)) throw new Error(`Familienplaner Plus: ${name} fehlt in UPSTREAM_CONTRACT`);
+    if (!BASE_CONTRACT.includes(name)) throw new Error(`Familienplaner Plus: ${name} fehlt in BASE_CONTRACT`);
     const orig = Card.prototype[name];
     Card.prototype[name] = wrap(orig);
     return true;
   };
 
   Object.defineProperty(Card.prototype, "__fpPlus", { value: true });
-  globalThis.__FP_PLUS__ = { ...meta, active: ok, contract: UPSTREAM_CONTRACT, Card, patch };
+  globalThis.__FP_PLUS__ = { ...meta, active: ok, contract: BASE_CONTRACT, Card, patch };
 
-  console.info(`%c FAMILIENPLANER PLUS %c ${meta.version} (upstream ${meta.upstream}) `,
+  console.info(`%c FAMILIENPLANER PLUS %c ${meta.version} (Basis ${meta.base}) `,
     "background:#18212d;color:#fff;border-radius:4px 0 0 4px;padding:2px 4px",
     "background:#7fb8a3;color:#18212d;border-radius:0 4px 4px 0;padding:2px 4px");
 })();
 // ---- src/10-events-logic.js ----
-// Familienplaner Plus – Termine: reine Logik ohne DOM (in tests/events-logic.test.mjs getestet).
+// Familienplaner Plus – Termine: reine Logik ohne DOM (in tests/events.test.mjs getestet).
 // Kalender werden nur über die HA-WebSocket-API geschrieben; was eine Entität kann, meldet sie
 // selbst in supported_features (CalendarEntityFeature).
 (() => {
@@ -4676,7 +4563,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const parseYmd = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const at = (dateStr, timeStr) => { const d = parseYmd(dateStr); const [h, m] = String(timeStr).split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m); };
-  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie upstream _isoLocal)
+  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie _isoLocal der Basis)
   const isoLocal = (d) => {
     const o = -d.getTimezoneOffset();
     return `${ymd(d)}T${hm(d)}:00${o >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`;
@@ -4705,7 +4592,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const can = (hass, id, f) => (features(hass, id) & f) === f;
 
   // Ziele für neue Termine: Familie und Personen mit mindestens einem Kalender, der Anlegen erlaubt.
-  // card: Upstream-Karte (nutzt _config, _hass, _cals). Schlüssel wie upstream: "familie", "p0", "p1", …
+  // card: Basis-Karte (nutzt _config, _hass, _cals). Schlüssel wie in der Basis: "familie", "p0", "p1", …
   function targets(card) {
     const c = card._config, hass = card._hass;
     const name = (id) => hass.states[id]?.attributes?.friendly_name || id;
@@ -4732,7 +4619,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(end), from: hm(base), to: hm(end), location: "", description: "" };
   }
 
-  // Formularwerte aus einem upstream-normalisierten Termin (start/end als Date, Ende exklusiv)
+  // Formularwerte aus einem von der Basis normalisierten Termin (start/end als Date, Ende exklusiv)
   function fromEvent(e) {
     if (e.allDay) {
       const last = addDays(e.end, -1);
@@ -4820,7 +4707,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 })();
 // ---- src/20-events-ui.js ----
 // Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
-// Hängt sich an drei Upstream-Stellen: _header (Knopf «Termin»), _click (Knopf auswerten),
+// Hängt sich an drei Stellen der Basis: _headerExtraButtons (Knopf «Termin»), _click (Knopf auswerten),
 // _openEvent (Termin-Dialog um «Bearbeiten» und «Löschen» ergänzen).
 (() => {
   const P = globalThis.__FP_PLUS__;
@@ -4876,7 +4763,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       errFutureHint: "This calendar may not support “all following”. “Only this one” usually works.", errDetail: "Message",
     },
   };
-  // Gleiche Regel wie upstream _applyLang: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
+  // Gleiche Regel wie _applyLang der Basis: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
   const lang = (card) => {
     const want = String(card._config?.sprache || "auto").toLowerCase();
     const ha = String(card._hass?.locale?.language || card._hass?.language || globalThis.navigator?.language || "de").toLowerCase();
@@ -4898,7 +4785,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .fpp-form { display:flex; flex-direction:column; gap:12px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
   .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }
-  /* kompakter als upstream (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
+  /* kompakter als die Basis (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
   .dlg-b.fpp-form input:not([type=checkbox]), .dlg-b.fpp-form select, .dlg-b.fpp-form textarea { font-size:16px; padding:9px 12px; min-height:44px; font-weight:400; }
   .dlg-b.fpp-form select { width:100%; font:inherit; font-size:16px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .fpp-notes:empty, .fpp-form .flash:empty, .fpp-delq .flash:empty { display:none; }
@@ -4935,21 +4822,15 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   };
 
   // ---------- Knopf in der Kopfzeile ----------
-  // Steht vor dem Upstream-Knopf «Essen». Fehlt dieser Anker, wird nichts eingefügt (Test prüft den Anker).
-  const HEADER_ANCHOR = '<button class="homebtn" data-act="essen"';
-  const injectHeaderButton = (html, label) => {
-    const i = html.indexOf(HEADER_ANCHOR);
-    if (i < 0) return html;
-    const btn = `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>\n            `;
-    return html.slice(0, i) + btn + html.slice(i);
-  };
+  // Die Basis ruft _headerExtraButtons() direkt vor dem Knopf «Essen» auf.
+  const headerButton = (label) => `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>`;
 
-  P.patch("_header", (orig) => function (...args) {
+  P.patch("_headerExtraButtons", (orig) => function (...args) {
     const html = orig.apply(this, args);
     try {
       if (!E.targets(this).length) return html;
       ensureStyle(this);
-      return injectHeaderButton(html, T(this).btn);
+      return headerButton(T(this).btn) + html;
     } catch (err) { console.warn("Familienplaner Plus: Kopfzeile", err); return html; }
   });
 
@@ -4975,15 +4856,20 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const calName = this._hass.states[e.cal]?.attributes?.friendly_name || e.cal;
       const row = this.shadowRoot.querySelector('#modal .dlg-b ha-icon[icon="mdi:calendar-account"]')?.parentElement;
       if (row && who?.name && sameName(who.name, calName)) row.lastChild.textContent = who.name;
-    } catch (err) { /* Anzeige wie upstream */ }
+    } catch (err) { /* Anzeige wie in der Basis */ }
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");
-      const hint = foot?.querySelector(".hint");
       if (!foot) return;
-      if (!perm.edit && !perm.del) { if (hint) { hint.className = "fpp-ro"; hint.textContent = t.readOnly; } return; }
-      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}<span class="sp"></span>`;
-      if (hint) hint.outerHTML = btns; else foot.insertAdjacentHTML("afterbegin", btns);
+      // Die Basis zeigt im Fuss nur Abstand und «Schliessen»; davor kommen Hinweis oder Knöpfe
+      const sp = foot.querySelector(".sp");
+      if (!perm.edit && !perm.del) {
+        const ro = `<span class="fpp-ro">${esc(t.readOnly)}</span>`;
+        if (sp) sp.outerHTML = ro; else foot.insertAdjacentHTML("afterbegin", ro);
+        return;
+      }
+      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}${sp ? "" : `<span class="sp"></span>`}`;
+      foot.insertAdjacentHTML("afterbegin", btns);
       this._mh = { ...(this._mh || {}), "fpp-edit": () => openForm(this, e, key), "fpp-del": () => confirmDelete(this, e) };
     } catch (err) { console.warn("Familienplaner Plus: Termin-Dialog", err); }
   });
@@ -5207,84 +5093,43 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     card._refreshCalendars(true);
   }
 
-  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT, openForm };
+  P.ui = { headerButton, lang, TXT, openForm };
 })();
 // ---- src/22-antippen.js ----
 // Familienplaner Plus – Termin durch Antippen einer freien Stelle anlegen.
 // Woche: freie Fläche in der Spalte einer Person (bzw. im Familienband) → «Neuer Termin» für diese
 // Person und diesen Tag. Die Datumszelle links → Familientermin an diesem Tag (das Familienband gibt
-// es upstream nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
-// Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
-// upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+// es in der Basis nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
+// Ohne beschreibbaren Kalender passiert nichts (wie in der Basis). Termine selbst bleiben antippbar:
+// die Basis sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+// Die Basis markiert die freien Flächen selbst (data-act="slot", data-slot-key/-day, Tag zusätzlich -h0).
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active || !P.events || !P.ui?.openForm) return;
   const E = P.events;
 
-  const slot = (key, day, extra = "") => ` data-act="fpp-slot" data-fpp-key="${key}" data-fpp-day="${day}"${extra}`;
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
-  // Woche: Zeilen der Reihe nach = Tage ab Beginn des sichtbaren Bereichs; pcell der Reihe nach = Personen
-  const markWeek = (html, start, famColor) => {
-    // Familienfarbe ans Band (für den Hover-Ton), nur harmlose Zeichen
-    const c = /^[#\w(),.% -]+$/.test(famColor || "") ? `;--c:${famColor}` : "";
-    const parts = html.split('<div class="wrow ');
-    return parts.map((row, k) => {
-      if (!k) return row;
-      const day = E.ymd(addDays(start, k - 1));
-      let i = 0;
-      row = row.replace('<div class="dcell"', (m) => `${m}${slot("tag", day)}`);
-      row = row.replace(/<div class="pcell( hid)?"/g, (m, hid) => (hid ? (i++, m) : `${m}${slot("p" + i++, day)}`));
-      return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m.slice(0, -1)}${c}"${slot("familie", day)}`);
-    }).join('<div class="wrow ');
-  };
-
-  // Tag: Spalten = Familie (falls Kalender) + sichtbare Personen, wie upstream (colsDef)
-  const markDay = (html, day, keys) => {
-    const h0 = +(/<div class="hr"[^>]*><span>(\d+):00</.exec(html) || [])[1];
-    if (!Number.isFinite(h0)) return html;
-    const n = html.split('<div class="tcol"').length - 1;
-    if (n !== keys.length) return html; // upstream anders aufgebaut → lieber nichts markieren
-    let i = 0;
-    return html.replace(/<div class="tcol"/g, (m) => `${m}${slot(keys[i++], day, ` data-fpp-h0="${h0}"`)}`);
-  };
-
-  P.patch("_weekView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try { return markWeek(html, this._visibleRange()[0], this._config.familie?.farbe); } catch (e) { return html; }
-  });
-
-  P.patch("_dayView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try {
-      const c = this._config;
-      const keys = [...(this._cals(c.familie.kalender).length ? ["familie"] : []), ...c.personen.map((p, i) => (this._hidden.has(p.name) ? null : "p" + i)).filter(Boolean)];
-      return markDay(html, E.ymd(this._anchor), keys);
-    } catch (e) { return html; }
-  });
-
   P.patch("_click", (orig) => function (e) {
     const el = e?.target?.closest?.("[data-act]");
-    if (!el || el.dataset.act !== "fpp-slot") return orig.call(this, e);
+    if (!el || el.dataset.act !== "slot") return orig.call(this, e);
     if (this._lpFired || this._swiped) return orig.call(this, e);
     const targets = E.targets(this);
-    let key = el.dataset.fppKey;
+    let key = el.dataset.slotKey;
     // Datumszelle: Familie, falls beschreibbar, sonst wie «+ Termin» (zuletzt gewählt)
     if (key === "tag") key = targets.some((t) => t.key === "familie") ? "familie" : undefined;
     else if (!targets.some((t) => t.key === key)) return; // nicht beschreibbar
     if (!targets.length) return;
-    const [y, mo, d] = el.dataset.fppDay.split("-").map(Number);
+    const [y, mo, d] = el.dataset.slotDay.split("-").map(Number);
     let at;
-    if (el.dataset.fppH0 != null && e.clientY != null) {
+    if (el.dataset.slotH0 != null && e.clientY != null) {
       const top = el.getBoundingClientRect().top;
-      at = Math.min(23.5, Math.max(0, Math.floor(((e.clientY - top) / 60 + +el.dataset.fppH0) * 2) / 2));
+      at = Math.min(23.5, Math.max(0, Math.floor(((e.clientY - top) / 60 + +el.dataset.slotH0) * 2) / 2));
     }
     return P.ui.openForm(this, null, null, new Date(y, mo - 1, d), { key, at });
   });
 
   const STYLE = `
-  [data-act="fpp-slot"] { cursor:pointer; }
-  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .dcell[data-act="fpp-slot"]:hover, .band[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
+  [data-act="slot"] { cursor:pointer; }
+  @media (hover:hover) { .pcell[data-act="slot"]:hover, .dcell[data-act="slot"]:hover, .band[data-act="slot"]:hover, .tcol[data-act="slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
   `;
   P.patch("_draw", (orig) => function (...args) {
     const r = orig.apply(this, args);
@@ -5299,512 +5144,253 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     } catch (err) { /* nur Optik */ }
     return r;
   });
-
-  P.antippen = { markWeek, markDay };
 })();
-// ---- src/25-mobil.js ----
-// Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
-// Mit dem zusätzlichen Knopf «Termin» wurde die Kopfzeile auf Handys (z. B. Pixel 9, ~412 px)
-// breiter als der Bildschirm: die ganze Karte rutschte seitlich. Hier: Knöpfe nur mit Symbol,
-// Wetter ohne Beschreibung, und nichts darf breiter als die Karte werden.
+// ---- src/57-shopping-details.js ----
+// Familienplaner Plus – Bring!-Details bearbeiten, ohne den Artikel abzuhaken.
+// Die Zeilen mit Kästchen und Stift zeichnet die Basis (_shopPanel), hier Dialog, Vorschläge und Klicks.
 (() => {
   const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
+  if (!P || !P.active || !P.ui) return;
 
-  const STYLE = `
-  @media (max-width: 700px) {
-    .fp { max-width:100%; overflow-x:hidden; }
-    .hd { min-width:0; }
-    .hd > * { min-width:0; }
-    .wx { gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
-    .wxbox { gap:6px; margin-right:0; }
-    .wxt .cond { display:none; }
-    .homebtn, .homebtn.wide { width:46px; min-width:46px; height:46px; padding:0; border-radius:14px; flex:none; }
-    .homebtn span { display:none; }
-    .homebtn ha-icon { --mdc-icon-size:26px; }
-    .wx .homebtn + .homebtn { margin-left:0; }
-    /* Langes Datum («Donnerstag, 24. September») und zweistellige Temperatur: upstream gibt dem Datum
-       im Hochformat seine volle Textbreite, das Wetter rutscht dann darüber. Wetter zuerst, Datum bricht um. */
-    .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
-    :host([kompakt]) .when .al { white-space:normal; }
-    /* Navigation: mit den Pfeilen passen Zeitraum, Tag/Woche/Monat und Blättern nicht in eine Zeile,
-       «‹ Heute ›» rutschte allein in eine zweite. Zeile 1: Zeitraum + Blättern, Zeile 2: Ansicht in voller Breite. */
-    .hoch .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"range pager" "seg seg"; gap:10px 10px; align-items:center; }
-    .hoch .nav .range { grid-area:range; }
-    .hoch .nav .pager { grid-area:pager; }
-    .hoch .nav .seg { grid-area:seg; display:flex; }
-    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
-    /* Termine in schmalen Personenspalten: lange Wörter («Projektwoche») liefen über den Kasten hinaus
-       und in den Nachbartermin. Jetzt Silbentrennung bzw. Umbruch im Wort, nichts ragt hinaus. */
-    .ev { overflow:hidden; }
-    .ev .tt, .ev .txt, .tev .tt { max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
-    /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
-       «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
-    .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
-    /* Datumsspalte: leeres «Essen planen» nur als Symbol (Text brach als «Es-sen…» um) */
-    .dcell .meal.empty span { display:none; }
-    /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
-    :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
-    /* Senkrecht scrollen im Tagesbereich: upstream hält Scrollgesten mit «overscroll-behavior:contain»
-       in Woche (.wbody) und Monat (.vgrid) fest – richtig am Wandtablet, wo die Karte bildschirmhoch ist.
-       Auf Handys wird die Karte aber so hoch wie ihr Inhalt, diese Bereiche haben nichts zu scrollen,
-       und die Geste kam nie bei der Seite an: im Bereich der Tage liess sich nicht scrollen. */
-    .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
-  }
-  /* Avatar-Kreise: upstream zeichnet den farbigen Ring als Hintergrund des äusseren Elements und die
-     Scheibe als inneres Element. Auf Handys mit krummer Pixeldichte (Pixel 9: 2,625) runden beide
-     unterschiedlich, der Ring wirkt einseitig dick und oval (ausgeblendete Personen nicht: deren Filter
-     erzwingt eine eigene Ebene). Hier kommen Ring und Scheibe aus einem Element: Scheibe + Schatten-Ring.
-     Die Scheibe liegt absolut im Ring, damit grosse Android-Schrift (Companion-App) sie nicht streckt. */
-  .av .ring { position:relative; padding:0; background:transparent !important; }
-  .av .ring > img, .av .ring > .ini { position:absolute; inset:3px; width:auto; height:auto; line-height:1; overflow:hidden; box-shadow:0 0 0 3px var(--c); }
-  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
-  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
-  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
-  /* Kinderansicht, Sternenweg: «Belohnung wählen» steht zentriert unter dem Geschenk am rechten Rand und
-     wurde auf Handys abgeschnitten. Bei schmalem Brett rechtsbündig am Geschenk, lange Texte brechen um. */
-  @container (max-width: 640px) {
-    .wpt { left:auto; right:0; transform:none; text-align:right; white-space:normal; width:max-content; max-width:46cqw; }
-  }
-  @media (max-width: 380px) {
-    .wxbox { display:none; }
-  }
-  `;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Home Assistant TodoListEntityFeature: create, update, description.
+  const CREATE = 1, UPDATE = 4, DESCRIPTION = 64;
+  const can = (card, id, features) => (card._hass?.states[id]?.attributes?.supported_features & features) === features;
 
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-mobil")) {
-        const st = document.createElement("style");
-        st.id = "fpp-mobil";
-        st.textContent = STYLE;
-        root.appendChild(st);
+  const TXT = {
+    de: {
+      add: "Artikel hinzufügen", name: "Artikel", namePh: "z. B. Milch",
+      details: "Details (optional)", detailsPh: "z. B. 2 Stück, fettarm", save: "Speichern",
+      cancel: "Abbrechen", finish: "Fertig", addButton: "Hinzufügen",
+      quantities: "Stückzahl", history: "Schon gekauft", suggested: "Passende Details",
+      added: "Artikel hinzugefügt.", required: "Bitte einen Artikelnamen eingeben.",
+      failed: "Nicht gespeichert. Bitte erneut versuchen.", unsupported: "Diese Liste unterstützt die Änderung nicht mehr.",
+    },
+    en: {
+      add: "Add item", name: "Item", namePh: "e.g. milk",
+      details: "Details (optional)", detailsPh: "e.g. 2 pcs, low fat", save: "Save",
+      cancel: "Cancel", finish: "Done", addButton: "Add",
+      quantities: "Quantity", history: "Bought before", suggested: "Suggested details",
+      added: "Item added.", required: "Please enter an item name.",
+      failed: "Not saved. Please try again.", unsupported: "This list no longer supports this change.",
+    },
+  };
+  const T = (card) => TXT[P.ui.lang(card)];
+
+  // Eigene Beispiele (kein Bring!-Katalog). Deutsch/Englisch, inklusive häufiger
+  // Synonyme. Die Details bleiben frei editierbar, auch für unbekannte Produkte.
+  const PRESETS = [
+    [["Milch", "Kuhmilch"], ["milk", "cow's milk"], ["1,5 % Fett", "3,5 % Fett", "laktosefrei"], ["semi-skimmed", "whole", "lactose-free"]],
+    [["Vollmilch"], ["whole milk"], ["Bio", "laktosefrei"], ["organic", "lactose-free"]],
+    [["Hafermilch", "Haferdrink", "Sojamilch", "Sojadrink", "Mandeldrink", "Mandelmilch"], ["oat milk", "oat drink", "soy milk", "soya milk", "almond milk"], ["ungesüsst", "Barista"], ["unsweetened", "barista"]],
+    [["Butter"], ["butter"], ["250 g", "500 g", "gesalzen", "ungesalzen"], ["250 g", "500 g", "salted", "unsalted"]],
+    [["Joghurt", "Jogurt", "Naturjoghurt"], ["yoghurt", "yogurt", "plain yogurt"], ["150 g", "500 g", "Natur", "griechisch"], ["150 g", "500 g", "plain", "Greek style"]],
+    [["Quark", "Topfen"], ["quark"], ["250 g", "500 g", "Magerquark", "20 % Fett"], ["250 g", "500 g", "low-fat", "20% fat"]],
+    [["Sahne", "Rahm", "Schlagobers", "Schlagsahne"], ["cream", "whipping cream"], ["zum Kochen", "zum Schlagen"], ["cooking cream", "whipping cream"]],
+    [["Käse", "Kaese"], ["cheese"], ["200 g", "am Stück", "in Scheiben", "gerieben"], ["200 g", "block", "sliced", "grated"]],
+    [["Eier", "Ei"], ["eggs", "egg"], ["6 Stück", "10 Stück", "Grösse M", "Grösse L", "Bio"], ["6 eggs", "10 eggs", "size M", "size L", "organic"]],
+    [["Mehl", "Weizenmehl"], ["flour", "wheat flour"], ["1 kg", "1 kg, Type 405", "1 kg, Type 550", "Vollkorn"], ["1 kg", "1 kg, plain", "1 kg, bread flour", "wholemeal"]],
+    [["Zucker"], ["sugar"], ["500 g", "1 kg", "braun", "Puderzucker"], ["500 g", "1 kg", "brown", "icing sugar"]],
+    [["Reis"], ["rice"], ["500 g", "1 kg", "Basmati", "Jasmin", "Risotto"], ["500 g", "1 kg", "basmati", "jasmine", "risotto"]],
+    [["Nudeln", "Pasta", "Teigwaren"], ["pasta", "noodles"], ["500 g", "1 kg", "Spaghetti", "Penne", "Vollkorn"], ["500 g", "1 kg", "spaghetti", "penne", "wholewheat"]],
+    [["Brot"], ["bread"], ["500 g", "1 Laib", "geschnitten", "Roggen", "Vollkorn"], ["500 g", "1 loaf", "sliced", "rye", "wholemeal"]],
+    [["Brötchen", "Broetchen", "Semmeln", "Weggli", "Semmel"], ["bread rolls", "rolls", "buns"], ["4 Stück", "6 Stück", "10 Stück", "Vollkorn"], ["4 rolls", "6 rolls", "10 rolls", "wholemeal"]],
+    [["Kartoffeln", "Erdäpfel"], ["potatoes", "potato"], ["1 kg", "2 kg", "festkochend", "mehligkochend"], ["1 kg", "2 kg", "waxy", "floury"]],
+    [["Äpfel", "Apfel", "Birnen", "Birne", "Orangen", "Orange", "Mandarinen"], ["apples", "apple", "pears", "pear", "oranges", "orange", "mandarins"], ["2 Stück", "4 Stück", "1 kg", "Bio"], ["2 pcs", "4 pcs", "1 kg", "organic"]],
+    [["Bananen", "Banane"], ["bananas", "banana"], ["3 Stück", "5 Stück", "1 kg", "noch grün"], ["3 pcs", "5 pcs", "1 kg", "still green"]],
+    [["Tomaten", "Tomate", "Paradeiser"], ["tomatoes", "tomato"], ["500 g", "1 kg", "Cherrytomaten", "Rispen"], ["500 g", "1 kg", "cherry tomatoes", "on the vine"]],
+    [["Zwiebeln", "Zwiebel"], ["onions", "onion"], ["500 g", "1 kg", "rot", "gelb"], ["500 g", "1 kg", "red", "yellow"]],
+    [["Karotten", "Karotte", "Möhren", "Rüebli"], ["carrots", "carrot"], ["500 g", "1 kg", "mit Grün", "Bio"], ["500 g", "1 kg", "with tops", "organic"]],
+    [["Gurke", "Gurken"], ["cucumber", "cucumbers"], ["1 Stück", "2 Stück", "Mini"], ["1 pc", "2 pcs", "mini"]],
+    [["Paprika", "Peperoni"], ["bell peppers", "bell pepper"], ["2 Stück", "3 Stück", "rot", "gelb", "bunt"], ["2 pcs", "3 pcs", "red", "yellow", "mixed"]],
+    [["Hackfleisch", "Faschiertes", "Hack"], ["minced meat", "ground meat", "mince"], ["250 g", "500 g", "500 g, Rind", "gemischt"], ["250 g", "500 g", "500 g, beef", "mixed"]],
+    [["Hähnchenbrust", "Pouletbrust", "Hühnerbrust"], ["chicken breast"], ["250 g", "500 g", "1 kg", "Filet"], ["250 g", "500 g", "1 kg", "fillets"]],
+    [["Kaffee"], ["coffee"], ["250 g", "500 g", "1 kg, Bohnen", "gemahlen", "entkoffeiniert"], ["250 g", "500 g", "1 kg, beans", "ground", "decaf"]],
+    [["Tee"], ["tea"], ["Schwarztee", "Grüntee", "Kräutertee", "Früchtetee"], ["black tea", "green tea", "herbal tea", "fruit tea"]],
+    [["Wasser", "Mineralwasser"], ["water", "mineral water"], ["still", "sprudelnd"], ["still", "sparkling"]],
+    [["Saft", "Fruchtsaft"], ["juice", "fruit juice"], ["Apfel", "Orange"], ["apple", "orange"]],
+    [["Olivenöl", "Olivenoel"], ["olive oil"], ["nativ extra"], ["extra virgin"]],
+    [["Öl", "Speiseöl", "Oel"], ["oil", "cooking oil"], ["Raps", "Sonnenblume"], ["rapeseed", "sunflower"]],
+    [["Toilettenpapier", "Klopapier", "WC-Papier"], ["toilet paper", "toilet roll"], ["8 Rollen", "12 Rollen", "3-lagig", "4-lagig"], ["8 rolls", "12 rolls", "3-ply", "4-ply"]],
+    [["Küchenrolle", "Küchenpapier", "Haushaltspapier"], ["paper towels", "kitchen roll"], ["2 Rollen", "4 Rollen", "3-lagig"], ["2 rolls", "4 rolls", "3-ply"]],
+    [["Spülmaschinentabs", "Geschirrspültabs"], ["dishwasher tablets", "dishwasher tabs"], ["30 Stück", "50 Stück", "All-in-one"], ["30 tablets", "50 tablets", "all-in-one"]],
+    [["Waschmittel"], ["laundry detergent", "detergent"], ["Color", "Vollwaschmittel", "flüssig", "Pulver"], ["colours", "whites", "liquid", "powder"]],
+    [["Schrauben", "Schraube"], ["screws", "screw"], ["M4", "M5", "M6", "Edelstahl"], ["M4", "M5", "M6", "stainless steel"]],
+    [["Batterien", "Batterie"], ["batteries", "battery"], ["AA", "AAA", "CR2032", "9 V"], ["AA", "AAA", "CR2032", "9 V"]],
+  ];
+  const key = (v) => String(v ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  const presetsByName = new Map(PRESETS.flatMap(([de, en, valsDe, valsEn]) =>
+    [...de, ...en].map((name) => [key(name), { de: valsDe, en: valsEn }])));
+
+  const PIECE_QUANTITIES = { de: ["1 Stück", "2 Stück", "3 Stück"], en: ["1 pc", "2 pcs", "3 pcs"] };
+
+  function suggestions(card, id, name) {
+    const search = key(name);
+    if (!search) return { quantities: [], history: [], suggested: [] };
+    const lang = P.ui.lang(card);
+    const seen = new Set();
+    function unique(values, max) {
+      const result = [];
+      for (const raw of values) {
+        const value = typeof raw === "string" ? raw.trim() : "";
+        if (!value || seen.has(key(value))) continue;
+        seen.add(key(value));
+        result.push(value);
+        if (result.length >= max) break;
       }
-    } catch (err) { console.warn("Familienplaner Plus: mobil", err); }
-    return r;
-  });
-
-  P.mobil = { STYLE };
-})();
-// ---- src/27-korrekturen.js ----
-// Familienplaner Plus – kleine Korrekturen an Fehlern des Originals, immer aktiv.
-// Dunkles Design der Vollbild-Ansichten (Essen, Kinderansicht): upstream setzt dort alle Farben neu,
-// vergisst aber --accent. Hauptknöpfe («✨ Woche füllen») waren dunkel auf dunklem Grund (Kontrast ~1:1).
-// Familienband der Woche: die Datumszelle reicht über Band und Personenzeile, das Grid verteilt ihre
-// Höhe auf beide Zeilen und das Band (flex-wrap, stretch) zieht die Familientermine auf diese Höhe.
-// Band nur so hoch wie nötig, Rest an die Personenzeile, Termine nicht strecken.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const STYLE = `
-  .kidview.dark { --accent:#eef2f6; }
-  .wrow:has(> .band) { grid-template-rows:auto 1fr; }
-  .band { align-content:flex-start; align-items:flex-start; }
-  `;
-
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-korr")) {
-        const st = document.createElement("style");
-        st.id = "fpp-korr";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-    } catch (err) { console.warn("Familienplaner Plus: Korrekturen", err); }
-    return r;
-  });
-})();
-// ---- src/30-kompakt.js ----
-// Familienplaner Plus – kompakte Darstellung («kompakt: true» in der Karten-Konfiguration).
-// Ohne die Option bleibt alles wie upstream. Umgesetzt über ein Attribut am Karten-Element
-// (:host([kompakt])), das upstream nie anfasst, plus eigene Styles; dazu wandert der Abfall-Hinweis
-// als kleines Schild unter das Datum in der Kopfzeile.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const STYLE = `
-  /* Kopfzeile: kleinere Uhr, Wetter ohne Heute/Morgen-Details (stehen ohnehin an jedem Tag), flachere Knöpfe */
-  :host([kompakt]) .hd { padding:10px 20px 6px; gap:12px; }
-  :host([kompakt]) .clock { font-size:34px; }
-  :host([kompakt]) .date { font-size:14px; margin-top:2px; }
-  :host([kompakt]) .range { font-size:17px; min-width:0; }
-  :host([kompakt]) .wxi { --mdc-icon-size:40px; }
-  :host([kompakt]) .wxt .t { font-size:34px; }
-  :host([kompakt]) .wxt .cond { font-size:12px; }
-  :host([kompakt]) .wxd { display:none; }
-  :host([kompakt]) .homebtn { width:auto; min-width:56px; height:52px; padding:0 10px; border-radius:16px; gap:3px; }
-  :host([kompakt]) .homebtn ha-icon { --mdc-icon-size:24px; }
-  :host([kompakt]) .homebtn span { font-size:11px; }
-
-  /* Abfall-Hinweis als kleines Schild unter dem Datum */
-  :host([kompakt]) .when .alerts { padding:6px 0 0; gap:6px; }
-  :host([kompakt]) .when .al { font-size:13px; padding:3px 10px 3px 8px; gap:5px; border-radius:999px; box-shadow:none; white-space:nowrap; }
-  :host([kompakt]) .when .al > ha-icon, :host([kompakt]) .when .al .abt ha-icon { --mdc-icon-size:16px; }
-  :host([kompakt]) .when .al .abt { margin-left:0; gap:3px; }
-
-  /* Termine einzeilig: «15:00 Kino» */
-  :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:row; align-items:center; gap:6px; min-height:0; padding:6px 10px; font-size:14px; }
-  :host([kompakt]) .ev .tm { font-size:12.5px; }
-  :host([kompakt]) .ev .tt { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-  :host([kompakt]) .ev .txt { flex-direction:row; align-items:center; gap:6px; }
-  :host([kompakt]) .ev.bg .tt { padding-right:0; }
-  :host([kompakt]) .ev .pic { width:22px; height:22px; font-size:15px; border-radius:6px; }
-  :host([kompakt]) .ev .bgimg { width:28% !important; }
-  :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
-  :host([kompakt]) .band { padding:5px 6px 0; }
-  :host([kompakt]) .wrow { min-height:56px; }
-  /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
-  @media (max-width: 700px) {
-    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
-    :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
-    :host([kompakt]) .ev .tm { font-size:11px; }
-    :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  }
-  `;
-
-  const on = (card) => !!card._config?.kompakt;
-  const apply = (card) => {
-    card.toggleAttribute("kompakt", on(card));
-    const root = card.shadowRoot;
-    if (on(card) && root && !root.getElementById("fpp-kompakt")) {
-      const st = document.createElement("style");
-      st.id = "fpp-kompakt";
-      st.textContent = STYLE;
-      root.appendChild(st);
+      return result;
     }
-  };
-
-  // Abfall-Hinweis aus der Zeile unter der Kopfzeile unter das Datum verschieben
-  const DATE_RE = /(<div class="date">[\s\S]*?<\/div>)/;
-  const moveAlerts = (html, alerts) => {
-    if (!alerts || !html.endsWith(alerts) || !DATE_RE.test(html)) return html;
-    return html.slice(0, html.length - alerts.length).replace(DATE_RE, (m) => m + alerts);
-  };
-
-  // Nach upstream _draw: beim ersten Zeichnen ersetzt upstream den ganzen Shadow-Root-Inhalt
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try { apply(this); } catch (err) { console.warn("Familienplaner Plus: kompakt", err); }
-    return r;
-  });
-
-  P.patch("_header", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    if (!on(this)) return html;
-    try { return moveAlerts(html.trimEnd(), this._alertBar().trim()); } catch (err) { console.warn("Familienplaner Plus: kompakt", err); return html; }
-  });
-
-  P.kompakt = { STYLE, moveAlerts };
-})();
-// ---- src/40-navigation.js ----
-// Familienplaner Plus – Blättern zwischen Tagen/Wochen/Monaten.
-// 1. Pfeile ‹ › neben «Heute» (upstream kennt data-act="prev"/"next" bereits, zeigt aber keine Knöpfe).
-// 2. Wischen: upstream wertet Pointer-Ereignisse aus. Am Touchscreen bricht der Browser diese oft mit
-//    pointercancel ab, sobald er die Geste selbst übernehmen will – der Wisch kam nie an (im Browsertest
-//    mit echten Touch-Ereignissen nachgestellt). Zusätzlich erkennen wir Wischen über touchstart/touchend,
-//    die nicht abgebrochen werden. Hat upstream schon geblättert, tun wir nichts (kein Doppelschritt).
-// 3. upstream setzt nach einem Wisch this._swiped, damit der Wisch nicht als Tippen zählt. Am Touchscreen
-//    folgt aber kein click – der Merker blieb stehen und verschluckte das nächste echte Tippen.
-//    Wir setzen ihn kurz nach dem Wisch zurück.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const TXT = { de: { prev: "Zurück", next: "Weiter" }, en: { prev: "Back", next: "Next" } };
-  const lang = (card) => (P.ui?.lang ? P.ui.lang(card) : "de");
-
-  const STYLE = `
-  .pager .fpp-arr { width:40px; height:36px; padding:0; border-radius:10px; border:1px solid var(--line); font-size:24px; font-weight:600; line-height:1; color:var(--ink); display:inline-grid; place-items:center; }
-  .pager .fpp-arr:disabled { opacity:.3; }
-  .pager .fpp-arr:active:not(:disabled) { transform:scale(.94); }
-  .pager { gap:6px; }
-  `;
-
-  // Pfeile um den Upstream-Knopf «Heute» legen. Fehlt der Anker, bleibt die Kopfzeile unverändert (Test prüft ihn).
-  const PAGER_RE = /(<div class="pager">\s*)(<button class="today" data-act="heute">[\s\S]*?<\/button>)(\s*<\/div>)/;
-  const injectArrows = (html, t, prevDisabled) => {
-    if (!PAGER_RE.test(html)) return html;
-    const prev = `<button class="fpp-arr" data-act="prev" title="${t.prev}" aria-label="${t.prev}" ${prevDisabled ? "disabled" : ""}>‹</button>`;
-    const next = `<button class="fpp-arr" data-act="next" title="${t.next}" aria-label="${t.next}">›</button>`;
-    return html.replace(PAGER_RE, (m, a, today, b) => `${a}${prev}${today}${next}${b}`);
-  };
-
-  P.patch("_header", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-nav")) {
-        const st = document.createElement("style");
-        st.id = "fpp-nav";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-      // Vergangenes zeigt die Karte nicht: steht die Ansicht schon bei heute, geht es nicht weiter zurück
-      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-      const [s] = this._visibleRange();
-      return injectArrows(html, TXT[lang(this)], s <= t0);
-    } catch (err) { console.warn("Familienplaner Plus: Navigation", err); return html; }
-  });
-
-  // Zähler statt Zeitstempel: hat die Karte seit Beginn des Wischs schon geblättert (upstream oder Pfeil)?
-  P.patch("_go", (orig) => function (...args) {
-    if (this._fppBusy) return;
-    this._fppGoCount = (this._fppGoCount || 0) + 1;
-    return orig.apply(this, args);
-  });
-
-  const resetSwiped = (card) => {
-    clearTimeout(card._fppSwipeT);
-    card._fppSwipeT = setTimeout(() => { card._swiped = false; }, 400);
-  };
-
-  // Gleiche Schwellen wie upstream: mindestens 70 px, deutlich mehr waagrecht als senkrecht, unter 0,9 s
-  const isSwipe = (dx, dy, dt) => Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && dt < 900;
-
-  P.patch("_bindSwipe", (orig) => function (root, ...rest) {
-    const r = orig.call(this, root, ...rest);
-    // nach dem Upstream-Handler registriert: läuft danach, sieht also den frisch gesetzten Merker
-    root.addEventListener("pointerup", () => { if (this._swiped) resetSwiped(this); });
-    let st = null;
-    root.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      st = e.touches.length === 1 && e.target.closest?.(".main") && !e.target.closest("input,textarea,select") ? { x: t.clientX, y: t.clientY, t: Date.now(), go: this._fppGoCount || 0 } : null;
-    }, { passive: true });
-    root.addEventListener("touchcancel", () => { st = null; }, { passive: true });
-    root.addEventListener("touchend", (e) => {
-      if (!st) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - st.x, dy = t.clientY - st.y, dt = Date.now() - st.t;
-      const go0 = st.go;
-      st = null;
-      if (!isSwipe(dx, dy, dt)) return;
-      if ((this._fppGoCount || 0) !== go0) return; // upstream hat diesen Wisch schon erkannt
-      this._swiped = true; // ein evtl. folgender click soll nicht als Tippen zählen
-      this._go(dx < 0 ? 1 : -1);
-      resetSwiped(this);
-    }, { passive: true });
-    return r;
-  });
-
-  P.nav = { injectArrows, PAGER_RE, isSwipe };
-})();
-// ---- src/45-tagspuren.js ----
-// Familienplaner Plus – Tagesansicht: Breite überlappender Termine.
-// upstream zählt die Spuren pro Personenspalte über den ganzen Tag. Überschneiden sich abends zwei Termine,
-// werden alle Termine der Spalte halb so breit, auch der allein stehende am Morgen (auf Handys dann
-// unlesbar). Hier werden die Spuren pro Gruppe sich wirklich überschneidender Termine neu verteilt.
-// Grundlage sind die von upstream berechneten Positionen (top/height in px, inkl. Mindesthöhe), damit sich
-// auch kurze Termine, die nur optisch überlappen, nicht verdecken.
-// Kurze Termine (bis ~40 px hoch, z. B. 30 Minuten): Titel und Uhrzeit untereinander passten nicht,
-// die Uhrzeit wurde angeschnitten. Sie bekommen «fpp-kurz»: Titel und Uhrzeit in einer Zeile,
-// bei zu wenig Breite nur der Titel.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const KURZ = 40;
-  const STYLE = `
-  .tev.fpp-kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; }
-  .tev.fpp-kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
-  .tev.fpp-kurz .tm { white-space:nowrap; flex:none; }
-  /* zu schmal für Titel und Uhrzeit (Handy, Überschneidung): nur der Titel, die Uhrzeit steht im Dialog */
-  .tev.fpp-kurz { container-type:inline-size; }
-  @container (max-width: 130px) { .tev.fpp-kurz .tm { display:none; } }
-  `;
-  const kurz = (pre, hgt) => (+hgt <= KURZ ? pre.replace('class="tev', 'class="tev fpp-kurz') : pre);
-
-  const TEV_RE = /(<button class="tev[^"]*"[^>]*?style=")top:([\d.]+)px;height:([\d.]+)px;left:calc\([^)]*\);width:calc\([^)]*\)/g;
-
-  // Eine Spalte (HTML zwischen zwei «tcol»): Spuren je Gruppe neu setzen.
-  const relaneCol = (col) => {
-    const evs = [];
-    col.replace(TEV_RE, (m, pre, top, hgt) => { evs.push({ top: +top, end: +top + +hgt }); return m; });
-    if (evs.length < 2) {
-      return col.replace(TEV_RE, (m, pre, top, hgt) => `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(0% + 2px);width:calc(100% - 4px)`);
-    }
-    // Reihenfolge wie upstream (nach Beginn), Gruppen = transitiv überlappende Termine
-    const order = evs.map((e, i) => i).sort((a, b) => evs[a].top - evs[b].top || a - b);
-    let group = [], groupEnd = -Infinity;
-    const flush = () => {
-      const lanes = [];
-      for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > evs[i].top) l++; lanes[l] = evs[i].end; evs[i].lane = l; }
-      for (const i of group) evs[i].n = lanes.length;
-      group = [];
-    };
-    for (const i of order) {
-      if (group.length && evs[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
-      group.push(i); groupEnd = Math.max(groupEnd, evs[i].end);
-    }
-    flush();
-    let k = 0;
-    return col.replace(TEV_RE, (m, pre, top, hgt) => {
-      const { lane, n } = evs[k++];
-      return `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(${(lane / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)`;
-    });
-  };
-  const relane = (html) => html.split('<div class="tcol"').map((c, i) => (i ? relaneCol(c) : c)).join('<div class="tcol"');
-
-  P.patch("_dayView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try { return relane(html); } catch (e) { return html; }
-  });
-
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-tag")) {
-        const st = document.createElement("style");
-        st.id = "fpp-tag";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-    } catch (err) { console.warn("Familienplaner Plus: Tagesansicht", err); }
-    return r;
-  });
-
-  P.tagspuren = { relane, TEV_RE };
-})();
-// ---- src/50-kalenderbilder.js ----
-// Globaler Schalter nur für Kalenderbilder. Die gemeinsam genutzte Bilderliste,
-// Personenfotos, Sternenweg und Essensbilder bleiben unverändert.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-  const enabled = card => card._config?.kalenderbilder !== false;
-  const stripLongPress = html => html.replace(/ data-lp="bild"/g, "");
-  // _bildFor wird auch für Belohnungen verwendet. Nur innerhalb der synchronen
-  // Kalenderdarstellung bzw. des Termindialogs unterdrücken, nicht global.
-  function withoutEventImages(card, fn) {
-    const before = card._fppNoEventImages;
-    card._fppNoEventImages = true;
-    try { return fn(); }
-    finally { card._fppNoEventImages = before; }
+    // Stückzahlen stehen unabhängig vom Artikel immer zur Verfügung.
+    // Historie und Artikelvorschläge werden dagegen dedupliziert.
+    const quantities = unique(PIECE_QUANTITIES[lang], 3);
+    // HA liefert bei Bring! auch die zuletzt abgehakten Artikel. Nur die aktive
+    // Einkaufsliste verwenden – keine zusätzlichen API-Aufrufe oder Speicherung.
+    const history = unique((card._todos[id] || [])
+      .filter((i) => i.status === "completed" && key(i.summary) === search)
+      .map((i) => i.description), 5);
+    const suggested = unique(presetsByName.get(search)?.[lang] || [], 5);
+    return { quantities, history, suggested };
   }
-  P.patch("_bildFor", orig => function (...args) {
-    return this._fppNoEventImages ? null : orig.apply(this, args);
-  });
-  P.patch("_chip", orig => function (event, color, opts) {
-    if (enabled(this)) return orig.call(this, event, color, opts);
-    return stripLongPress(orig.call(this, event, color, { ...opts, pic: false }));
-  });
-  P.patch("_dayView", orig => function (...args) {
-    if (enabled(this)) return orig.apply(this, args);
-    return stripLongPress(withoutEventImages(this, () => orig.apply(this, args)));
-  });
-  P.patch("_openEvent", orig => function (...args) {
-    if (this._fppBusy) return;
-    if (enabled(this)) return orig.apply(this, args);
-    const result = withoutEventImages(this, () => orig.apply(this, args));
-    this.shadowRoot?.querySelector('#modal [data-m="bild"]')?.remove();
-    if (this._mh) delete this._mh.bild;
+  P.shoppingDetails = { suggestions };
+
+  const STYLE = `
+    .fpp-shop-form label { display:grid; gap:4px; font-size:14px; color:var(--ink2); }
+    .fpp-shop-form input { box-sizing:border-box; }
+    .fpp-shop-form .flash { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .fpp-shop-form .fpp-shop-suggestions:not(:empty) { display:grid; gap:10px; }
+    .fpp-shop-form .fpp-shop-group { display:grid; gap:5px; }
+    .fpp-shop-form .fpp-shop-group-title { font-size:13px; color:var(--ink2); }
+    .fpp-shop-form .fpp-shop-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .fpp-shop-form .fpp-shop-chip { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; font-size:14px; min-height:40px; padding:7px 12px; max-width:100%; overflow-wrap:anywhere; }
+    .fpp-shop-form .fpp-shop-chip[aria-pressed="true"] { border-color:var(--accent); background:var(--accent); color:var(--bg); }
+    .fpp-shop-form .fpp-shop-chip:focus-visible { outline:2px solid var(--ink2); outline-offset:2px; }
+  `;
+
+  P.patch("_draw", (orig) => function (...args) {
+    const result = orig.apply(this, args);
+    if (!this.shadowRoot.getElementById("fpp-shopping-style")) {
+      const style = document.createElement("style");
+      style.id = "fpp-shopping-style";
+      style.textContent = STYLE;
+      this.shadowRoot.appendChild(style);
+    }
     return result;
   });
-  P.patch("_openBild", orig => function (...args) {
-    if (enabled(this) && !this._fppBusy) return orig.apply(this, args);
-  });
-  P.patch("_longPress", orig => function (el) {
-    if (el?.dataset?.lp === "bild" && (!enabled(this) || this._fppBusy)) {
-      this._lpFired = false;
+
+  P.patch("_click", (orig) => function (e) {
+    if (this._fppBusy || this._lpFired || this._swiped) return orig.call(this, e);
+    const el = e?.target?.closest?.("[data-act]");
+    const id = this._shopList;
+    if (el?.dataset.act === "addshop" && can(this, id, CREATE | DESCRIPTION)) return openForm(this, id);
+    if (el?.dataset.act === "fpp-shop-edit" && can(this, id, UPDATE | DESCRIPTION)) {
+      const item = (this._todos[id] || []).find((i) => i.uid === el.dataset.uid && i.status !== "completed");
+      if (item) return openForm(this, id, item);
       return;
     }
-    return orig.call(this, el);
+    return orig.call(this, e);
   });
-  P.kalenderbilder = { enabled, stripLongPress };
-})();
-// ---- src/55-calendar-cache.js ----
-// Kalendercache: nur die aktuellste Anfrage darf den Cache schreiben.
-// Fehler sind nicht gleichbedeutend mit einem erfolgreich geladenen leeren Kalender.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-  const pick = (events, s, e) => events.filter(x => x.end > s && x.start < e);
-  const covers = (c, s, e) => c && c.s <= s && c.e >= e;
-  // _fetchCal wird auch für Zusatzkalender verwendet und behandelt Fehler als [].
-  // Nur der eigentliche Kalendercache benötigt eine unterscheidbare Fehlermeldung.
-  async function fetchEvents(card, id, start, end) {
-    const q = "calendars/" + id + "?start=" + encodeURIComponent(start.toISOString()) + "&end=" + encodeURIComponent(end.toISOString());
-    const res = await card._hass.callApi("GET", q);
-    if (!Array.isArray(res)) throw new Error("Invalid calendar response");
-    const result = [];
-    for (const raw of res) {
-      try {
-        const event = card._norm(raw, id);
-        if (Number.isFinite(+event.start) && Number.isFinite(+event.end)) result.push(event);
-      } catch (err) { console.warn("Familienplaner Plus: invalid event", id, err); }
-    }
-    return result;
-  }
-  async function getCal(id, s, e, maxAge = 300000) {
-    this._cc ||= Object.create(null);
-    this._ccP ||= Object.create(null);
-    const cached = this._cc[id];
-    if (covers(cached, s, e) && Date.now() - cached.t < maxAge) return pick(cached.ev, s, e);
-    const pending = this._ccP[id];
-    if (covers(pending, s, e)) return pick(await pending.p, s, e);
-    let [ws, we] = this._calWindow();
-    if (cached && Date.now() - cached.t < 30 * 60000) {
-      if (cached.s < ws) ws = cached.s;
-      if (cached.e > we) we = cached.e;
-    }
-    if (s < ws) ws = s;
-    if (e > we) we = e;
-    const entry = { s: ws, e: we, p: null };
-    // Capture the cache dictionaries: replacing them invalidates all older requests.
-    const cache = this._cc, inflight = this._ccP;
-    entry.p = Promise.resolve().then(() => fetchEvents(this, id, ws, we)).then(events => {
-      if (this._cc === cache && this._ccP === inflight && inflight[id] === entry) {
-        cache[id] = { s: ws, e: we, ev: events, t: Date.now() };
+
+  function openForm(card, id, item) {
+    const t = T(card);
+    // Name und UID vorhandener Artikel bleiben unverändert. Bring! behandelt
+    // das Umbenennen intern als Löschen und Neuanlegen.
+    card._modal(`
+      <div class="dlg-h"><ha-icon icon="mdi:cart-outline"></ha-icon><h2>${esc(item ? item.summary : t.add)}</h2></div>
+      <div class="dlg-b fpp-shop-form">
+        ${item ? "" : `<label>${esc(t.name)}<input id="fpp-shop-name" type="text" maxlength="255" autofocus placeholder="${esc(t.namePh)}" enterkeyhint="done"></label>`}
+        <label>${esc(t.details)}<input id="fpp-shop-details" type="text" ${item ? "autofocus" : ""} placeholder="${esc(t.detailsPh)}" value="${esc(item?.description)}" enterkeyhint="done"></label>
+        <div class="fpp-shop-suggestions"></div>
+        <div class="flash" role="status" aria-live="polite"></div>
+      </div>
+      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(item ? t.cancel : t.finish)}</button><button class="btn" data-m="fpp-shop-save">${esc(item ? t.save : t.addButton)}</button></div>`);
+
+    const modal = card.shadowRoot.querySelector("#modal");
+    const name = modal.querySelector("#fpp-shop-name");
+    const details = modal.querySelector("#fpp-shop-details");
+    const feedback = modal.querySelector(".flash");
+    const suggestionsEl = modal.querySelector(".fpp-shop-suggestions");
+    const markSelected = () => {
+      for (const chip of suggestionsEl.querySelectorAll("button")) {
+        chip.setAttribute("aria-pressed", String(key(chip.textContent) === key(details.value)));
       }
-      return events;
-    }).catch(err => {
-      console.warn("Familienplaner Plus: calendar refresh failed", id, err);
-      // Keep stale events visible, but do not reset their age or cache an error.
-      const last = this._cc?.[id] || this._fppLastCal?.[id] || cached;
-      if (last) return last.ev;
-      // Cold start can have a persisted snapshot but no in-memory cache.
-      return [...new Set(Object.values(this._events || {}).flat().filter(x => x.cal === id))];
-    }).finally(() => {
-      if (this._ccP === inflight && inflight[id] === entry) delete inflight[id];
-    });
-    inflight[id] = entry;
-    return pick(await entry.p, s, e);
+    };
+    const refreshSuggestions = () => {
+      const groups = suggestions(card, id, item?.summary ?? name?.value);
+      suggestionsEl.replaceChildren();
+      for (const [type, values] of Object.entries(groups)) {
+        if (!values.length) continue;
+        const group = document.createElement("section");
+        group.className = "fpp-shop-group";
+        group.dataset.type = type;
+        const label = document.createElement("div");
+        label.className = "fpp-shop-group-title";
+        label.textContent = t[type];
+        const chips = document.createElement("div");
+        chips.className = "fpp-shop-chips";
+        for (const value of values) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "fpp-shop-chip";
+          chip.textContent = value;
+          chip.addEventListener("click", () => {
+            if (card._fppBusy) return;
+            details.value = value;
+            markSelected();
+          });
+          chips.append(chip);
+        }
+        group.append(label, chips);
+        suggestionsEl.append(group);
+      }
+      markSelected();
+    };
+    name?.addEventListener("input", refreshSuggestions);
+    details.addEventListener("input", markSelected);
+    refreshSuggestions();
+    const save = async () => {
+      if (card._fppBusy) return;
+      const title = name?.value.trim();
+      const description = details.value.trim();
+      if (!item && !title) { feedback.textContent = t.required; name.focus(); return; }
+      if (!can(card, id, (item ? UPDATE : CREATE) | DESCRIPTION)) {
+        feedback.textContent = t.unsupported;
+        return;
+      }
+      card._fppBusy = true;
+      const controls = [...modal.querySelectorAll("input, button")];
+      controls.forEach((c) => { c.disabled = true; });
+      feedback.textContent = "";
+      try {
+        if (item) {
+          // Ein leerer String löscht die Details explizit (weglassen würde sie behalten).
+          await card._hass.callService("todo", "update_item", { item: item.uid, description }, { entity_id: id });
+        } else {
+          await card._hass.callService("todo", "add_item", { item: title, ...(description ? { description } : {}) }, { entity_id: id });
+        }
+        await card._loadTodo(id);
+      } catch {
+        feedback.textContent = t.failed;
+        return;
+      } finally {
+        card._fppBusy = false;
+        controls.forEach((c) => { c.disabled = false; });
+      }
+      if (item) card._modal("");
+      else {
+        // Wie bisher: mehrere Artikel nacheinander hinzufügen.
+        name.value = details.value = "";
+        refreshSuggestions();
+        feedback.textContent = t.added;
+        name.focus();
+      }
+    };
+    card._mh = { "fpp-shop-save": save };
+    const enter = (e) => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      save();
+    };
+    name?.addEventListener("keydown", enter);
+    details.addEventListener("keydown", enter);
   }
-  P.patch("_getCal", () => getCal);
-  P.patch("_calInvalidate", orig => function (id) {
-    // Preserve last good data as failure fallback only. Never serve as a fresh cache.
-    this._fppLastCal ||= Object.create(null);
-    if (this._cc?.[id]) this._fppLastCal[id] = this._cc[id];
-    return orig.call(this, id);
-  });
-  P.patch("_watchIds", orig => function (...args) {
-    return [...new Set(orig.apply(this, args))];
-  });
-  P.calendarCache = { getCal, fetchEvents };
-})();
-// ---- src/56-render-cache.js ----
-// Reuse sorted custom image mappings for one synchronous render only.
-// No persistent cache: in-place mutations and changes between renders stay visible.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-  P.patch("_draw", orig => function (...args) {
-    const previous = this._fppDrawImages;
-    this._fppDrawImages = new Map();
-    try { return orig.apply(this, args); }
-    finally { this._fppDrawImages = previous; }
-  });
-  P.patch("_customBilder", orig => function (...args) {
-    const cache = this._fppDrawImages;
-    if (!cache) return orig.apply(this, args);
-    const id = this._bildListe();
-    const items = this._todos[id];
-    if (!cache.has(items)) cache.set(items, orig.apply(this, args));
-    return cache.get(items);
-  });
 })();

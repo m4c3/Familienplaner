@@ -30,26 +30,26 @@ views:
             farbe: "#d6336c"
             foto: input_text.fp_foto_1
             kalender: [Mama]
-            aemtli: Ämtli Mama
+            aufgaben: Aufgaben Mama
             bilder: true
           - name: Papa
             farbe: "#e8590c"
             foto: input_text.fp_foto_2
             kalender: [Papa, Arbeit]
-            aemtli: Ämtli Papa
+            aufgaben: Aufgaben Papa
             bilder: true
           - name: Kind 1
             farbe: "#2b8a3e"
             foto: input_text.fp_foto_3
             kalender: [Kind 1]
-            aemtli: Ämtli Kind 1
+            aufgaben: Aufgaben Kind 1
             sterne: counter.fp_sterne_3
             bilder: true
           - name: Kind 2
             farbe: "#7048e8"
             foto: input_text.fp_foto_4
             kalender: [Kind 2]
-            aemtli: Ämtli Kind 2
+            aufgaben: Aufgaben Kind 2
             sterne: counter.fp_sterne_4
             bilder: true
 

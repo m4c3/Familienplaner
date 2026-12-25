@@ -1,4 +1,4 @@
-// Termine anlegen/bearbeiten/löschen: Logik und Upstream-Ankerstellen.
+// Termine anlegen/bearbeiten/löschen: Logik und Ankerstellen der Basis.
 // Läuft mit TZ=Europe/Berlin (siehe package.json), damit Sommer-/Winterzeit-Offsets prüfbar sind.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { loadCard } from "./helpers/load.mjs";
 
 const BUNDLE = new URL("../dist/familienplaner-plus.js", import.meta.url).pathname;
-const UPSTREAM_SRC = readFileSync(new URL("../dist/familienplaner-card.js", import.meta.url), "utf8");
+const BASE_SRC = readFileSync(new URL("../dist/familienplaner-card.js", import.meta.url), "utf8");
 const { ctx } = loadCard(BUNDLE);
 const E = ctx.__FP_PLUS__.events;
 const UI = ctx.__FP_PLUS__.ui;
@@ -200,100 +200,215 @@ test("targets: nur Personen/Familie mit Kalender, der Anlegen erlaubt", () => {
   ]);
 });
 
-// ---------- Upstream-Ankerstellen der Oberfläche ----------
-test("Kopfzeile: Anker «Essen» existiert upstream, Knopf wird davor eingefügt", () => {
-  assert.ok(UPSTREAM_SRC.includes(UI.HEADER_ANCHOR), "Upstream-Kopfzeile geändert – HEADER_ANCHOR anpassen");
-  const html = `<div class="wx">${UI.HEADER_ANCHOR} title="Essen"></button></div>`;
-  const out = UI.injectHeaderButton(html, "Termin");
-  assert.ok(out.indexOf('data-act="fpp-new"') < out.indexOf('data-act="essen"'));
-  assert.equal(UI.injectHeaderButton("<div></div>", "Termin"), "<div></div>", "ohne Anker unverändert");
-});
-
-test("Termin-Dialog upstream: Fusszeile mit .hint, die ersetzt wird", () => {
-  const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
+// ---------- Ankerstellen der Basis in der Oberfläche ----------
+test("Termin-Dialog der Basis: Fusszeile mit Abstand und «Schliessen», ohne Bild- und Google-Hinweis", () => {
+  const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(BASE_SRC);
   assert.ok(m, "_openEvent nicht gefunden");
-  assert.match(m[0], /<div class="dlg-f">[\s\S]*<span class="hint">/);
+  assert.match(m[0], /<div class="dlg-f"><span class="sp"><\/span><button class="btn" data-m="close">/);
+  assert.doesNotMatch(m[0], /class="hint"|Google Kalender|data-m="bild"|Bild zuweisen/);
 });
 
-test("Upstream-Klick: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
-  assert.match(UPSTREAM_SRC, /case "ev": \{[^}]*this\._openEvent\(ev, el\.dataset\.key\)/);
+test("Regression: keine externen Schriften und Bilddienste im Bundle", () => {
+  const bundle = readFileSync(BUNDLE, "utf8");
+  for (const s of ["fonts.googleapis", "fonts.gstatic", "unsplash", "wikimedia", "Bricolage", "Figtree", "Caveat", "Bild zuweisen", "Google Kalender bearbeitet"]) {
+    assert.ok(!bundle.toLowerCase().includes(s.toLowerCase()), `«${s}» steht noch im Bundle`);
+  }
 });
 
-test("Upstream normalisiert Termine mit uid, rid und cal", () => {
-  assert.match(UPSTREAM_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
+test("Klick in der Basis: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
+  assert.match(BASE_SRC, /case "ev": \{[^}]*this\._openEvent\(ev, el\.dataset\.key\)/);
 });
 
-// ---------- kompakt ----------
-test("Kompakt: Abfall-Hinweis wird hinter das Datum verschoben", () => {
-  const K = ctx.__FP_PLUS__.kompakt;
-  const al = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
-  const hd = '<header class="hd"><div class="when"><div class="clock">16:00</div>\n<div class="date">Dienstag</div>\n</div></header>';
-  assert.equal(K.moveAlerts(hd + al, al), hd.replace('<div class="date">Dienstag</div>', '<div class="date">Dienstag</div>' + al));
-  assert.equal(K.moveAlerts(hd, ""), hd, "ohne Hinweis unverändert");
-  assert.equal(K.moveAlerts("<header></header>" + al, al), "<header></header>" + al, "ohne Datum unverändert");
+test("Die Basis normalisiert Termine mit uid, rid und cal", () => {
+  assert.match(BASE_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
 });
 
-test("Kompakt: upstream hängt den Abfall-Hinweis ans Ende der Kopfzeile, Datum als <div class=\"date\">", () => {
-  const m = /    _header\(\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
-  assert.ok(m);
-  assert.match(m[0], /<\/header>\s*\$\{this\._alertBar\(\)\}`;\s*\n    \}/);
-  assert.match(m[0], /<div class="date">/);
+// ---------- Kopfzeile (Basis _header) ----------
+// Karte ohne DOM: _header der Basis mit erfundenen Daten aufrufen
+const Card = ctx.__FP_PLUS__.Card;
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const headerOf = ({ start = today0(), kompakt = false, alerts = "", targets = [] } = {}) => {
+  const card = Object.create(Card.prototype);
+  Object.assign(card, {
+    _hass: { states: {} },
+    _config: { kompakt, familie: { name: "Familie", farbe: "#1", kalender: [] }, personen: [] },
+    _view: "woche", _anchor: start, _orient: "auto",
+    _visibleRange: () => [start, new Date(+start + 7 * 864e5)],
+    _wx: () => null, _alertBar: () => alerts, _cals: () => targets,
+  });
+  return card._header();
+};
+const AL = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
+
+test("Kopfzeile: Pfeile um «Heute», «zurück» ist bei heute ausgegraut", () => {
+  const html = headerOf();
+  assert.ok(html.indexOf('data-act="prev"') < html.indexOf('data-act="heute"'));
+  assert.ok(html.indexOf('data-act="heute"') < html.indexOf('data-act="next"'));
+  assert.match(html, /<button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" disabled>‹<\/button>/);
+  assert.match(html, /<button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›<\/button>/);
+  const later = new Date(+today0() + 7 * 864e5);
+  assert.doesNotMatch(headerOf({ start: later }), /data-act="prev"[^>]*disabled/);
 });
 
-// ---------- Navigation ----------
-test("Navigation: Pfeile um «Heute», Anker existiert upstream", () => {
-  const N = ctx.__FP_PLUS__.nav;
-  assert.match(UPSTREAM_SRC, N.PAGER_RE, "Upstream-Pager geändert – PAGER_RE anpassen");
-  const html = '<div class="pager">\n  <button class="today" data-act="heute">Heute</button>\n</div>';
-  const out = N.injectArrows(html, { prev: "Zurück", next: "Weiter" }, true);
-  assert.ok(out.indexOf('data-act="prev"') < out.indexOf('data-act="heute"'));
-  assert.ok(out.indexOf('data-act="heute"') < out.indexOf('data-act="next"'));
-  assert.match(out, /data-act="prev"[^>]*disabled/);
-  assert.doesNotMatch(N.injectArrows(html, { prev: "", next: "" }, false), /disabled/);
-  assert.equal(N.injectArrows("<div></div>", { prev: "", next: "" }, false), "<div></div>");
+test("Kopfzeile: Pfeil-Beschriftungen haben eine englische Übersetzung im Wörterbuch der Basis", () => {
+  assert.match(BASE_SRC, /"Zurück": "Back"/);
+  assert.match(BASE_SRC, /"Weiter": "Next"/);
 });
 
-test("Navigation: upstream wertet prev/next aus und setzt nach Wischen _swiped", () => {
-  assert.match(UPSTREAM_SRC, /case "prev": case "next": this\._go\(/);
-  assert.match(UPSTREAM_SRC, /this\._swiped = true; this\._go\(/);
-  assert.match(UPSTREAM_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
+test("Kopfzeile: Abfall-Hinweis ohne kompakt als eigene Zeile nach der Kopfzeile", () => {
+  const html = headerOf({ alerts: AL }).trim();
+  assert.ok(html.endsWith(AL));
+  assert.equal(html.split(AL).length, 2, "Hinweis genau einmal");
 });
 
-// ---------- Tagesansicht: Spuren je Überlappungsgruppe ----------
-const T = ctx.__FP_PLUS__.tagspuren;
-const tev = (top, hgt, lanes = "50% + 2px", w = "50% - 4px") => `<button class="tev " data-act="ev" style="top:${top}px;height:${hgt}px;left:calc(${lanes});width:calc(${w})">x</button>`;
+test("Kopfzeile: mit kompakt steht der Abfall-Hinweis direkt unter dem Datum", () => {
+  const html = headerOf({ kompakt: true, alerts: AL });
+  assert.match(html, /<div class="date">[^<]*<\/div>\s*<div class="alerts">/);
+  assert.ok(html.trim().endsWith("</header>"));
+  assert.equal(html.split(AL).length, 2, "Hinweis genau einmal");
+});
+
+test("Kopfzeile: Knopf «Termin» über _headerExtraButtons vor «Essen», nur mit beschreibbarem Kalender", () => {
+  const without = headerOf();
+  assert.doesNotMatch(without, /data-act="fpp-new"/);
+  // beschreibbarer Familienkalender (supported_features 1 = anlegen)
+  const card = Object.create(Card.prototype);
+  Object.assign(card, {
+    _hass: { states: { "calendar.familie": { attributes: { supported_features: 7 } } } },
+    _config: { familie: { name: "Familie", farbe: "#1", kalender: ["calendar.familie"] }, personen: [] },
+    _cals: (l) => l || [],
+  });
+  const btn = card._headerExtraButtons();
+  assert.match(btn, /<button class="homebtn" data-act="fpp-new" title="Termin">/);
+  const start = today0();
+  Object.assign(card, { _view: "woche", _anchor: start, _orient: "auto", _visibleRange: () => [start, new Date(+start + 7 * 864e5)], _wx: () => null, _alertBar: () => "" });
+  const html = card._header();
+  assert.ok(html.indexOf('data-act="fpp-new"') > 0 && html.indexOf('data-act="fpp-new"') < html.indexOf('data-act="essen"'));
+});
+
+test("_go blättert nicht, solange ein Termin gespeichert wird", () => {
+  let n = 0;
+  const card = Object.create(Card.prototype);
+  Object.assign(card, { _fppBusy: true, _view: "tag", _anchor: today0(), _refreshCalendars: () => n++, _render: () => n++ });
+  card._go(1);
+  assert.equal(n, 0);
+  card._fppBusy = false;
+  card._go(1);
+  assert.equal(n, 2);
+});
+
+test("Wischen: Pointer- und Touch-Weg zusammen blättern genau einen Schritt", () => {
+  const on = {};
+  const root = { addEventListener: (t, f) => { (on[t] ||= []).push(f); } };
+  const fire = (t, e) => (on[t] || []).forEach((f) => f(e));
+  const steps = [];
+  const card = Object.create(Card.prototype);
+  card._go = (d) => steps.push(d);
+  card._bindSwipe(root);
+  const target = { closest: (sel) => (sel === ".main" ? {} : null) };
+  const pt = (x) => ({ clientX: x, clientY: 100, target });
+  const tch = (x) => ({ touches: [{ clientX: x, clientY: 100 }], changedTouches: [{ clientX: x, clientY: 100 }], target });
+  // Browser liefert Pointer und Touch: pointerup kommt an
+  fire("pointerdown", pt(300)); fire("touchstart", tch(300)); fire("pointerup", pt(100)); fire("touchend", tch(100));
+  assert.deepEqual(steps, [1]);
+  assert.equal(card._swiped, true, "folgender click zählt nicht als Tippen");
+  // Browser bricht Pointer mit pointercancel ab: touchend blättert
+  fire("pointerdown", pt(100)); fire("touchstart", tch(100)); fire("pointercancel", {}); fire("touchend", tch(300));
+  assert.deepEqual(steps, [1, -1]);
+  // zu kurz, zu senkrecht oder ausserhalb des Kalenders: kein Wisch
+  fire("touchstart", tch(300)); fire("touchend", tch(260));
+  fire("touchstart", tch(300)); fire("touchend", { changedTouches: [{ clientX: 100, clientY: 400 }] });
+  fire("touchstart", { ...tch(300), target: { closest: () => null } }); fire("touchend", tch(100));
+  assert.deepEqual(steps, [1, -1]);
+  clearTimeout(card._swipedT);
+});
+
+test("Wischen: _swiped wird kurz nach dem Wisch zurückgesetzt (am Touchscreen folgt oft kein click)", async () => {
+  const on = {};
+  const card = Object.create(Card.prototype);
+  card._go = () => {};
+  card._bindSwipe({ addEventListener: (t, f) => { (on[t] ||= []).push(f); } });
+  const target = { closest: (sel) => (sel === ".main" ? {} : null) };
+  on.touchstart[0]({ touches: [{ clientX: 300, clientY: 100 }], target });
+  on.touchend[0]({ changedTouches: [{ clientX: 100, clientY: 100 }] });
+  assert.equal(card._swiped, true);
+  await new Promise((r) => setTimeout(r, 450));
+  assert.equal(card._swiped, false);
+});
+
+test("Basis wertet prev/next aus und setzt nach Wischen _swiped", () => {
+  assert.match(BASE_SRC, /case "prev": case "next": this\._go\(/);
+  assert.match(BASE_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
+});
+
+// ---------- Tagesansicht und Woche: Darstellung der Basis ----------
+const DAY = new Date(2026, 6, 8); // Mittwoch, kein Feiertag
+const at = (h, m = 0) => new Date(2026, 6, 8, h, m);
+const tev = (title, a, b) => ({ title, start: a, end: b, allDay: false });
+// Karte ohne DOM: nur was _dayView/_weekView brauchen, Nebensächliches leer
+const stubCard = ({ events = {}, hidden = [], famCal = true, famColor = "#e91e63" } = {}) => Object.assign(Object.create(Card.prototype), {
+  _config: { personen: [{ name: "Mama", farbe: "#f44336" }, { name: "Papa", farbe: "#2196f3" }, { name: "Kind", farbe: "#4caf50" }], familie: { name: "Familie", farbe: famColor, kalender: famCal ? ["calendar.familie"] : [] } },
+  _events: { familie: [], p0: [], p1: [], p2: [], ...events },
+  _hidden: new Set(hidden), _anchor: DAY, _view: "tag", _weekDays: 2,
+  _visibleRange: () => [DAY, new Date(2026, 6, 10)],
+  _cals: (l) => l || [], _meal: () => null, _abfall: () => [], _wx: () => null, _nowWx: () => null, _mealButtons: () => "",
+  _avatar: () => "", _dayInfo: () => "", _chip: () => "", _bildFor: () => null,
+});
+const tcols = (html) => html.split('<div class="tcol"').slice(1);
 const geo = (html) => [...html.matchAll(/left:calc\(([\d.]+)% \+ 2px\);width:calc\(([\d.]+)% - 4px\)/g)].map((m) => [+(+m[1]).toFixed(2), +(+m[2]).toFixed(2)]);
 
-test("Tagesansicht: Upstream-Markup der Termine passt zum Muster", () => {
-  assert.match(UPSTREAM_SRC, /<button class="tev \$\{[^`]*style="top:\$\{top\}px;height:\$\{hgt\}px;left:calc\(\$\{\(l \/ n\) \* 100\}% \+ 2px\);width:calc\(\$\{100 \/ n\}% - 4px\)/, "Upstream-Tagesansicht geändert – TEV_RE anpassen");
-  assert.match(UPSTREAM_SRC, /<div class="tcol"/);
-});
-
 test("Tagesansicht: Termin allein am Morgen volle Breite, nur der überlappende Abend halbiert", () => {
-  const html = `<div class="tcol" style="--c:red">${tev(60, 87, "0% + 2px")}${tev(660, 57, "0% + 2px")}${tev(720, 117, "0% + 2px")}${tev(750, 27)}</div>`;
-  assert.deepEqual(geo(T.relane(html)), [[0, 100], [0, 100], [0, 50], [50, 50]]);
+  const p1 = [tev("Morgen", at(8), at(9, 30)), tev("A", at(18), at(19)), tev("B", at(19), at(21)), tev("C", at(19, 30), at(20))];
+  const [, , papa] = tcols(stubCard({ events: { p1 } })._dayView());
+  assert.deepEqual(geo(papa), [[0, 100], [0, 100], [0, 50], [50, 50]]);
 });
 
-test("Tagesansicht: Spalten unabhängig, drei Überlappende in drei Spuren, Kette zählt als eine Gruppe", () => {
-  const a = `<div class="tcol">${tev(0, 100)}${tev(10, 100)}${tev(20, 100)}</div>`;
-  const b = `<div class="tcol">${tev(0, 60)}${tev(50, 60)}${tev(100, 60)}</div>`;
-  assert.deepEqual(geo(T.relane(a + b)), [[0, 33.33], [33.33, 33.33], [66.67, 33.33], [0, 50], [50, 50], [0, 50]]);
+test("Tagesansicht: Spalten unabhängig, ein Termin pro Spalte volle Breite", () => {
+  const out = stubCard({ events: { p0: [tev("x", at(9), at(10))], p1: [tev("y", at(9), at(10)), tev("z", at(9, 30), at(11))] } })._dayView();
+  const [, mama, papa] = tcols(out);
+  assert.deepEqual(geo(mama), [[0, 100]]);
+  assert.deepEqual(geo(papa), [[0, 50], [50, 50]]);
 });
 
-test("Tagesansicht: anderes HTML bleibt unverändert", () => {
-  const html = `<div class="day"><div class="adcell"><button class="ev">ganztags</button></div></div>`;
-  assert.equal(T.relane(html), html);
+test("Tagesansicht: dayLanes – drei Überlappende in drei Spuren, Kette zählt als eine Gruppe", () => {
+  const lanes = (items) => plain(Card.dayLanes(items)).map(({ lane, n }) => `${lane}/${n}`);
+  assert.deepEqual(lanes([{ top: 0, end: 100 }, { top: 10, end: 110 }, { top: 20, end: 120 }]), ["0/3", "1/3", "2/3"]);
+  assert.deepEqual(lanes([{ top: 0, end: 60 }, { top: 50, end: 110 }, { top: 100, end: 160 }]), ["0/2", "1/2", "0/2"]);
+  assert.deepEqual(lanes([{ top: 100, end: 160 }, { top: 0, end: 60 }]), ["0/1", "0/1"]);
+  assert.deepEqual(lanes([]), []);
 });
 
-test("Tagesansicht: kurze Termine (≤ 40 px) bekommen fpp-kurz, längere nicht", () => {
-  const out = T.relane(`<div class="tcol">${tev(0, 27)}${tev(100, 57)}</div>`);
-  assert.equal((out.match(/class="tev fpp-kurz/g) || []).length, 1);
-  assert.match(out, /class="tev fpp-kurz [^"]*" data-act="ev" style="top:0px;height:27px/);
+test("Tagesansicht: Mindesthöhe zählt für Überlappung (kurze Termine verdecken sich nicht)", () => {
+  // 10-Minuten-Termine 9:00 und 9:15 überlappen nur optisch (Mindesthöhe 26 px)
+  const [, , papa] = tcols(stubCard({ events: { p1: [tev("a", at(9), at(9, 10)), tev("b", at(9, 15), at(9, 25))] } })._dayView());
+  assert.deepEqual(geo(papa), [[0, 50], [50, 50]]);
+});
+
+test("Tagesansicht: kurze Termine (≤ 40 px) bekommen «kurz», längere nicht", () => {
+  const [, , papa] = tcols(stubCard({ events: { p1: [tev("halb", at(8), at(8, 30)), tev("lang", at(10), at(11)), tev("mini", at(13), at(13, 5))] } })._dayView());
+  const cls = [...papa.matchAll(/<button class="tev ([^"]*)"[^>]*>\s*<span class="tt">([^<]*)</g)].map((m) => `${m[2]}:${m[1].trim()}`);
+  assert.deepEqual(cls, ["halb:kurz", "lang:", "mini:kurz"]);
+});
+
+test("Tagesansicht: Spalten tragen Schlüssel, Tag und erste Stunde; ausgeblendete Personen fehlen", () => {
+  const out = stubCard({ hidden: ["Papa"] })._dayView();
+  const slots = [...out.matchAll(/<div class="tcol" data-act="slot" data-slot-key="([^"]+)" data-slot-day="([^"]+)" data-slot-h0="(\d+)"/g)].map((m) => `${m[1]}@${m[2]}/${m[3]}`);
+  assert.deepEqual(slots, ["familie@2026-07-08/7", "p0@2026-07-08/7", "p2@2026-07-08/7"]);
+  const noFam = stubCard({ famCal: false, events: { p0: [tev("früh", at(5), at(6))] } })._dayView();
+  assert.deepEqual([...noFam.matchAll(/data-slot-key="([^"]+)"[^>]*data-slot-h0="(\d+)"/g)].map((m) => `${m[1]}/${m[2]}`), ["p0/5", "p1/5", "p2/5"]);
+});
+
+test("Woche: freie Zellen tragen Person und Tag, ausgeblendete nicht; Familienband mit Familienfarbe", () => {
+  const out = stubCard({ hidden: ["Papa"], events: { familie: [{ title: "Ausflug", start: DAY, end: new Date(2026, 6, 9), allDay: true }] } })._weekView();
+  const slots = [...out.matchAll(/data-slot-key="([^"]+)" data-slot-day="([^"]+)"/g)].map((m) => `${m[1]}@${m[2]}`);
+  assert.deepEqual(slots, ["tag@2026-07-08", "familie@2026-07-08", "p0@2026-07-08", "p2@2026-07-08", "tag@2026-07-09", "p0@2026-07-09", "p2@2026-07-09"]);
+  assert.equal((out.match(/<div class="pcell hid"><\/div>/g) || []).length, 2);
+  assert.match(out, /<div class="band" data-act="slot" data-slot-key="familie" data-slot-day="2026-07-08" style="grid-column:2 \/ -1;--c:#e91e63">/);
+  const bad = stubCard({ famColor: 'red"><x', events: { familie: [{ title: "Ausflug", start: DAY, end: new Date(2026, 6, 9), allDay: true }] } })._weekView();
+  assert.match(bad, /style="grid-column:2 \/ -1;--c:red&quot;&gt;&lt;x">/);
 });
 
 // ---------- Antippen einer freien Stelle ----------
-const A = ctx.__FP_PLUS__.antippen;
-
 test("defaults: angetippte Uhrzeit, halbe Stunde, spät abends bis zum Folgetag", () => {
   const now = new Date(2026, 6, 1, 14, 20);
   const d = plain(E.defaults(now, new Date(2026, 6, 3), 14.5));
@@ -305,34 +420,6 @@ test("defaults: angetippte Uhrzeit, halbe Stunde, spät abends bis zum Folgetag"
 test("defaults: vergangener Tag bekommt 9–10 Uhr an diesem Tag (nicht heute)", () => {
   const d = plain(E.defaults(new Date(2026, 6, 10, 14, 20), new Date(2026, 6, 3)));
   assert.deepEqual([d.date, d.from, d.to], ["2026-07-03", "09:00", "10:00"]);
-});
-
-test("Woche: freie Zellen bekommen Person und Tag, ausgeblendete und andere Elemente nicht", () => {
-  const row = (band) => `<div class="wrow now" style="x"><div class="dcell">d</div>${band ? '<div class="band" style="grid-column:2 / -1">b</div>' : ""}<div class="pcell" style="--c:red"></div><div class="pcell hid"></div><div class="pcell" style="--c:blue"></div></div>`;
-  const out = A.markWeek(`<div class="week"><div class="wbody">${row(true)}<div class="kwsep"></div>${row(false)}</div></div>`, new Date(2026, 6, 5));
-  const slots = [...out.matchAll(/data-fpp-key="([^"]+)" data-fpp-day="([^"]+)"/g)].map((m) => `${m[1]}@${m[2]}`);
-  assert.deepEqual(slots, ["tag@2026-07-05", "familie@2026-07-05", "p0@2026-07-05", "p2@2026-07-05", "tag@2026-07-06", "p0@2026-07-06", "p2@2026-07-06"]);
-  assert.match(out, /<div class="pcell hid"><\/div>/);
-  assert.match(A.markWeek(`<div class="wrow x"><div class="band" style="grid-column:2 / -1">b</div></div>`, new Date(2026, 6, 5), "#e91e63"), /<div class="band" style="grid-column:2 \/ -1;--c:#e91e63" data-act="fpp-slot"/);
-  assert.match(A.markWeek(`<div class="wrow x"><div class="band" style="grid-column:2 / -1">b</div></div>`, new Date(2026, 6, 5), 'red"><x'), /style="grid-column:2 \/ -1" data-act/);
-});
-
-test("Tag: Spalten bekommen Schlüssel und erste Stunde; passt die Anzahl nicht, bleibt alles unverändert", () => {
-  const html = `<div class="hours"><div class="hr" style="height:60px"><span>07:00</span></div></div><div class="tcol" style="a"></div><div class="tcol" style="b"></div>`;
-  const out = A.markDay(html, "2026-07-05", ["familie", "p1"]);
-  assert.match(out, /<div class="tcol" data-act="fpp-slot" data-fpp-key="familie" data-fpp-day="2026-07-05" data-fpp-h0="7"/);
-  assert.match(out, /data-fpp-key="p1"/);
-  assert.equal(A.markDay(html, "2026-07-05", ["familie"]), html);
-});
-
-test("Antippen: Upstream-Ankerstellen in Woche und Tag vorhanden", () => {
-  assert.match(UPSTREAM_SRC, /rows \+= `<div class="wrow /);
-  assert.match(UPSTREAM_SRC, /return `<div class="pcell hid"><\/div>`/);
-  assert.match(UPSTREAM_SRC, /return `<div class="pcell" style="--c:\$\{p\.farbe\}">/);
-  assert.match(UPSTREAM_SRC, /<div class="band" style="grid-column:2 \/ -1">/);
-  assert.match(UPSTREAM_SRC, /<div class="dcell" style="grid-row:/);
-  assert.match(UPSTREAM_SRC, /<div class="hr" style="height:\$\{PX\}px"><span>\$\{pad\(h\)\}:00<\/span>/);
-  assert.match(UPSTREAM_SRC, /const colsDef = \[\.\.\.\(this\._cals\(fam\.kalender\)\.length \? \[\{ key: "familie"[^\n]*all\.filter\(\(p\) => !this\._hidden\.has\(p\.name\)\)/, "Upstream-Spalten der Tagesansicht geändert – keys in 22-antippen anpassen");
 });
 
 test("Regression: ungültige Kalenderdaten und Uhrzeiten werden abgelehnt", () => {
@@ -350,10 +437,3 @@ test("Winterzeit: doppelte lokale Uhrzeit braucht expliziten Offset", () => {
   for (const fromChoice of choices) assert.equal(E.buildEvent({...x,fromChoice}).event.dtstart,fromChoice);
 });
 
-test("Kalenderbilder sind standardmäßig aktiv und nur explizites false schaltet ab", () => {
-  const K = ctx.__FP_PLUS__.kalenderbilder;
-  assert.equal(K.enabled({_config:{}}), true);
-  assert.equal(K.enabled({_config:{kalenderbilder:true}}), true);
-  assert.equal(K.enabled({_config:{kalenderbilder:false}}), false);
-  assert.equal(K.stripLongPress('<button data-lp="bild">X</button><button data-lp="foto">Y</button>'), '<button>X</button><button data-lp="foto">Y</button>');
-});

@@ -12,7 +12,7 @@
 <script src="../../dist/familienplaner-plus.js"></script>
 <script>
   const q = new URLSearchParams(location.search);
-  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → upstream-Kachel «tileonly»)
+  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Aufgaben → Kachel der Basis «tileonly»)
   const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
   // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
   const mehr = q.get("viele") ? [
@@ -33,7 +33,7 @@
     abfall: "sensor.abfall",
     wetter: "weather.home",
     kompakt: !!q.get("kompakt"),
-    kalenderbilder: !q.has("ohnebilder"),
+    kalenderbilder: false, // veraltete Option, wird seit dem Entfernen der Terminbilder ignoriert
     dunkel: q.get("dunkel") || "hell",
     sprache: q.get("sprache") || "de",
   });

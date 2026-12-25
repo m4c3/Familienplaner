@@ -1,5 +1,5 @@
 // Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
-// Hängt sich an drei Upstream-Stellen: _header (Knopf «Termin»), _click (Knopf auswerten),
+// Hängt sich an drei Stellen der Basis: _headerExtraButtons (Knopf «Termin»), _click (Knopf auswerten),
 // _openEvent (Termin-Dialog um «Bearbeiten» und «Löschen» ergänzen).
 (() => {
   const P = globalThis.__FP_PLUS__;
@@ -55,7 +55,7 @@
       errFutureHint: "This calendar may not support “all following”. “Only this one” usually works.", errDetail: "Message",
     },
   };
-  // Gleiche Regel wie upstream _applyLang: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
+  // Gleiche Regel wie _applyLang der Basis: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
   const lang = (card) => {
     const want = String(card._config?.sprache || "auto").toLowerCase();
     const ha = String(card._hass?.locale?.language || card._hass?.language || globalThis.navigator?.language || "de").toLowerCase();
@@ -77,7 +77,7 @@
   .fpp-form { display:flex; flex-direction:column; gap:12px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
   .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }
-  /* kompakter als upstream (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
+  /* kompakter als die Basis (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
   .dlg-b.fpp-form input:not([type=checkbox]), .dlg-b.fpp-form select, .dlg-b.fpp-form textarea { font-size:16px; padding:9px 12px; min-height:44px; font-weight:400; }
   .dlg-b.fpp-form select { width:100%; font:inherit; font-size:16px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .fpp-notes:empty, .fpp-form .flash:empty, .fpp-delq .flash:empty { display:none; }
@@ -114,21 +114,15 @@
   };
 
   // ---------- Knopf in der Kopfzeile ----------
-  // Steht vor dem Upstream-Knopf «Essen». Fehlt dieser Anker, wird nichts eingefügt (Test prüft den Anker).
-  const HEADER_ANCHOR = '<button class="homebtn" data-act="essen"';
-  const injectHeaderButton = (html, label) => {
-    const i = html.indexOf(HEADER_ANCHOR);
-    if (i < 0) return html;
-    const btn = `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>\n            `;
-    return html.slice(0, i) + btn + html.slice(i);
-  };
+  // Die Basis ruft _headerExtraButtons() direkt vor dem Knopf «Essen» auf.
+  const headerButton = (label) => `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>`;
 
-  P.patch("_header", (orig) => function (...args) {
+  P.patch("_headerExtraButtons", (orig) => function (...args) {
     const html = orig.apply(this, args);
     try {
       if (!E.targets(this).length) return html;
       ensureStyle(this);
-      return injectHeaderButton(html, T(this).btn);
+      return headerButton(T(this).btn) + html;
     } catch (err) { console.warn("Familienplaner Plus: Kopfzeile", err); return html; }
   });
 
@@ -154,15 +148,20 @@
       const calName = this._hass.states[e.cal]?.attributes?.friendly_name || e.cal;
       const row = this.shadowRoot.querySelector('#modal .dlg-b ha-icon[icon="mdi:calendar-account"]')?.parentElement;
       if (row && who?.name && sameName(who.name, calName)) row.lastChild.textContent = who.name;
-    } catch (err) { /* Anzeige wie upstream */ }
+    } catch (err) { /* Anzeige wie in der Basis */ }
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");
-      const hint = foot?.querySelector(".hint");
       if (!foot) return;
-      if (!perm.edit && !perm.del) { if (hint) { hint.className = "fpp-ro"; hint.textContent = t.readOnly; } return; }
-      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}<span class="sp"></span>`;
-      if (hint) hint.outerHTML = btns; else foot.insertAdjacentHTML("afterbegin", btns);
+      // Die Basis zeigt im Fuss nur Abstand und «Schliessen»; davor kommen Hinweis oder Knöpfe
+      const sp = foot.querySelector(".sp");
+      if (!perm.edit && !perm.del) {
+        const ro = `<span class="fpp-ro">${esc(t.readOnly)}</span>`;
+        if (sp) sp.outerHTML = ro; else foot.insertAdjacentHTML("afterbegin", ro);
+        return;
+      }
+      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}${sp ? "" : `<span class="sp"></span>`}`;
+      foot.insertAdjacentHTML("afterbegin", btns);
       this._mh = { ...(this._mh || {}), "fpp-edit": () => openForm(this, e, key), "fpp-del": () => confirmDelete(this, e) };
     } catch (err) { console.warn("Familienplaner Plus: Termin-Dialog", err); }
   });
@@ -386,5 +385,5 @@
     card._refreshCalendars(true);
   }
 
-  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT, openForm };
+  P.ui = { headerButton, lang, TXT, openForm };
 })();

@@ -15,7 +15,9 @@
 > - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
 > - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
 >
-> - **Calendar images** (optional): `kalenderbilder: false` disables automatic and custom event images and the event image assignment action for the whole card. Default: `true`; individual `bilder` settings still apply when enabled. Avatars, rewards and the shared image list remain unchanged.
+> - **No event images, no Google Fonts:** automatic photos on events (Unsplash), the web photo search and custom event images have been removed, as has the `kalenderbilder` option (an existing entry is ignored). The card uses system fonts and no longer loads anything from the internet on its own. Person photos, reward pictures, recipe pictures and the night slideshow stay.
+>
+> - **Bring! shopping list:** tap an item name or its details to edit or clear the details. Use "+" to add items with optional details (e.g. quantity or variety). Quick-select 1, 2 or 3 pieces for any item. No built-in litre or millilitre presets. Tap relevant detail suggestions for common products or descriptions of previously checked-off items from the same list, then freely edit them. Suggestions use built-in examples and items loaded from Home Assistant, not the Bring! recommendation API. The checkbox still checks off the item.
 >
 > **Installation with HACS**
 >
@@ -28,7 +30,6 @@
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, default: false
-> kalenderbilder: false  # optional, default: true
 > ```
 >
 > Changes: [CHANGELOG.md](CHANGELOG.md) · License as the original: PolyForm Noncommercial 1.0.0, non-commercial use only.
@@ -45,6 +46,17 @@ A touch-friendly week planner for the whole family, made for a wall tablet or to
 
 ![Star path for kids](bilder/sternenweg-hell.jpg)
 
+<details>
+<summary>On the phone</summary>
+
+| Week | Week, dark | Day |
+| --- | --- | --- |
+| ![Week view on a phone](bilder/mobil-woche-hell.jpg) | ![Week view on a phone, dark](bilder/mobil-woche-dunkel.jpg) | ![Day view on a phone](bilder/mobil-tag.jpg) |
+| **New event** | **Note, coming up, shopping** | **Chores, stars & goals** |
+| ![“New event” dialog on a phone](bilder/mobil-termin.jpg) | ![Note, coming up and shopping list on a phone](bilder/mobil-kacheln.jpg) | ![Chores and stars on a phone](bilder/mobil-aufgaben.jpg) |
+
+</details>
+
 The design follows the light or dark theme of Home Assistant. The interface is available in **English and German** and follows the language of Home Assistant.
 
 ## Features
@@ -52,7 +64,6 @@ The design follows the light or dark theme of Home Assistant. The interface is a
 - **Week, day and month view** with one column per person, each in their own colour and with a photo, in calm, soft colours. The week starts today; past days are hidden. Bigger displays automatically show more days. The **month** shows 5 weeks from the current week with readable entries (colour dot + title, "+3" when there is no room); tap a day to open the day view.
 - **Swipe** left or right to go to the next or previous week (or day, month).
 - **Add family members** right on the tablet (name, colour, calendars), e.g. grandma or an au pair.
-- **Pictures on events**: kindergarten, swimming, doctor, shopping and about 50 other topics get a matching photo automatically (German and English keywords). Assign your own topics, photos and emojis on the tablet, with a web photo search.
 - **Meal plan**: dinner only, lunch at weekends, or lunch and dinner every day. Suggestions learn from what you enter: habits (e.g. pizza on Fridays), favourites (heart), variety by kind of dish (pasta, fish, soup …), your ratings, quick dishes on busy evenings, soup on cold days, favourites when guests come. Every suggestion says why. "Fill the week" plans all empty meals with one tap.
 - **"How was it?"**: after a meal everyone taps 😋, 😐 or 🤢 – the kids love it, and the planner learns what the whole family likes.
 - **Recipes with [Mealie](https://mealie.io)** (optional, a free recipe manager that runs as a Home Assistant add-on): import recipes from most recipe websites by link, plan them, a big **cooking mode** with steps, timers and servings, and **ingredients to Bring!** for one recipe or the whole week. A "try something new" idea each week, and leftovers (cream, leek …) are used up in the following days. Everything in the 🍽️ meal view.
@@ -70,7 +81,7 @@ The design follows the light or dark theme of Home Assistant. The interface is a
 - Night shifts across midnight show up only once ("18:00–06:00").
 - **Birthdays**: on a family member's birthday a colourful banner with their photo appears, the avatar gets a 🎂 and the planner celebrates once with confetti. The date comes from the settings or from a birthday event in a calendar.
 - **Night mode**: at night (time window of your choice) a calm, dark clock or a slideshow of your family photos from the Home Assistant media folder. Tapping shows the planner for 2 minutes.
-- **Settings** (⚙️ button at the top): family members with photo, colour and calendars (add, hide, delete), kids & stars, event pictures, favourite meals, hidden entries, orientation and dark design, all in one place. Protected by the parent code if one is set.
+- **Settings** (⚙️ button at the top): family members with photo, colour and calendars (add, hide, delete), kids & stars, favourite meals, hidden entries, orientation and dark design, all in one place. Protected by the parent code if one is set.
 - Portrait and landscape, light and dark design (optionally dark after sunset).
 
 Events are only displayed; you edit them as usual in your calendar (e.g. Google Calendar).
@@ -124,12 +135,12 @@ personen:
     farbe: "#d6336c"
     foto: input_text.fp_foto_1
     kalender: [Mum]
-    aemtli: Ämtli Person 1
+    aufgaben: Aufgaben Person 1
   - name: Emma
     farbe: "#2b8a3e"
     foto: input_text.fp_foto_3
     kalender: [Emma]
-    aemtli: Ämtli Person 3
+    aufgaben: Aufgaben Person 3
     sterne: counter.fp_sterne_3
 familie:
   name: Family
@@ -141,7 +152,7 @@ geburtstage: [Birthdays]
 
 On first start the planner shows **"Create now"** at the top. One tap creates:
 - the calendar "Essensplan" (meal plan)
-- the lists "Countdowns", "Planer Bilder" and "Ämtli …" (chores)
+- the lists "Countdowns", "Planer Bilder" and "Aufgaben …" (chores)
 
 You need to be logged in as an administrator for this.
 
@@ -160,6 +171,8 @@ For each calendar:
 
 The automation in the package fetches new events every 15 minutes. The secret address works like a key to your calendar; don't share it.
 
+> **Note:** Calendars added via "Remote Calendar" are read-only. To create and edit events in the planner, use a writable calendar, e.g. **Local Calendar**, **CalDAV** or the **Google Calendar** integration.
+
 ## Using it on the tablet
 
 | What | How |
@@ -169,8 +182,7 @@ The automation in the package fetches new events every 15 minutes. The secret ad
 | Change a person's calendars | Settings → Family → "Calendars" |
 | Show or hide a person | tap their photo |
 | Change photo, crop and colour | long press the photo |
-| View an event, assign a picture | tap the event → "Assign picture" (or long press) |
-| See and change all picture topics | Settings → Pictures |
+| View, edit or delete an event | tap the event → "Edit" or "Delete" |
 | Plan a meal | tap "Plan a meal" on a day |
 | Write on the message board | tap the sticky note |
 | Add a countdown | "+" at "Coming up" |
@@ -193,7 +205,7 @@ The option names are German. Here is what they mean:
 
 | Option | Meaning |
 |---|---|
-| `personen` | people: list with `name`, `farbe` (colour), `foto` (input_text), `kalender` (calendar names or entity IDs; part of the name is enough), `aemtli` (chore list name), `sterne` (counter, optional), `bilder` (true/false: pictures on events) |
+| `personen` | people: list with `name`, `farbe` (colour), `foto` (input_text), `kalender` (calendar names or entity IDs; part of the name is enough), `aufgaben` (chore list name; the former key `aemtli` still works), `sterne` (counter, optional) |
 | `familie` | shared family calendar, shown as a band across all columns |
 | `geburtstage` | calendars with birthdays |
 | `essensplan`, `countdowns`, `bilderliste` | names of the local calendar/lists for meals, countdowns and pictures |
@@ -216,9 +228,9 @@ The dates live in the sensor `sensor.familienplaner_abfall` (file `familienplane
 
 ## Good to know
 
-- **Pictures**: the default photos come from [Unsplash](https://unsplash.com/license) (free to use) and are loaded from the internet when shown. Your own photos and assignments stay in Home Assistant (list "Planer Bilder").
-- **Fonts** are loaded from Google Fonts. Without internet, fallback fonts are used.
-- **Privacy**: events, photos, meal plan and message board stay in your Home Assistant. The card sends nothing to other servers, apart from loading pictures and fonts.
+- **Pictures**: your own photos stay in Home Assistant (list "Planer Bilder"). Only pictures whose link you paste yourself and recipe pictures from your Mealie come from the internet.
+- **Fonts**: the card uses the device's system fonts; no fonts are downloaded.
+- **Privacy**: events, photos, meal plan and message board stay in your Home Assistant. The card sends nothing to other servers.
 - Built in Switzerland: public holidays and school holidays default to Swiss settings and can be changed with the options above.
 
 ## License
