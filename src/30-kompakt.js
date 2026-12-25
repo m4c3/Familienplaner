@@ -27,19 +27,17 @@
   :host([kompakt]) .when .al .abt { margin-left:0; gap:3px; }
 
   /* Termine einzeilig: «15:00 Kino» */
-  :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:row; align-items:center; gap:6px; min-height:0; padding:6px 10px; font-size:14px; }
+  :host([kompakt]) .ev { flex-direction:row; align-items:center; gap:6px; min-height:0; padding:6px 10px; font-size:14px; }
   :host([kompakt]) .ev .tm { font-size:12.5px; }
   :host([kompakt]) .ev .tt { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   :host([kompakt]) .ev .txt { flex-direction:row; align-items:center; gap:6px; }
-  :host([kompakt]) .ev.bg .tt { padding-right:0; }
   :host([kompakt]) .ev .pic { width:22px; height:22px; font-size:15px; border-radius:6px; }
-  :host([kompakt]) .ev .bgimg { width:28% !important; }
   :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
   :host([kompakt]) .band { padding:5px 6px 0; }
   :host([kompakt]) .wrow { min-height:56px; }
   /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
   @media (max-width: 700px) {
-    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
+    :host([kompakt]) .ev { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
     :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
     :host([kompakt]) .ev .tm { font-size:11px; }
     :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }

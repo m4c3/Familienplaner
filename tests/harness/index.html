@@ -33,7 +33,7 @@
     abfall: "sensor.abfall",
     wetter: "weather.home",
     kompakt: !!q.get("kompakt"),
-    kalenderbilder: !q.has("ohnebilder"),
+    kalenderbilder: false, // veraltete Option, wird seit dem Entfernen der Terminbilder ignoriert
     dunkel: q.get("dunkel") || "hell",
     sprache: q.get("sprache") || "de",
   });
