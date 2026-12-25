@@ -7,6 +7,8 @@
  */
 (() => {
   const VERSION = "1.17.0";
+  // Angezeigte Version: Familienplaner Plus (vom Build gesetzt), VERSION bleibt der Stand der Basis
+  const SHOWN_VERSION = globalThis.__FP_PLUS_META__ ? `Plus ${globalThis.__FP_PLUS_META__.version}` : VERSION;
   if (customElements.get("familienplaner-card")) return;
   // Gestaltung 1.17: sanfte Farben, Sternenweg, Belohnungs-Poster, neue Monatsansicht (hell und dunkel)
   const STYLE2 = "\n/* Sanfte Farben */\n.ev, .ev.bg, .ev.ad { background:color-mix(in srgb, var(--c) 48%, transparent) !important; color:var(--ink) !important; box-shadow:none !important; border:none !important; border-radius:16px !important; }\n.ev.bg::before, .tev.bg::before { display:none !important; }\n.ev .tm { color:var(--ink2) !important; }\n.ev .tt { text-shadow:none !important; }\n.bgtint, .bgemo, .bgblur { display:none !important; }\n.bgimg { left:auto !important; width:38% !important; opacity:.9; -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%); mask-image:linear-gradient(90deg,transparent,#000 60%); }\n.av .ring { box-shadow:none !important; }\n.av .ini { color:color-mix(in srgb, var(--c) 45%, var(--ink)) !important; }\n.note { background:linear-gradient(170deg,#fbf3dc,#f6ead0) !important; color:#4a3d20 !important; box-shadow:0 14px 30px rgba(120,90,30,.12) !important; }\n.al { background:#fbf3dc !important; box-shadow:none !important; border-radius:16px !important; color:#4a3d20 !important; }\n\n\n\n/* Sterne-Menü: Sternenweg */\n.kwrap.weg { gap:20px; max-width:1100px; margin:0 auto; width:100%; box-sizing:border-box; }\n.weg .khead { gap:14px; flex-wrap:wrap; }\n.weg .kname { font-size:clamp(28px, 5vw, 44px); flex:1 1 auto; min-width:0; }\n.weg .kbtn { width:52px; height:52px; border-radius:50%; font-size:22px; }\n.weg .kbtn ha-icon { --mdc-icon-size:26px; }\n.weg .kbtn.ghost { background:color-mix(in srgb, var(--paper) 55%, transparent) !important; box-shadow:none !important; }\n.wcount { font-weight:800; font-size:20px; white-space:nowrap; padding:10px 16px; border-radius:999px; background:color-mix(in srgb, var(--paper) 60%, transparent); }\n.wboard { position:relative; width:100%; aspect-ratio:780 / 400; max-height:46vh; container-type:size; border-radius:clamp(24px, 5cqw, 44px); background:linear-gradient(160deg,color-mix(in srgb, var(--paper) 80%, transparent),color-mix(in srgb, var(--paper) 38%, transparent)); box-shadow:inset 1.5px 1.5px 0 color-mix(in srgb, var(--paper) 90%, transparent), 0 20px 50px rgba(40,70,140,.12); overflow:hidden; }\n.wboard svg { position:absolute; inset:0; width:100%; height:100%; }\n.wcap { position:absolute; left:4.5cqw; top:4cqw; font-size:clamp(13px, 2.4cqw, 20px); color:var(--ink2); font-weight:600; }\n.wcap b { color:var(--ink); }\n.wsp { position:absolute; width:var(--ds); height:var(--ds); transform:translate(-50%,-50%); border-radius:50%; background:var(--paper); box-shadow:0 .5cqw 1.4cqw rgba(40,70,140,.14); display:grid; place-items:center; font-size:calc(var(--ds) * .42); font-weight:800; color:color-mix(in srgb, var(--ink) 22%, transparent); }\n.wsp.on { background:linear-gradient(160deg,#ffe48a,#f5b82e); color:#fff; font-size:calc(var(--ds) * .5); }\n.wme { position:absolute; width:calc(var(--ds) * 1.6); height:calc(var(--ds) * 1.6); min-width:44px; min-height:44px; transform:translate(-50%,-50%); border-radius:50%; overflow:hidden; border:max(3px, .6cqw) solid var(--paper); background:var(--c); color:#fff; display:grid; place-items:center; font-weight:800; font-size:calc(var(--ds) * .7); box-shadow:0 1.2cqw 3cqw color-mix(in srgb, var(--c) 60%, transparent); z-index:3; transition:left .8s cubic-bezier(.3,1.4,.5,1), top .8s cubic-bezier(.3,1.4,.5,1); }\n.wme img { width:100%; height:100%; object-fit:cover; }\n.wprize { position:absolute; width:min(15cqw, 29cqh); height:min(15cqw, 29cqh); transform:translate(-50%,-50%); border-radius:4cqw; background:var(--paper); box-shadow:0 1.6cqw 4cqw rgba(40,70,140,.18); display:grid; place-items:center; padding:0; z-index:2; }\n.wprize .wpic { width:100%; height:100%; display:grid; place-items:center; font-size:min(8cqw, 15.5cqh); border-radius:4cqw; overflow:hidden; }\n.wprize .wpic img { width:100%; height:100%; object-fit:cover; }\n.wpt { position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:1cqw; font-size:clamp(12px, 2.2cqw, 18px); font-weight:700; white-space:nowrap; color:var(--ink); }\n.wboard.ready .wprize { box-shadow:0 0 0 1cqw #ffe48a, 0 1.6cqw 4cqw rgba(245,184,46,.5); animation:wiggle 1.2s ease-in-out infinite; }\n.wsect { margin:4px 0 -6px; font-family:var(--f-disp); font-size:24px; font-weight:800; }\n.wtasks { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:16px 12px; }\n.wtask { display:flex; flex-direction:column; align-items:center; gap:6px; background:none; text-align:center; min-width:0; }\n.wtask .wc { position:relative; width:clamp(84px, 12vw, 120px); aspect-ratio:1; border-radius:50%; background:var(--paper); display:grid; place-items:center; font-size:clamp(38px, 5.5vw, 54px); box-shadow:0 8px 20px rgba(40,70,140,.1); }\n.wtask b { font-size:17px; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }\n.wtask small { color:var(--ink3); font-weight:600; font-size:14px; margin-top:-4px; }\n.wtask.ok .wc { background:color-mix(in srgb, var(--c) 25%, var(--paper)); box-shadow:0 0 0 5px var(--c); }\n.wtask.ok .wc::after { content:\"✓\"; position:absolute; right:0; bottom:0; width:32%; height:32%; border-radius:50%; background:color-mix(in srgb, var(--c) 70%, #12151b); color:#fff; font-size:18px; font-weight:800; display:grid; place-items:center; }\n.wtask.wait .wc { box-shadow:0 0 0 5px #ffe48a; }\n.wtask:active .wc { transform:scale(.94); }\n.wgoals { display:flex; flex-direction:column; gap:12px; }\n.wgoal { display:flex; align-items:center; gap:16px; padding:16px 20px; border-radius:30px; background:color-mix(in srgb, var(--paper) 62%, transparent); min-width:0; }\n.wgi { font-size:42px; flex:none; }\n.wgb { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }\n.wgb b { font-size:19px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wgb small { color:var(--ink2); font-weight:600; font-size:14px; }\n.wsteps { display:flex; gap:6px; margin-top:6px; } .wsteps i { flex:1; height:12px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); } .wsteps i.on { background:#a6d4c2; } .wsteps i.wt { background:#ffe48a; }\n.wbar { display:block; height:12px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); margin-top:6px; overflow:hidden; } .wbar i { display:block; height:100%; background:#a6d4c2; border-radius:99px; }\n.wgr { flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; max-width:84px; }\n.wgr small { font-size:12px; font-weight:700; color:var(--ink2); max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wgrpic { width:56px; height:48px; border-radius:14px; overflow:hidden; display:grid; place-items:center; font-size:38px; }\n.wgrpic img { width:100%; height:100%; object-fit:cover; }\n.wbtn { flex:none; padding:14px 22px; border-radius:999px; background:var(--ink); color:var(--paper); font-weight:800; font-size:18px; white-space:nowrap; }\n.wbtn.soft { background:color-mix(in srgb, var(--ink) 7%, transparent); color:var(--ink2); }\n.wgoal.fertig { background:linear-gradient(145deg,#fff6d6,#ffeec0); }\n.weg .kconfirm { border-radius:999px; background:var(--ink); color:var(--paper); }\n.walbum { display:flex; flex-direction:column; gap:12px; }\n@media (max-width: 640px) { .wgoal { flex-wrap:wrap; } .wgr { display:none; } .wcount { order:5; } }\n\n.weg .fire.big { background:#fff0e0 !important; color:#e8590c; font-size:20px; }\n.wme { box-shadow:0 0 0 max(3px,.6cqw) var(--c), 0 1.2cqw 3cqw color-mix(in srgb, var(--c) 60%, transparent); }\n\n/* keine Auswahl-Seite; Kinder in der Kachel direkt antippbar, Wechsel oben über Fotos */\n.gkid { cursor:pointer; text-align:left; font:inherit; color:inherit; border:none; width:100%; }\n.gkid:active { transform:scale(.98); }\n.wswitch { display:flex; align-items:center; gap:8px; padding:5px 14px 5px 5px; border-radius:999px; background:color-mix(in srgb, var(--paper) 60%, transparent); font-weight:700; font-size:16px; color:var(--ink); }\n.wswitch .kav { box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--c) !important; font-size:20px; }\n.wswitch:active { transform:scale(.95); }\n\n/* Hintergrundfoto und grosse Ziele als Sternenweg */\n.wbg { position:absolute; top:0; right:0; bottom:0; width:70%; background-size:cover; background-position:center; opacity:.32; filter:saturate(.9); -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 45%, #000 85%); mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 45%, #000 85%); pointer-events:none; }\n.wboard svg, .wcap, .wsp, .wme, .wprize, .wgo { z-index:1; }\n.wme { z-index:3; } .wprize { z-index:2; }\n.wcap { background:color-mix(in srgb, var(--paper) 70%, transparent); padding:.6cqw 1.6cqw; border-radius:999px; max-width:calc(100% - 9cqw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.wboard.goal .wsp.on { background:linear-gradient(160deg,#d9f0e5,#a6d4c2); color:#2d6b57; }\n.wboard.goal.ready .wprize { box-shadow:0 0 0 1cqw #a6d4c2, 0 1.6cqw 4cqw rgba(60,140,110,.4); }\n.wgo { position:absolute; right:3.5cqw; bottom:3.5cqw; font-size:clamp(15px, 2.4cqw, 20px); padding:clamp(10px, 1.8cqw, 16px) clamp(16px, 3cqw, 26px); }\n.wgo.soft { background:color-mix(in srgb, var(--paper) 85%, transparent); color:var(--ink2); }\n\n\n/* Sterne-Kachel als Belohnungs-Poster (je Kind Tagessterne und grosses Ziel gleich gross) */\n.starsp.posters { display:flex; flex-direction:column; gap:8px; overflow:hidden; cursor:pointer; container-type:size; }\n.starsp.posters .ph h3 { font-size:18px !important; }\n.pgrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(var(--kids, 2), minmax(0, 1fr)); gap:10px; }\n.pkid { min-height:0; min-width:0; display:grid; grid-template-rows:1fr 1fr; gap:8px; }\n.pkid.one { grid-template-rows:1fr; }\n.pstrip { position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:20px; padding:0; border:none; text-align:left; color:#fff; container-type:size; font:inherit; box-shadow:0 8px 20px rgba(40,70,140,.14); background:color-mix(in srgb, var(--c) 75%, #3a3f55); }\n.pstrip.gz { background:linear-gradient(135deg, #7fb8a3, #4f8f78); }\n.pbg { position:absolute; inset:0; background-size:cover; background-position:center; }\n.pbg.none { background:radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--c) 60%, var(--paper)) 0, var(--c) 45%, color-mix(in srgb, var(--c) 55%, #1d2230) 100%); }\n.pstrip.gz .pbg.none { background:radial-gradient(circle at 80% 30%, #cdeadd 0, #8cc4ae 45%, #3f7a65 100%); }\n.pbg::after { content:\"\"; position:absolute; inset:0; background:linear-gradient(100deg, rgba(10,14,25,.62) 0%, rgba(10,14,25,.35) 55%, rgba(10,14,25,.05) 100%); }\n.pemo { position:absolute; right:4cqw; top:50%; transform:translateY(-50%); font-size:clamp(20px, min(50cqh, 26cqw), 84px); line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,.3)); z-index:1; }\n.ptxt { position:absolute; left:0; top:0; bottom:0; right:calc(clamp(20px, min(50cqh, 26cqw), 84px) + 7cqw); padding:clamp(6px, 7cqh, 16px) clamp(8px, 5cqw, 18px); display:flex; flex-direction:column; justify-content:center; gap:clamp(1px, 2cqh, 5px); z-index:2; min-width:0; }\n.pkopf { display:flex; align-items:center; gap:8px; font-size:clamp(12px, 13cqh, 17px); min-width:0; white-space:nowrap; overflow:hidden; }\n.pkopf b { overflow:hidden; text-overflow:ellipsis; }\n.pkopf .kav { box-shadow:0 0 0 2px color-mix(in srgb, var(--paper) 90%, transparent) !important; flex:none; width:clamp(20px, 22cqh, 30px) !important; height:clamp(20px, 22cqh, 30px) !important; font-size:12px; }\n.pkopf.ziel { font-weight:600; }\n.pnum { font-weight:800; font-size:clamp(15px, min(30cqh, 14cqw), 46px); line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(0,0,0,.25); white-space:nowrap; }\n.pnum small { font-size:.45em; opacity:.8; font-weight:700; }\n.plab { font-weight:700; font-size:clamp(11px, 11cqh, 16px); opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.pbar { display:block; height:clamp(5px, 6cqh, 9px); border-radius:99px; background:color-mix(in srgb, var(--paper) 30%, transparent); overflow:hidden; margin-top:clamp(1px, 2cqh, 4px); }\n.pbar i { display:block; height:100%; border-radius:99px; background:var(--paper); }\n.pstrip:active { transform:scale(.98); }\n@container (max-height: 70px) { .plab { display:none; } }\n@container (max-height: 52px) { .pkopf { display:none; } }\n/* schmale Kachel (Querformat): Kinder untereinander, Sterne und Ziel nebeneinander */\n@container (max-width: 520px) { .pgrid { grid-template-columns:1fr; grid-template-rows:repeat(var(--kids, 2), minmax(0, 1fr)); } .pkid { grid-template-rows:none; grid-template-columns:1fr 1fr; } .pkid.one { grid-template-columns:1fr; } }\n@container (max-width: 300px) and (min-height: 340px) { .pkid { grid-template-columns:1fr; grid-template-rows:1fr 1fr; } }\n.quer .starsp.posters { height:clamp(230px, calc(100vh - 560px), 360px); }\n\n/* Poster dezent wie Kalendereinträge (helle Fläche, Foto rechts weich eingeblendet) */\n.pstrip { color:var(--ink) !important; background:color-mix(in srgb, var(--c) 34%, color-mix(in srgb, var(--paper) 75%, transparent)) !important; box-shadow:none !important; }\n.pstrip.gz { background:color-mix(in srgb, #a6d4c2 40%, color-mix(in srgb, var(--paper) 75%, transparent)) !important; }\n.pbg { left:auto !important; width:50%; opacity:.7; -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 40%, #000 80%); mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 40%, #000 80%); }\n.pbg::after { display:none !important; }\n.pbg.none { display:none; }\n.pstrip.hasfoto .pemo { display:none; }\n.pemo { font-size:clamp(18px, min(40cqh, 20cqw), 60px) !important; filter:none !important; opacity:.9; }\n.pstrip.hasfoto .ptxt { right:30cqw; }\n.pnum { text-shadow:none !important; }\n.pnum small { opacity:.55 !important; }\n.plab { opacity:1 !important; color:var(--ink2); }\n.pbar { background:color-mix(in srgb, var(--ink) 10%, transparent) !important; }\n.pbar i { background:color-mix(in srgb, var(--c) 80%, #12151b) !important; }\n.pstrip.gz .pbar i { background:#4f8f78 !important; }\n.pkopf .kav { box-shadow:0 0 0 2px var(--paper) !important; }\n\n/* Foto per Google und Link */\n.flinkbox { display:flex; flex-direction:column; gap:8px; }\n.fgoogle { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; }\n.fgoogle ha-icon { --mdc-icon-size:20px; }\n.fprev { display:flex; align-items:center; gap:12px; min-height:40px; }\n.fprev img { width:120px; height:80px; object-fit:cover; border-radius:14px; box-shadow:0 4px 12px rgba(0,0,0,.12); }\n\n/* Monatsansicht neu – 5 Wochen ab heute, lesbare Einträge, Tag antippen öffnet Tagesansicht */\n.vmonth { padding:4px 6px 8px; }\n.vmonth .mhead { padding:0 2px 4px; }\n.vgrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:repeat(5, minmax(58px,1fr)); gap:6px; overflow-y:auto; overscroll-behavior:contain; }\n.vcell { position:relative; min-width:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:3px; padding:6px 6px 6px; border-radius:14px; background:color-mix(in srgb, var(--paper) 55%, transparent); text-align:left; font:inherit; color:var(--ink); container-type:size; }\n.vcell.we { background:color-mix(in srgb, var(--paper) 35%, transparent); }\n.vcell.fer { background:color-mix(in srgb, #a6d4c2 28%, color-mix(in srgb, var(--paper) 50%, transparent)); }\n.vcell.past { opacity:.45; }\n.vcell.now { background:var(--paper); box-shadow:0 0 0 2px var(--ink); }\n.vtop { display:flex; align-items:center; gap:3px; flex:none; }\n.vn { font-weight:800; font-size:clamp(13px, 15cqw, 20px); line-height:1; }\n.vn small { font-size:.6em; font-weight:700; color:var(--ink2); margin-left:4px; text-transform:uppercase; letter-spacing:.04em; }\n\n.vtop .trash { --mdc-icon-size:15px; color:var(--c); }\n.vtop .vmore[hidden] + .trash, .vtop .vn + .trash { margin-left:auto; }\n.vmore[hidden] { display:none !important; }\n.vhol { flex:none; font-size:10px; font-weight:700; color:#b0413e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.vlist { flex:1; min-height:0; display:flex; flex-direction:column; gap:2px; overflow:hidden; }\n.vev { flex:none; display:flex; align-items:center; gap:4px; font-size:clamp(10px, 11cqw, 13px); font-weight:600; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }\n.vev::before { content:\"\"; flex:none; width:7px; height:7px; border-radius:50%; background:var(--c); }\n.vev.ad { padding:1px 5px; border-radius:6px; background:color-mix(in srgb, var(--c) 45%, var(--paper)); }\n.vev.ad::before { display:none; }\n.vmore { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:color-mix(in srgb, var(--ink) 8%, transparent); font-size:11px; font-weight:800; display:grid; place-items:center; color:var(--ink2); }\n@container (max-width: 70px) { .vev { font-size:0; gap:0; } .vev::before { width:8px; height:8px; } .vlist { flex-direction:row; flex-wrap:wrap; align-content:flex-start; gap:3px; } .vev.ad { font-size:0; padding:0; width:8px; height:8px; border-radius:50%; background:var(--c); } }\n\n/* Öffentliche Version: Sterne-Poster brauchen Breite */\n.hoch .side.tileonly { grid-template-columns:1fr 1.2fr 1fr; }\n\n.kidview { --wline: color-mix(in srgb, var(--ink) 16%, transparent); }\n@media (max-width: 700px) { .starsp.posters { height:330px; } }\n";
@@ -38,7 +40,6 @@
   const MOS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   const kw = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
   const daysUntil = (d) => Math.round((sod(d) - sod(new Date())) / 864e5);
-  const inTage = (n) => (n === 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`);
 
   // Feiertage: Ostern wird berechnet. Welche gelten, bestimmt die Option «feiertage».
   const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
@@ -223,6 +224,7 @@
     "Bald gross anzeigen": "Show coming up full screen", "Noch nichts geplant.": "Nothing planned yet.", "Die Liste ist leer.": "The list is empty.",
     "Antippen zum Schliessen": "Tap to close", "Jetzt anlegen": "Create now", "Lege an …": "Creating …", "Speichere …": "Saving …", "Lade hoch …": "Uploading …",
     "Vergrössern": "Zoom in", "Grösser": "Bigger", "Kleiner": "Smaller", "Ausschnitt": "Crop", "geändert": "changed", "Mär": "Mar", "März": "March",
+    "Nicht gespeichert. Bitte erneut versuchen.": "Not saved. Please try again.",
     "OK": "OK", "Ja": "Yes", "Nein": "No", "Einstellungen": "Settings", "Querformat": "Landscape", "Hochformat": "Portrait", "Hoch": "Portrait", "Quer": "Landscape", "Automatisch": "Automatic",
     // Kopf und Ansichten
     "Zuhause": "Home", "Eigene Bilder": "Pictures", "Ausrichtung": "Orientation", "Zum Dashboard «Zuhause»": "Go to the Home dashboard",
@@ -233,8 +235,8 @@
     "Antippen: ein/ausblenden · Lange drücken: Foto ändern": "Tap: show/hide · Long press: change photo",
     "Termine werden in Google Kalender bearbeitet.": "Events are edited in Google Calendar.", "Termin": "Event", "Termine": "Events",
     "Noch keine Kalender verbunden.": "No calendars connected yet.",
-    "Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Remote Calendar»).": "No calendars in Home Assistant yet. Add a calendar first (e.g. “Remote Calendar”).",
-    "Kalender in Home Assistant einbinden (z. B. «Remote Calendar») und unter «kalender» bei der Person eintragen.": "Add a calendar in Home Assistant (e.g. “Remote Calendar”) and list it under “kalender” for the person.",
+    "Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).": "No calendars in Home Assistant yet. Add a calendar first (e.g. “Local Calendar” or CalDAV).",
+    "Kalender in Home Assistant einbinden (z. B. «Local Calendar» oder CalDAV) und unter «kalender» bei der Person eintragen.": "Add a calendar in Home Assistant (e.g. “Local Calendar” or CalDAV) and list it under “kalender” for the person.",
     // Wetter
     "Klar": "Clear", "Bewölkt": "Cloudy", "Unwetter": "Severe weather", "Nebel": "Fog", "Hagel": "Hail", "Gewitter": "Thunderstorm",
     "Gewitter mit Regen": "Thunderstorm with rain", "Teilweise bewölkt": "Partly cloudy", "Starkregen": "Heavy rain", "Regen": "Rain",
@@ -520,6 +522,25 @@
     }
 
     static getStubConfig() { return {}; }
+    // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
+    // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
+    static dayLanes(items) {
+      const out = items.map(() => ({ lane: 0, n: 1 }));
+      const order = items.map((_, i) => i).sort((a, b) => items[a].top - items[b].top || a - b);
+      let group = [], groupEnd = -Infinity;
+      const flush = () => {
+        const lanes = [];
+        for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > items[i].top) l++; lanes[l] = items[i].end; out[i].lane = l; }
+        for (const i of group) out[i].n = lanes.length;
+        group = [];
+      };
+      for (const i of order) {
+        if (group.length && items[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
+        group.push(i); groupEnd = Math.max(groupEnd, items[i].end);
+      }
+      if (group.length) flush();
+      return out;
+    }
     getCardSize() { return 12; }
 
     setConfig(config) {
@@ -570,10 +591,23 @@
       window.addEventListener("resize", this._rsH);
       this._mq.addEventListener?.("change", this._mqH);
       if (this._hass) this._subscribeWeather();
+      // Nach erneutem Einhängen (z. B. Dashboard-Bearbeitung): offene Ansichten wieder aufnehmen
+      if (this._kidOpen === "__kochen__" && this._cook?.timers?.length) this._cookT = setInterval(() => this._cookTick(), 1000);
+      if (this._kidOpen) this._kidTouch();
     }
 
     disconnectedCallback() {
       clearInterval(this._tick); clearInterval(this._poll);
+      // Alle übrigen Zeitgeber der Karte stoppen, sonst laufen sie nach dem Entfernen weiter
+      clearInterval(this._cookT); this._cookT = null;
+      clearTimeout(this._kidT); this._kidT = null;
+      clearTimeout(this._partyT); this._partyT = null;
+      clearTimeout(this._msgT); this._msgT = null;
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+      // Nachtanzeige ausblenden; der nächste _nightCheck blendet sie bei Bedarf wieder ein
+      if (this._nightOn || this._nightT) this._nightHide();
+      // Mealie-Sitzung: nicht weiter beim Supervisor anfragen, beim nächsten Bedarf neu holen
+      clearInterval(this._mSessT); this._mSessT = null; this._mImgTried = false;
       this._mq?.removeEventListener?.("change", this._mqH);
       window.removeEventListener("resize", this._rsH);
       if (this._unsubWx) { this._unsubWx.then((u) => u && u()).catch(() => {}); this._unsubWx = null; }
@@ -654,7 +688,7 @@
       const bl = this._bildListe(); if (bl) ids.push(bl);
       ids.push(...this._bringLists());
       ids.push(...this._allCalendars());
-      return ids.filter(Boolean);
+      return [...new Set(ids.filter(Boolean))];
     }
 
     // ---------- Daten laden ----------
@@ -708,32 +742,60 @@
 
     // Ein Abruf pro Kalender für «gestern bis +4 Monate» (bzw. grösser, falls nötig); alle Ansichten bedienen sich daraus
     _calWindow() { const t = sod(new Date()); return [addDays(t, -1), addDays(t, 122)]; }
+    // Nur die jeweils neueste Anfrage schreibt den Cache. Schlägt ein Abruf fehl, bleiben die zuletzt
+    // geladenen Termine sichtbar (ohne als frisch zu gelten); ein Fehler ist kein leerer Kalender.
     async _getCal(id, s, e, maxAge = 300000) {
-      this._cc = this._cc || {}; this._ccP = this._ccP || {};
+      this._cc ||= Object.create(null);
+      this._ccP ||= Object.create(null);
       const pick = (ev) => ev.filter((x) => x.end > s && x.start < e);
-      const c = this._cc[id];
-      if (c && c.s <= s && c.e >= e && Date.now() - c.t < maxAge) return pick(c.ev);
-      const pend = this._ccP[id];
-      if (pend && pend.s <= s && pend.e >= e) return pick(await pend.p);
+      const covers = (c) => c && c.s <= s && c.e >= e;
+      const cached = this._cc[id];
+      if (covers(cached) && Date.now() - cached.t < maxAge) return pick(cached.ev);
+      const pending = this._ccP[id];
+      if (covers(pending)) return pick(await pending.p);
       let [ws, we] = this._calWindow();
-      if (c && Date.now() - c.t < 30 * 60000) { if (c.s < ws) ws = c.s; if (c.e > we) we = c.e; }
+      if (cached && Date.now() - cached.t < 30 * 60000) { if (cached.s < ws) ws = cached.s; if (cached.e > we) we = cached.e; }
       if (s < ws) ws = s;
       if (e > we) we = e;
-      const pr = this._fetchCal(id, ws, we);
-      this._ccP[id] = { s: ws, e: we, p: pr };
-      const ev = await pr;
-      if (this._ccP[id]?.p === pr) delete this._ccP[id];
-      this._cc[id] = { s: ws, e: we, ev, t: Date.now() };
-      return pick(ev);
+      const entry = { s: ws, e: we, p: null };
+      // _calInvalidate ersetzt die Einträge; ältere Anfragen schreiben dann nichts mehr
+      const cache = this._cc, inflight = this._ccP;
+      entry.p = Promise.resolve().then(() => this._fetchCal(id, ws, we)).then((ev) => {
+        if (this._cc === cache && inflight[id] === entry) cache[id] = { s: ws, e: we, ev, t: Date.now() };
+        return ev;
+      }).catch((err) => {
+        console.warn("Familienplaner: Kalender", id, err);
+        const last = this._cc?.[id] || this._ccLast?.[id] || cached;
+        if (last) return last.ev;
+        // Kaltstart: Termine aus dem gespeicherten Schnappschuss
+        return [...new Set(Object.values(this._events || {}).flat().filter((x) => x.cal === id))];
+      }).finally(() => {
+        if (inflight[id] === entry) delete inflight[id];
+      });
+      inflight[id] = entry;
+      return pick(await entry.p);
     }
-    _calInvalidate(id) { if (this._cc) delete this._cc[id]; if (this._ccP) delete this._ccP[id]; }
+    _calInvalidate(id) {
+      // Letzten guten Stand nur als Rückfall bei Fehlern aufheben, nie als frischen Cache
+      this._ccLast ||= Object.create(null);
+      if (this._cc?.[id]) this._ccLast[id] = this._cc[id];
+      if (this._cc) delete this._cc[id];
+      if (this._ccP) delete this._ccP[id];
+    }
 
+    // Wirft bei Fehlern (Aufrufer entscheiden über den Rückfall). Einzelne kaputte Termine werden übersprungen.
     async _fetchCal(id, start, end) {
       const q = `calendars/${id}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
-      try {
-        const res = await this._hass.callApi("GET", q);
-        return res.map((e) => this._norm(e, id));
-      } catch (err) { console.warn("Familienplaner: Kalender", id, err); return []; }
+      const res = await this._hass.callApi("GET", q);
+      if (!Array.isArray(res)) throw new Error("Ungültige Antwort des Kalenders");
+      const out = [];
+      for (const raw of res) {
+        try {
+          const ev = this._norm(raw, id);
+          if (Number.isFinite(+ev.start) && Number.isFinite(+ev.end)) out.push(ev);
+        } catch (err) { console.warn("Familienplaner: ungültiger Termin", id, err); }
+      }
+      return out;
     }
 
     _norm(e, cal) {
@@ -771,7 +833,10 @@
       const ids = this._cals(this._config.schulferien_kalender);
       if (!ids.length) { FERIEN_KAL = []; return; }
       const t = sod(new Date());
-      const lists = await Promise.all(ids.map((id) => this._fetchCal(id, addDays(t, -60), addDays(t, 400))));
+      let lists;
+      // Bei einem Fehler die bisherigen Ferien behalten statt sie zu leeren
+      try { lists = await Promise.all(ids.map((id) => this._fetchCal(id, addDays(t, -60), addDays(t, 400)))); }
+      catch (err) { console.warn("Familienplaner: Schulferien", err); return; }
       FERIEN_KAL = lists.flat().filter((e) => e.allDay).map((e) => [ymd(e.start), ymd(addDays(e.end, -1)), e.title]);
     }
     async _loadExtras() {
@@ -1011,7 +1076,7 @@
           <div class="farben left"><span class="lbl">Farbe</span>
             ${FARBEN.map((c) => `<button class="sw ${c === farbe ? "on" : ""}" data-m="farbe" data-v="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`}
           <div class="sect">Kalender dieser Person</div>
-          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Remote Calendar»).</p>`}</div>
+          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
           <label class="chk"><input id="fp-bilder" type="checkbox" ${p?.bilder === false ? "" : "checked"}><span>Bilder auf den Terminen zeigen</span></label>
           <p class="hint2">Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.</p>
           <div class="flash"></div>
@@ -1215,7 +1280,7 @@
         parts.push(`<div class="setup"><ha-icon icon="mdi:playlist-plus"></ha-icon><div><b>Noch ${missing.length === 1 ? "eine Liste" : missing.length + " Listen"} anlegen:</b> ${missing.map((m) => esc(m.name)).join(", ")}</div>
           <button class="btn" data-act="setup" ${this._busy ? "disabled" : ""}>${this._busy ? "Lege an …" : "Jetzt anlegen"}</button></div>`);
       }
-      if (noCal) parts.push(`<div class="setup soft"><ha-icon icon="mdi:google"></ha-icon><div><b>Noch keine Kalender verbunden.</b> Kalender in Home Assistant einbinden (z. B. «Remote Calendar») und unter «kalender» bei der Person eintragen.</div></div>`);
+      if (noCal) parts.push(`<div class="setup soft"><ha-icon icon="mdi:calendar-plus"></ha-icon><div><b>Noch keine Kalender verbunden.</b> Kalender in Home Assistant einbinden (z. B. «Local Calendar» oder CalDAV) und unter «kalender» bei der Person eintragen.</div></div>`);
       if (this._msg) parts.push(`<div class="setup soft"><ha-icon icon="mdi:information-outline"></ha-icon><div>${esc(this._msg)}</div></div>`);
       return parts.join("");
     }
@@ -1291,15 +1356,15 @@
         const band = famEv.length || hol;
         const isToday = sameDay(d, today);
         rows += `<div class="wrow ${isToday ? "now" : ""} ${d < today ? "past" : ""} ${d.getDay() === 0 || d.getDay() === 6 ? "we" : ""}" style="grid-template-columns:${cols}">
-          <div class="dcell" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
-          ${band ? `<div class="band" style="grid-column:2 / -1">
+          <div class="dcell" data-act="slot" data-slot-key="tag" data-slot-day="${ymd(d)}" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
+          ${band ? `<div class="band" data-act="slot" data-slot-key="familie" data-slot-day="${ymd(d)}" style="grid-column:2 / -1${fam.farbe ? `;--c:${esc(fam.farbe)}` : ""}">
             ${hol ? `<span class="hol"><ha-icon icon="mdi:flag-variant-outline"></ha-icon>${esc(hol)}</span>` : ""}
             ${famEv.map((e) => this._chip(e, fam.farbe, { key: "familie", idx: this._events.familie.indexOf(e), day: d })).join("")}
           </div>` : ""}
           ${all.map((p) => {
             if (this._hidden.has(p.name)) return `<div class="pcell hid"></div>`;
             const ev = this._onChips(this._events["p" + p.i], d).sort((a, b) => (a.start < sod(d) ? -1 : 0) - (b.start < sod(d) ? -1 : 0) || a.start - b.start);
-            return `<div class="pcell" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
+            return `<div class="pcell" data-act="slot" data-slot-key="p${p.i}" data-slot-day="${ymd(d)}" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
           }).join("")}
         </div>`;
       }
@@ -1335,20 +1400,21 @@
       }).join("");
       const colsHtml = colsDef.map((c) => {
         const ev = this._on(this._events[c.key], d).filter((e) => !e.allDay);
-        // Spuren für Überschneidungen
-        const lanes = [];
+        // Position in px (inkl. Mindesthöhe), Spuren je Gruppe sich überschneidender Termine
         const placed = ev.map((e) => {
-          let l = 0; while (lanes[l] && lanes[l] > e.start) l++; lanes[l] = e.end; return { e, l };
+          const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
+          const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
+          const top = ((a - ds) / 3600e3 - h0) * PX;
+          const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+          return { e, top, hgt };
         });
-        const n = Math.max(1, lanes.length);
-        return `<div class="tcol" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
-          ${placed.map(({ e, l }) => {
-            const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
-            const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
-            const top = ((a - ds) / 3600e3 - h0) * PX;
-            const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+        const lanes = FamilienplanerCard.dayLanes(placed.map((p) => ({ top: p.top, end: p.top + p.hgt })));
+        return `<div class="tcol" data-act="slot" data-slot-key="${c.key}" data-slot-day="${ymd(d)}" data-slot-h0="${h0}" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
+          ${placed.map(({ e, top, hgt }, i) => {
+            const { lane: l, n } = lanes[i];
             const bild = c.bilder ? this._bildFor(e.title) : null;
-            return `<button class="tev ${bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
+            const cls = [hgt <= 40 ? "kurz" : "", bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""].filter(Boolean).join(" ");
+            return `<button class="tev ${cls}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
               ${bild ? this._bildBg(bild) : ""}<span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}–${hm(e.end)}</span></button>`;
           }).join("")}
         </div>`;
@@ -2391,7 +2457,7 @@
             ${nc.modus === "fotos" ? `<div class="settimes"><span>📁 ${esc(nc.ordnerName || "Alle Medien")}</span><button class="btn ghost" data-k="s-nfolder">Ordner wählen</button></div>` : ""}
             <span class="sethint">${nc.modus === "aus" ? "Nachts zeigt der Planer statt dem Kalender eine ruhige, dunkle Uhr oder eure Familienfotos." : "Antippen zeigt den Planer für 2 Minuten."}</span>
             ${nc.modus !== "aus" ? `<button class="btn ghost" data-k="s-ntest">Jetzt ansehen</button>` : ""}</div>
-          <p class="sethint">Diese Einstellungen gelten nur für dieses Gerät. Familienplaner ${VERSION}.</p>`;
+          <p class="sethint">Diese Einstellungen gelten nur für dieses Gerät. Familienplaner ${SHOWN_VERSION}.</p>`;
       }
       k.innerHTML = `<div class="kwrap setwrap">
         <header class="khead"><div class="kname">⚙️ Einstellungen</div><button class="kbtn close" data-k="close" aria-label="Schliessen">✕</button></header>
@@ -3182,16 +3248,21 @@
         case "shoplist": this._shopList = el.dataset.id; lsSet("fp-shop", this._shopList); this._render(); break;
         case "shopdone": {
           const uid = el.dataset.uid;
+          const list = this._shopList;
           el.closest("li").classList.add("going");
-          h.callService("todo", "update_item", { item: uid, status: "completed" }, { entity_id: this._shopList }).then(() => this._loadTodo(this._shopList));
+          // Bei einem Fehler Meldung zeigen und neu laden, sonst bleibt der Artikel halb ausgeblendet
+          h.callService("todo", "update_item", { item: uid, status: "completed" }, { entity_id: list })
+            .catch((err) => { console.warn("Familienplaner: Einkauf", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); })
+            .then(() => this._loadTodo(list));
           break;
         }
         case "addshop": this._openText({ title: "Auf die Einkaufsliste", placeholder: "z. B. Milch", repeat: true,
           save: (v) => h.callService("todo", "add_item", { item: v }, { entity_id: this._shopList }).then(() => this._loadTodo(this._shopList)) }); break;
         case "chore": {
           const id = el.dataset.id, done = el.dataset.done === "1", st = el.dataset.st;
-          h.callService("todo", "update_item", { item: el.dataset.uid, status: done ? "needs_action" : "completed" }, { entity_id: id }).then(() => this._loadTodo(id));
-          if (st) h.callService("counter", done ? "decrement" : "increment", { entity_id: st });
+          const fail = (err) => { console.warn("Familienplaner: Ämtli", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); };
+          h.callService("todo", "update_item", { item: el.dataset.uid, status: done ? "needs_action" : "completed" }, { entity_id: id }).catch(fail).then(() => this._loadTodo(id));
+          if (st) h.callService("counter", done ? "decrement" : "increment", { entity_id: st }).catch(fail);
           if (!done) this._celebrate(el);
           break;
         }
@@ -3338,7 +3409,6 @@
       });
       return { fav, no };
     }
-    _noItem(title) { return (this._todos[this._bildListe()] || []).find((i) => i.summary === `Essen ✗ ${title}`); }
     async _toggleMealPref(kind, title) {
       const h = this._hass, liste = this._bildListe();
       if (!liste || !title) return;
@@ -4122,6 +4192,11 @@
   .tev { position:absolute; border-radius:8px; padding:4px 7px; background:color-mix(in srgb, var(--c) 16%, var(--paper)); box-shadow:inset 3px 0 0 var(--c); overflow:hidden; display:flex; flex-direction:column; font-size:13px; line-height:1.2; }
   .tev .tt { font-weight:700; }
   .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  /* kurze Termine (bis 40 px): Titel und Uhrzeit in einer Zeile, bei zu wenig Breite nur der Titel */
+  .tev.kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; container-type:inline-size; }
+  .tev.kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .tev.kurz .tm { white-space:nowrap; flex:none; }
+  @container (max-width: 130px) { .tev.kurz .tm { display:none; } }
   .nowline { position:absolute; left:58px; right:10px; height:2px; background:#e03131; pointer-events:none; }
   .nowline::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:#e03131; }
 
@@ -4685,6 +4760,5 @@
 
   customElements.define("familienplaner-card", FamilienplanerCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner", description: "Wochenplan der Familie mit Essen, Einkauf und Ämtli / Family week planner with meals, shopping and chores" });
-  console.info(`%c FAMILIENPLANER %c ${VERSION} `, "background:#18212d;color:#fff;border-radius:4px 0 0 4px;padding:2px 4px", "background:#f2c200;color:#18212d;border-radius:0 4px 4px 0;padding:2px 4px");
+  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner Plus", description: "Wochenplan der Familie mit Essen, Einkauf und Ämtli / Family week planner with meals, shopping and chores" });
 })();
