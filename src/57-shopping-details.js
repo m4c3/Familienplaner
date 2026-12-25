@@ -1,4 +1,5 @@
 // Familienplaner Plus – Bring!-Details bearbeiten, ohne den Artikel abzuhaken.
+// Die Zeilen mit Kästchen und Stift zeichnet die Basis (_shopPanel), hier Dialog, Vorschläge und Klicks.
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active || !P.ui) return;
@@ -10,8 +11,7 @@
 
   const TXT = {
     de: {
-      shopping: "Einkauf", add: "Artikel hinzufügen", empty: "Die Liste ist leer.",
-      edit: "Details bearbeiten", done: "Abhaken", name: "Artikel", namePh: "z. B. Milch",
+      add: "Artikel hinzufügen", name: "Artikel", namePh: "z. B. Milch",
       details: "Details (optional)", detailsPh: "z. B. 2 Stück, fettarm", save: "Speichern",
       cancel: "Abbrechen", finish: "Fertig", addButton: "Hinzufügen",
       quantities: "Stückzahl", history: "Schon gekauft", suggested: "Passende Details",
@@ -19,8 +19,7 @@
       failed: "Nicht gespeichert. Bitte erneut versuchen.", unsupported: "Diese Liste unterstützt die Änderung nicht mehr.",
     },
     en: {
-      shopping: "Shopping", add: "Add item", empty: "The list is empty.",
-      edit: "Edit details", done: "Check off", name: "Item", namePh: "e.g. milk",
+      add: "Add item", name: "Item", namePh: "e.g. milk",
       details: "Details (optional)", detailsPh: "e.g. 2 pcs, low fat", save: "Save",
       cancel: "Cancel", finish: "Done", addButton: "Add",
       quantities: "Quantity", history: "Bought before", suggested: "Suggested details",
@@ -107,16 +106,6 @@
   P.shoppingDetails = { suggestions };
 
   const STYLE = `
-    .shop .fpp-shop-row { display:flex; align-items:stretch; border-bottom:1px solid var(--soft); }
-    .shop .items .fpp-shop-row button { border-bottom:0; min-height:44px; }
-    .shop .fpp-shop-row [data-act="shopdone"] { width:44px; flex:none; justify-content:center; padding:0; }
-    .shop .fpp-shop-row [data-act="fpp-shop-edit"] { flex:1; min-width:0; text-align:left; gap:8px; padding:6px 2px; }
-    .shop .fpp-shop-row .tt, .shop .fpp-shop-row .sub { min-width:0; overflow-wrap:anywhere; }
-    .shop .fpp-shop-row .sub { text-align:right; }
-    .shop .fpp-shop-row .shop-pencil { flex:none; color:var(--ink3); --mdc-icon-size:17px; margin-left:auto; }
-    .shop .fpp-shop-row .sub + .shop-pencil { margin-left:0; }
-    .shop .fpp-shop-row button:focus-visible { outline:2px solid var(--ink2); outline-offset:-2px; border-radius:8px; }
-    @media (hover:hover) { .shop .fpp-shop-row button:hover { background:var(--soft); border-radius:8px; } }
     .fpp-shop-form label { display:grid; gap:4px; font-size:14px; color:var(--ink2); }
     .fpp-shop-form input { box-sizing:border-box; }
     .fpp-shop-form .flash { white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -138,31 +127,6 @@
       this.shadowRoot.appendChild(style);
     }
     return result;
-  });
-
-  // Baut die Einkaufsliste für beschreibbare Listen komplett neu (inkl. der
-  // Listenauswahl mit «zuhause»), statt die Basis aufzurufen. Änderungen an
-  // _shopPanel in dist/familienplaner-card.js hier nachziehen.
-  P.patch("_shopPanel", (orig) => function (...args) {
-    const lists = this._bringLists();
-    if (!lists.length) return orig.apply(this, args);
-    if (!lists.includes(this._shopList)) this._shopList = lists.find((l) => l.includes("zuhause")) || lists[0];
-    const id = this._shopList;
-    // Listen ohne beschreibbare Details behalten die bisherige Darstellung.
-    if (!can(this, id, UPDATE | DESCRIPTION)) return orig.apply(this, args);
-    const t = T(this);
-    const items = (this._todos[id] || []).filter((i) => i.status !== "completed");
-    const nm = (l) => (this._hass.states[l]?.attributes.friendly_name || l).replace(/^Bring!?\s*/i, "");
-    return `<div class="panel shop">
-      <div class="ph"><ha-icon icon="mdi:cart-outline"></ha-icon><h3>${esc(t.shopping)}</h3><span class="cnt">${items.length}</span><button class="add" data-act="addshop" aria-label="${esc(t.add)}"><ha-icon icon="mdi:plus"></ha-icon></button></div>
-      ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${esc(l)}" class="${l === id ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
-      <ul class="items" data-scroll="shop">${items.map((i) => `<li class="fpp-shop-row">
-        <button data-act="shopdone" data-uid="${esc(i.uid)}" aria-label="${esc(t.done + ": " + i.summary)}"><span class="box"></span></button>
-        <button data-act="fpp-shop-edit" data-uid="${esc(i.uid)}" aria-label="${esc(t.edit + ": " + i.summary)}" title="${esc(t.edit)}">
-          <span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}<ha-icon class="shop-pencil" icon="mdi:pencil-outline"></ha-icon>
-        </button>
-      </li>`).join("") || `<li class="ph-empty">${esc(t.empty)}</li>`}</ul>
-    </div>`;
   });
 
   P.patch("_click", (orig) => function (e) {

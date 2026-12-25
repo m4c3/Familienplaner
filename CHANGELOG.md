@@ -18,6 +18,9 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 ### Hinweise zum Update
 - **Tagesansicht und Antippen freier Stellen intern umgebaut:** Spuren überlappender Termine, kurze Termine und die antippbaren Flächen erzeugt jetzt die Karte selbst statt nachträglicher Textersetzung. Aussehen und Verhalten bleiben gleich. Wer per card-mod eigene Stile setzt: `.tev.fpp-kurz` heisst jetzt `.tev.kurz`, `data-act="fpp-slot"` jetzt `data-act="slot"` (`data-slot-key`, `data-slot-day`, `data-slot-h0`).
 
+### Intern
+- Handy-Darstellung, Avatar-Kreise und kleine Stilkorrekturen (früher `src/25-mobil.js`, `src/27-korrekturen.js`) stehen jetzt direkt im Stil der Basis. Die Einkaufszeilen mit Kästchen und Stift zeichnet die Basis selbst (`_shopPanel`), Plus liefert nur noch Dialog und Vorschläge. Die Listen-ID im Reiter der Einkaufsliste wird jetzt escaped. Aussehen und Verhalten unverändert.
+
 ## 2.0.0
 
 Erste stabile Version von Familienplaner Plus. Basiert auf dem Familienplaner 1.17.0 von Waechti. Fasst die Vorabversionen 2.0.0-alpha.1 bis alpha.4 zusammen (Details dort).
