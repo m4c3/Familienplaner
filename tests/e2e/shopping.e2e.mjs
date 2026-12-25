@@ -112,3 +112,63 @@ test("Liste ohne Beschreibung unterstützt weiterhin das bisherige Hinzufügen",
   await item("Shampoo").waitFor();
   assert.deepEqual(await writes(), [{ type: "todo.add_item", data: { item: "Shampoo" }, target: { entity_id: "todo.basic" } }]);
 });
+
+const chips = (type) => page.locator(`.fpp-shop-group[data-type="${type}"] button`);
+const choose = (type, value) => chips(type).filter({ hasText: value }).first().click();
+
+test("Detailvorschläge passen zum Artikel, bleiben frei editierbar und werden erst beim Speichern übertragen", async () => {
+  await page.locator('.shop [data-act="addshop"]').click();
+  assert.equal(await chips("suggested").count(), 0);
+  await title().fill(" MILCH ");
+  await choose("suggested", "1 l, 1,5 % Fett");
+  assert.equal(await details().inputValue(), "1 l, 1,5 % Fett");
+  assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').textContent(), "1 l, 1,5 % Fett");
+  assert.equal((await writes()).length, 0);
+  await details().fill("2 l, laktosefrei");
+  assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').count(), 0);
+  await title().fill("Mehl");
+  assert.ok((await chips("suggested").allTextContents()).includes("1 kg, Type 550"));
+  assert.equal(await details().inputValue(), "2 l, laktosefrei"); // keine automatische Änderung
+  await choose("suggested", "1 kg, Type 550");
+  await save().click();
+  await page.locator("#modal .flash", { hasText: "Artikel hinzugefügt." }).waitFor();
+  assert.equal(await chips("suggested").count(), 0);
+  assert.deepEqual((await writes()).at(-1).data, { item: "Mehl", description: "1 kg, Type 550" });
+  await title().fill("Unbekannt");
+  assert.equal(await chips("suggested").count(), 0);
+  await details().fill("frei");
+  await save().click();
+  await item("Unbekannt").waitFor();
+  assert.equal((await writes()).at(-1).data.description, "frei");
+});
+
+test("Historie aus Bring!/HA ist artikelspezifisch, dedupliziert, listengebunden und sicher dargestellt", async () => {
+  await open("Birnen");
+  assert.deepEqual(await chips("history").allTextContents(), ['3 Stück & "reif"', "2 Stück", "<img src=x onerror=alert(1)>"]);
+  assert.ok(!(await chips("suggested").allTextContents()).includes("2 Stück"));
+  assert.equal(await page.locator(".fpp-shop-suggestions img").count(), 0);
+  await choose("history", '3 Stück & "reif"');
+  assert.equal(await details().inputValue(), '3 Stück & "reif"');
+  assert.equal((await writes()).length, 0);
+  await save().click();
+  await page.locator("#modal .dlg").waitFor({ state: "detached" });
+  assert.equal((await writes()).at(-1).data.description, '3 Stück & "reif"');
+  await page.locator('.shop [data-act="addshop"]').click();
+  await title().fill("Sonderartikel");
+  assert.deepEqual(await chips("history").allTextContents(), ["Spezialgrösse"]);
+  assert.equal(await chips("suggested").count(), 0);
+  await page.locator('[data-m="close"].btn').click();
+  await page.locator('[data-act="shoplist"][data-id="todo.hardware"]').click();
+  await page.locator('.shop [data-act="addshop"]').click();
+  await title().fill("Birnen");
+  assert.deepEqual(await chips("history").allTextContents(), ["Nur Werkstatt"]);
+});
+
+test("Detailvorschläge und Beschriftung in Englisch", async () => {
+  await page.goto(PAGE + "&sprache=en");
+  await page.locator('.shop [data-act="addshop"]').click();
+  await title().fill("milk");
+  assert.equal(await page.locator('.fpp-shop-group-title').textContent(), "Suggested details");
+  await choose("suggested", "1 l, semi-skimmed");
+  assert.equal(await details().inputValue(), "1 l, semi-skimmed");
+});

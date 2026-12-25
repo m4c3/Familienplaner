@@ -75,8 +75,16 @@
       { uid: "p1", summary: "Birnen", description: "2 Stück", status: "needs_action" },
       { uid: "p2", summary: "Mehl", status: "needs_action" },
       { uid: "p3", summary: "Salz", status: "completed" },
+      { uid: "p4", summary: " Birnen ", description: '3 Stück & "reif"', status: "completed" },
+      { uid: "p5", summary: "BIRNEN", description: ' 3 Stück & "reif" ', status: "completed" },
+      { uid: "p6", summary: "Birnen", description: "2 Stück", status: "completed" },
+      { uid: "p7", summary: "Birnen", description: "<img src=x onerror=alert(1)>", status: "completed" },
+      { uid: "p8", summary: "Sonderartikel", description: "Spezialgrösse", status: "completed" },
     ];
-    todos["todo.hardware"] = [{ uid: "p1", summary: "Schrauben", description: "M4", status: "needs_action" }];
+    todos["todo.hardware"] = [
+      { uid: "p1", summary: "Schrauben", description: "M4", status: "needs_action" },
+      { uid: "p2", summary: "Birnen", description: "Nur Werkstatt", status: "completed" },
+    ];
     todos["todo.basic"] = [{ uid: "b1", summary: "Seife", status: "needs_action" }];
     for (const [id, label, feat] of [["todo.market", "Bring! Markt", 71], ["todo.hardware", "Bring! Werkstatt", 71], ["todo.basic", "Bring! Einfach", 7]]) {
       states[id] = { entity_id: id, state: String(todos[id].filter((i) => i.status !== "completed").length), attributes: { friendly_name: label, supported_features: feat } };
