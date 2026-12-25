@@ -160,6 +160,8 @@ For each calendar:
 
 The automation in the package fetches new events every 15 minutes. The secret address works like a key to your calendar; don't share it.
 
+> **Note:** Calendars added via "Remote Calendar" are read-only. To create and edit events in the planner, use a writable calendar, e.g. **Local Calendar**, **CalDAV** or the **Google Calendar** integration.
+
 ## Using it on the tablet
 
 | What | How |

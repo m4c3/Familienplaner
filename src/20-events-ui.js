@@ -1,5 +1,5 @@
 // Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
-// Hängt sich an drei Upstream-Stellen: _header (Knopf «Termin»), _click (Knopf auswerten),
+// Hängt sich an drei Upstream-Stellen: _headerExtraButtons (Knopf «Termin»), _click (Knopf auswerten),
 // _openEvent (Termin-Dialog um «Bearbeiten» und «Löschen» ergänzen).
 (() => {
   const P = globalThis.__FP_PLUS__;
@@ -114,21 +114,15 @@
   };
 
   // ---------- Knopf in der Kopfzeile ----------
-  // Steht vor dem Upstream-Knopf «Essen». Fehlt dieser Anker, wird nichts eingefügt (Test prüft den Anker).
-  const HEADER_ANCHOR = '<button class="homebtn" data-act="essen"';
-  const injectHeaderButton = (html, label) => {
-    const i = html.indexOf(HEADER_ANCHOR);
-    if (i < 0) return html;
-    const btn = `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>\n            `;
-    return html.slice(0, i) + btn + html.slice(i);
-  };
+  // Die Basis ruft _headerExtraButtons() direkt vor dem Knopf «Essen» auf.
+  const headerButton = (label) => `<button class="homebtn" data-act="fpp-new" title="${esc(label)}"><ha-icon icon="mdi:calendar-plus"></ha-icon><span>${esc(label)}</span></button>`;
 
-  P.patch("_header", (orig) => function (...args) {
+  P.patch("_headerExtraButtons", (orig) => function (...args) {
     const html = orig.apply(this, args);
     try {
       if (!E.targets(this).length) return html;
       ensureStyle(this);
-      return injectHeaderButton(html, T(this).btn);
+      return headerButton(T(this).btn) + html;
     } catch (err) { console.warn("Familienplaner Plus: Kopfzeile", err); return html; }
   });
 
@@ -391,5 +385,5 @@
     card._refreshCalendars(true);
   }
 
-  P.ui = { injectHeaderButton, HEADER_ANCHOR, lang, TXT, openForm };
+  P.ui = { headerButton, lang, TXT, openForm };
 })();
