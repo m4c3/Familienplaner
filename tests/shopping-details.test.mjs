@@ -12,11 +12,11 @@ const past = (summary, description) => ({ summary, description, status: "complet
 test("Lokale Vorschläge sind produktspezifisch, sprachabhängig und erkennen Synonyme", () => {
   const de = build();
   const en = build("en");
-  assert.ok(suggestions(de, "todo.market", " MILCH ").suggested.includes("1 l, 1,5 % Fett"));
-  assert.ok(suggestions(en, "todo.market", "milk").suggested.includes("1 l, semi-skimmed"));
+  assert.ok(suggestions(de, "todo.market", " MILCH ").suggested.includes("1,5 % Fett"));
+  assert.ok(suggestions(en, "todo.market", "milk").suggested.includes("semi-skimmed"));
   assert.ok(suggestions(de, "todo.market", "Topfen").suggested.includes("250 g"));
   assert.ok(suggestions(de, "todo.market", "Schrauben").suggested.includes("M4"));
-  assert.ok(!suggestions(de, "todo.market", "Vollmilch").suggested.includes("1 l, 1,5 % Fett"));
+  assert.ok(!suggestions(de, "todo.market", "Vollmilch").suggested.includes("1,5 % Fett"));
   assert.deepEqual(plain(suggestions(de, "todo.market", "Mil")), { quantities, history: [], suggested: [] });
 });
 
@@ -61,4 +61,20 @@ test("Jeder nichtleere Artikel hat dieselben drei Stückzahlvorschläge; keine D
   assert.deepEqual(pear.history, ["3 Stück, reif"]);
   assert.ok(!pear.suggested.includes("2 Stück"));
   assert.deepEqual(plain(suggestions(build("en"), "todo.market", "Unknown")).quantities, ["1 pc", "2 pcs", "3 pcs"]);
+});
+
+test("Fest hinterlegte Details enthalten keine Liter- oder Milliliterangaben; Sorten bleiben erhalten", () => {
+  const de = build("de");
+  const en = build("en");
+  for (const [card, names] of [
+    [de, ["Milch", "Vollmilch", "Hafermilch", "Sahne", "Wasser", "Saft", "Olivenöl", "Öl", "Müllbeutel"]],
+    [en, ["milk", "whole milk", "oat milk", "cream", "water", "juice", "olive oil", "oil", "bin bags"]],
+  ]) {
+    for (const name of names) {
+      assert.ok(suggestions(card, "todo.market", name).suggested.every(v => !/\d\s*(?:ml|l|liter|litre)s?\b/i.test(v)), name);
+    }
+  }
+  assert.deepEqual(plain(suggestions(de, "todo.market", "Milch")).suggested, ["1,5 % Fett", "3,5 % Fett", "laktosefrei"]);
+  assert.deepEqual(plain(suggestions(de, "todo.market", "Wasser")).suggested, ["still", "sprudelnd"]);
+  assert.equal(suggestions(de, "todo.market", "Müllbeutel").suggested.length, 0);
 });

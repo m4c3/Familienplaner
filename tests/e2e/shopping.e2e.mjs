@@ -120,9 +120,9 @@ test("Detailvorschläge passen zum Artikel, bleiben frei editierbar und werden e
   await page.locator('.shop [data-act="addshop"]').click();
   assert.equal(await chips("suggested").count(), 0);
   await title().fill(" MILCH ");
-  await choose("suggested", "1 l, 1,5 % Fett");
-  assert.equal(await details().inputValue(), "1 l, 1,5 % Fett");
-  assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').textContent(), "1 l, 1,5 % Fett");
+  await choose("suggested", "1,5 % Fett");
+  assert.equal(await details().inputValue(), "1,5 % Fett");
+  assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').textContent(), "1,5 % Fett");
   assert.equal((await writes()).length, 0);
   await details().fill("2 l, laktosefrei");
   assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').count(), 0);
@@ -170,8 +170,8 @@ test("Detailvorschläge und Beschriftung in Englisch", async () => {
   await title().fill("milk");
   assert.equal(await page.locator('.fpp-shop-group[data-type="suggested"] .fpp-shop-group-title').textContent(), "Suggested details");
   assert.deepEqual(await chips("quantities").allTextContents(), ["1 pc", "2 pcs", "3 pcs"]);
-  await choose("suggested", "1 l, semi-skimmed");
-  assert.equal(await details().inputValue(), "1 l, semi-skimmed");
+  await choose("suggested", "semi-skimmed");
+  assert.equal(await details().inputValue(), "semi-skimmed");
 });
 
 test("1, 2 und 3 Stück sind bei bekannten und eigenen Artikeln auswählbar", async () => {

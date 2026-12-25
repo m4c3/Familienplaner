@@ -17,7 +17,7 @@
 >
 > - **Calendar images** (optional): `kalenderbilder: false` disables automatic and custom event images and the event image assignment action for the whole card. Default: `true`; individual `bilder` settings still apply when enabled. Avatars, rewards and the shared image list remain unchanged.
 >
-> - **Bring! shopping list:** tap an item name or its details to edit or clear the details. Use "+" to add items with optional details (e.g. quantity or variety). Quick-select 1, 2 or 3 pieces for any item. Tap relevant detail suggestions for common products or descriptions of previously checked-off items from the same list, then freely edit them. Suggestions use built-in examples and items loaded from Home Assistant, not the Bring! recommendation API. The checkbox still checks off the item.
+> - **Bring! shopping list:** tap an item name or its details to edit or clear the details. Use "+" to add items with optional details (e.g. quantity or variety). Quick-select 1, 2 or 3 pieces for any item. No built-in litre or millilitre presets. Tap relevant detail suggestions for common products or descriptions of previously checked-off items from the same list, then freely edit them. Suggestions use built-in examples and items loaded from Home Assistant, not the Bring! recommendation API. The checkbox still checks off the item.
 >
 > **Installation with HACS**
 >
