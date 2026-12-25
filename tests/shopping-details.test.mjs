@@ -78,3 +78,32 @@ test("Fest hinterlegte Details enthalten keine Liter- oder Milliliterangaben; So
   assert.deepEqual(plain(suggestions(de, "todo.market", "Wasser")).suggested, ["still", "sprudelnd"]);
   assert.equal(suggestions(de, "todo.market", "Müllbeutel").suggested.length, 0);
 });
+
+test("Basis allein: Stift für Bring!-Listen mit änderbaren Details, Listen-ID im Reiter escaped", () => {
+  const { registry } = loadCard(new URL("../dist/familienplaner-card.js", import.meta.url).pathname);
+  const proto = registry.get("familienplaner-card").prototype;
+  const odd = 'todo.x"><img src=x onerror=alert(1)>';
+  const card = {
+    _hass: { states: {
+      "todo.market": { attributes: { friendly_name: "Bring! Markt", supported_features: 1 | 2 | 4 | 64 } },
+      "todo.basic": { attributes: { friendly_name: "Bring! Basis", supported_features: 1 | 2 } },
+      [odd]: { attributes: { friendly_name: "Andere" } },
+    } },
+    _todos: {
+      "todo.market": [{ uid: "p1", summary: "Birnen <b>", description: "2 Stück", status: "needs_action" }],
+      "todo.basic": [{ uid: "s1", summary: "Seife", status: "needs_action" }],
+    },
+    _bringLists: () => ["todo.market", "todo.basic", odd],
+    _shopList: "todo.market",
+  };
+  const html = proto._shopPanel.call(card);
+  assert.match(html, /<button data-act="fpp-shop-edit" data-uid="p1" aria-label="Details bearbeiten: Birnen &lt;b&gt;" title="Details bearbeiten">/);
+  assert.match(html, /<button data-act="shopdone" data-uid="p1" aria-label="Abhaken: Birnen &lt;b&gt;"><span class="box"><\/span><\/button>/);
+  assert.match(html, /class="shop-pencil" icon="mdi:pencil-outline"/);
+  assert.ok(html.includes('data-id="todo.x&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"'));
+  assert.ok(!html.includes("<img"));
+  card._shopList = "todo.basic";
+  const basic = proto._shopPanel.call(card);
+  assert.ok(!basic.includes("fpp-shop-edit"));
+  assert.match(basic, /<li><button data-act="shopdone" data-uid="s1"><span class="box"><\/span><span class="tt">Seife<\/span><\/button><\/li>/);
+});

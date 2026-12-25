@@ -269,7 +269,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     "Bereits geplante Tage bleiben, wie sie sind. Einzelne Essen kannst du danach wie gewohnt ändern.": "Days already planned stay as they are. You can change single meals afterwards as usual.",
     "Noch keine Vorschläge: Sobald ein paar Wochen geplant sind, lernt der Planer eure Gewohnheiten. Lieblingsessen mit dem Herz markieren.": "No suggestions yet: once a few weeks are planned, the planner learns your habits. Mark favourite meals with the heart.",
     // Einkauf
-    "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "Artikel hinzufügen": "Add item", "Bring! ist nicht verbunden.": "Bring! is not connected.", "z. B. Milch": "e.g. milk",
+    "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "Artikel hinzufügen": "Add item", "Details bearbeiten": "Edit details", "Bring! ist nicht verbunden.": "Bring! is not connected.", "z. B. Milch": "e.g. milk",
     // Ämtli
     "Ämtli": "Chores", "Keine Ämtli": "No chores", "Neues Ämtli": "New chore", "Ämtli hinzufügen": "Add chore",
     "Die Ämtli-Listen werden mit «Jetzt anlegen» erstellt.": "The chore lists are created with “Create now”.", "z. B. Tisch decken": "e.g. set the table",
@@ -410,6 +410,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   };
   // Texte mit Zahlen oder Namen
   const EN_RX = [
+    [/^Abhaken: (.+)$/, "Check off: $1"], [/^Details bearbeiten: (.+)$/, "Edit details: $1"],
     [/^⭐ (\d+) von (\d+)$/, "⭐ $1 of $2"], [/^(\d+) von (\d+)( · einmal pro Tag)?$/, (m, a, b, c) => `${a} of ${b}${c ? " · once a day" : ""}`],
     [/^bis (?!\d\d:\d\d$)(.+)$/, "for $1"], [/^(.+) öffnen$/, "Open $1"], [/^Zu (.+) wechseln$/, "Switch to $1"], [/^Foto für «(.+)»$/, "Photo for “$1”"], [/^Suche «(.+)» …$/, "Searching “$1” …"],
     [/^in (\d+) Tagen$/, "in $1 days"], [/^(\d+) Tage$/, "$1 days"], [/^(\d+) Tagen$/, "$1 days"], [/^bis (\d\d:\d\d)$/, "until $1"], [/^ab (\d\d:\d\d)$/, "from $1"],
@@ -1085,7 +1086,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       this._farbenAnwenden();
       const root = this.shadowRoot;
       if (!root.querySelector("#app")) {
-        root.innerHTML = `<style>${STYLE}${STYLE2}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
+        root.innerHTML = `<style>${STYLE}${STYLE2}${STYLE_FIX}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
         root.querySelector("#app").addEventListener("click", (e) => this._click(e));
         root.querySelector("#modal").addEventListener("click", (e) => this._modalClick(e));
         root.querySelector("#kid").addEventListener("click", (e) => this._kidClick(e));
@@ -3067,10 +3068,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       if (!lists.includes(this._shopList)) this._shopList = lists.find((l) => l.includes("zuhause")) || lists[0];
       const items = (this._todos[this._shopList] || []).filter((i) => i.status !== "completed");
       const nm = (id) => (this._hass.states[id]?.attributes.friendly_name || id).replace(/^Bring!?\s*/i, "");
+      // Listen mit änderbaren Details (todo: UPDATE_TODO_ITEM 4 + SET_DESCRIPTION_ON_ITEM 64): Abhaken und
+      // Bearbeiten getrennt, damit ein Tippen auf den Artikel ihn nicht abhakt. Den Dialog liefert Plus.
+      const detail = (this._hass.states[this._shopList]?.attributes?.supported_features & 68) === 68;
+      const row = (i) => detail
+        ? `<li class="fpp-shop-row"><button data-act="shopdone" data-uid="${esc(i.uid)}" aria-label="${esc(`Abhaken: ${i.summary}`)}"><span class="box"></span></button><button data-act="fpp-shop-edit" data-uid="${esc(i.uid)}" aria-label="${esc(`Details bearbeiten: ${i.summary}`)}" title="Details bearbeiten"><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}<ha-icon class="shop-pencil" icon="mdi:pencil-outline"></ha-icon></button></li>`
+        : `<li><button data-act="shopdone" data-uid="${esc(i.uid)}"><span class="box"></span><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}</button></li>`;
       return `<div class="panel shop">
         <div class="ph"><ha-icon icon="mdi:cart-outline"></ha-icon><h3>Einkauf</h3><span class="cnt">${items.length}</span><button class="add" data-act="addshop" aria-label="Artikel hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
-        ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${l}" class="${l === this._shopList ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
-        <ul class="items" data-scroll="shop">${items.map((i) => `<li><button data-act="shopdone" data-uid="${esc(i.uid)}"><span class="box"></span><span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}</button></li>`).join("") || `<li class="ph-empty">Die Liste ist leer.</li>`}</ul>
+        ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${esc(l)}" class="${l === this._shopList ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
+        <ul class="items" data-scroll="shop">${items.map(row).join("") || `<li class="ph-empty">Die Liste ist leer.</li>`}</ul>
       </div>`;
     }
 
@@ -4617,6 +4624,78 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .bigav img, .bigav .ini { width:100%; height:100%; border-radius:50%; border:5px solid var(--paper); object-fit:cover; display:grid; place-items:center; font-family:var(--f-disp); font-size:72px; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 15%, var(--paper)); }
   `;
 
+  // Korrekturen (früher Plus-Module 25-mobil und 27-korrekturen). Stehen nach STYLE und STYLE2,
+  // weil einige Regeln gleich spezifische Regeln davor überschreiben müssen.
+  const STYLE_FIX = `
+  /* Dunkle Vollbild-Ansichten (Essen, Kinderansicht) setzen alle Farben neu, aber nicht --accent:
+     Hauptknöpfe («✨ Woche füllen») waren dunkel auf dunklem Grund. */
+  .kidview.dark { --accent:#eef2f6; }
+  /* Familienband der Woche: die Datumszelle reicht über Band und Personenzeile, das Grid verteilte ihre
+     Höhe auf beide Zeilen. Band nur so hoch wie nötig, Rest an die Personenzeile, Termine nicht strecken. */
+  .wrow:has(> .band) { grid-template-rows:auto 1fr; }
+  .band { align-content:flex-start; align-items:flex-start; }
+  /* Handys (bis 700 px): Knöpfe nur mit Symbol, Wetter ohne Beschreibung, nichts breiter als die Karte
+     (sonst rutschte z. B. auf einem Pixel 9 die ganze Karte seitlich). */
+  @media (max-width: 700px) {
+    .fp { max-width:100%; overflow-x:hidden; }
+    .hd { min-width:0; }
+    .hd > * { min-width:0; }
+    .wx { gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
+    .wxbox { gap:6px; margin-right:0; }
+    .wxt .cond { display:none; }
+    .homebtn, .homebtn.wide { width:46px; min-width:46px; height:46px; padding:0; border-radius:14px; flex:none; }
+    .homebtn span { display:none; }
+    .homebtn ha-icon { --mdc-icon-size:26px; }
+    .wx .homebtn + .homebtn { margin-left:0; }
+    /* Langes Datum und zweistellige Temperatur: Wetter zuerst, Datum bricht um. */
+    .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
+    :host([kompakt]) .when .al { white-space:normal; }
+    /* Navigation: Zeile 1 Zeitraum + Blättern, Zeile 2 Tag/Woche/Monat in voller Breite. */
+    .hoch .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"range pager" "seg seg"; gap:10px 10px; align-items:center; }
+    .hoch .nav .range { grid-area:range; }
+    .hoch .nav .pager { grid-area:pager; }
+    .hoch .nav .seg { grid-area:seg; display:flex; }
+    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
+    /* Termine in schmalen Personenspalten: lange Wörter umbrechen statt in den Nachbartermin zu laufen. */
+    .ev { overflow:hidden; }
+    .ev .tt, .ev .txt, .tev .tt { max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
+    /* Kacheln unter dem Kalender untereinander (überschreibt «.hoch .side.tileonly» aus STYLE2). */
+    .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
+    /* Datumsspalte: leeres «Essen planen» nur als Symbol */
+    .dcell .meal.empty span { display:none; }
+    /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
+    :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
+    /* Senkrecht scrollen: «overscroll-behavior:contain» passt zum Wandtablet, auf Handys ist die Karte
+       so hoch wie ihr Inhalt und die Scrollgeste kam nie bei der Seite an. */
+    .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
+  }
+  /* Avatar-Kreise: Ring und Scheibe aus einem Element (Scheibe + Schatten-Ring), sonst runden beide bei
+     krummer Pixeldichte (Pixel 9: 2,625) unterschiedlich und der Ring wirkt oval. Die Scheibe liegt
+     absolut im Ring, damit grosse Android-Schrift sie nicht streckt. */
+  .av .ring { position:relative; padding:0; background:transparent !important; }
+  .av .ring > img, .av .ring > .ini { position:absolute; inset:3px; width:auto; height:auto; line-height:1; overflow:hidden; box-shadow:0 0 0 3px var(--c); }
+  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
+  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
+  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
+  /* Sternenweg: «Belohnung wählen» bei schmalem Brett rechtsbündig am Geschenk, lange Texte brechen um. */
+  @container (max-width: 640px) {
+    .wpt { left:auto; right:0; transform:none; text-align:right; white-space:normal; width:max-content; max-width:46cqw; }
+  }
+  @media (max-width: 380px) {
+    .wxbox { display:none; }
+  }  /* Einkauf mit änderbaren Details: Abhaken (Kästchen) und Bearbeiten (Stift) nebeneinander */
+  .shop .fpp-shop-row { display:flex; align-items:stretch; border-bottom:1px solid var(--soft); }
+  .shop .items .fpp-shop-row button { border-bottom:0; min-height:44px; }
+  .shop .fpp-shop-row [data-act="shopdone"] { width:44px; flex:none; justify-content:center; padding:0; }
+  .shop .fpp-shop-row [data-act="fpp-shop-edit"] { flex:1; min-width:0; text-align:left; gap:8px; padding:6px 2px; }
+  .shop .fpp-shop-row .tt, .shop .fpp-shop-row .sub { min-width:0; overflow-wrap:anywhere; }
+  .shop .fpp-shop-row .sub { text-align:right; }
+  .shop .fpp-shop-row .shop-pencil { flex:none; color:var(--ink3); --mdc-icon-size:17px; margin-left:auto; }
+  .shop .fpp-shop-row .sub + .shop-pencil { margin-left:0; }
+  .shop .fpp-shop-row button:focus-visible { outline:2px solid var(--ink2); outline-offset:-2px; border-radius:8px; }
+  @media (hover:hover) { .shop .fpp-shop-row button:hover { background:var(--soft); border-radius:8px; } }
+  `;
+
   customElements.define("familienplaner-card", FamilienplanerCard);
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "familienplaner-card", name: "Familienplaner", description: "Wochenplan der Familie mit Essen, Einkauf und Ämtli / Family week planner with meals, shopping and chores" });
@@ -4632,7 +4711,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_getCal", "_calWindow", "_customBilder", "_bildListe", "_watchIds", "_shopPanel", "_bringLists", "_loadTodo"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_getCal", "_calWindow", "_customBilder", "_bildListe", "_watchIds", "_bringLists", "_loadTodo"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -5302,122 +5381,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 
   P.antippen = { markWeek, markDay };
 })();
-// ---- src/25-mobil.js ----
-// Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
-// Mit dem zusätzlichen Knopf «Termin» wurde die Kopfzeile auf Handys (z. B. Pixel 9, ~412 px)
-// breiter als der Bildschirm: die ganze Karte rutschte seitlich. Hier: Knöpfe nur mit Symbol,
-// Wetter ohne Beschreibung, und nichts darf breiter als die Karte werden.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const STYLE = `
-  @media (max-width: 700px) {
-    .fp { max-width:100%; overflow-x:hidden; }
-    .hd { min-width:0; }
-    .hd > * { min-width:0; }
-    .wx { gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
-    .wxbox { gap:6px; margin-right:0; }
-    .wxt .cond { display:none; }
-    .homebtn, .homebtn.wide { width:46px; min-width:46px; height:46px; padding:0; border-radius:14px; flex:none; }
-    .homebtn span { display:none; }
-    .homebtn ha-icon { --mdc-icon-size:26px; }
-    .wx .homebtn + .homebtn { margin-left:0; }
-    /* Langes Datum («Donnerstag, 24. September») und zweistellige Temperatur: upstream gibt dem Datum
-       im Hochformat seine volle Textbreite, das Wetter rutscht dann darüber. Wetter zuerst, Datum bricht um. */
-    .hoch .hd { grid-template-columns:minmax(0,1fr) auto; }
-    :host([kompakt]) .when .al { white-space:normal; }
-    /* Navigation: mit den Pfeilen passen Zeitraum, Tag/Woche/Monat und Blättern nicht in eine Zeile,
-       «‹ Heute ›» rutschte allein in eine zweite. Zeile 1: Zeitraum + Blättern, Zeile 2: Ansicht in voller Breite. */
-    .hoch .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"range pager" "seg seg"; gap:10px 10px; align-items:center; }
-    .hoch .nav .range { grid-area:range; }
-    .hoch .nav .pager { grid-area:pager; }
-    .hoch .nav .seg { grid-area:seg; display:flex; }
-    .hoch .nav .seg button { flex:1; text-align:center; justify-content:center; }
-    /* Termine in schmalen Personenspalten: lange Wörter («Projektwoche») liefen über den Kasten hinaus
-       und in den Nachbartermin. Jetzt Silbentrennung bzw. Umbruch im Wort, nichts ragt hinaus. */
-    .ev { overflow:hidden; }
-    .ev .tt, .ev .txt, .tev .tt { max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
-    /* Kacheln unter dem Kalender untereinander. Upstream will das auch, aber die spätere Regel
-       «.hoch .side.tileonly» (Sterne ohne Ämtli) erzwingt wieder drei schmale Spalten. */
-    .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
-    /* Datumsspalte: leeres «Essen planen» nur als Symbol (Text brach als «Es-sen…» um) */
-    .dcell .meal.empty span { display:none; }
-    /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
-    :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
-    /* Senkrecht scrollen im Tagesbereich: upstream hält Scrollgesten mit «overscroll-behavior:contain»
-       in Woche (.wbody) und Monat (.vgrid) fest – richtig am Wandtablet, wo die Karte bildschirmhoch ist.
-       Auf Handys wird die Karte aber so hoch wie ihr Inhalt, diese Bereiche haben nichts zu scrollen,
-       und die Geste kam nie bei der Seite an: im Bereich der Tage liess sich nicht scrollen. */
-    .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
-  }
-  /* Avatar-Kreise: upstream zeichnet den farbigen Ring als Hintergrund des äusseren Elements und die
-     Scheibe als inneres Element. Auf Handys mit krummer Pixeldichte (Pixel 9: 2,625) runden beide
-     unterschiedlich, der Ring wirkt einseitig dick und oval (ausgeblendete Personen nicht: deren Filter
-     erzwingt eine eigene Ebene). Hier kommen Ring und Scheibe aus einem Element: Scheibe + Schatten-Ring.
-     Die Scheibe liegt absolut im Ring, damit grosse Android-Schrift (Companion-App) sie nicht streckt. */
-  .av .ring { position:relative; padding:0; background:transparent !important; }
-  .av .ring > img, .av .ring > .ini { position:absolute; inset:3px; width:auto; height:auto; line-height:1; overflow:hidden; box-shadow:0 0 0 3px var(--c); }
-  .av.off .ring > img, .av.off .ring > .ini { box-shadow:0 0 0 3px var(--line); }
-  .av.mini .ring > img, .av.mini .ring > .ini, .av.xs .ring > img, .av.xs .ring > .ini { inset:2px; box-shadow:0 0 0 2px var(--c); }
-  .av.mini.off .ring > img, .av.mini.off .ring > .ini { box-shadow:0 0 0 2px var(--line); }
-  /* Kinderansicht, Sternenweg: «Belohnung wählen» steht zentriert unter dem Geschenk am rechten Rand und
-     wurde auf Handys abgeschnitten. Bei schmalem Brett rechtsbündig am Geschenk, lange Texte brechen um. */
-  @container (max-width: 640px) {
-    .wpt { left:auto; right:0; transform:none; text-align:right; white-space:normal; width:max-content; max-width:46cqw; }
-  }
-  @media (max-width: 380px) {
-    .wxbox { display:none; }
-  }
-  `;
-
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-mobil")) {
-        const st = document.createElement("style");
-        st.id = "fpp-mobil";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-    } catch (err) { console.warn("Familienplaner Plus: mobil", err); }
-    return r;
-  });
-
-  P.mobil = { STYLE };
-})();
-// ---- src/27-korrekturen.js ----
-// Familienplaner Plus – kleine Korrekturen an Fehlern des Originals, immer aktiv.
-// Dunkles Design der Vollbild-Ansichten (Essen, Kinderansicht): upstream setzt dort alle Farben neu,
-// vergisst aber --accent. Hauptknöpfe («✨ Woche füllen») waren dunkel auf dunklem Grund (Kontrast ~1:1).
-// Familienband der Woche: die Datumszelle reicht über Band und Personenzeile, das Grid verteilt ihre
-// Höhe auf beide Zeilen und das Band (flex-wrap, stretch) zieht die Familientermine auf diese Höhe.
-// Band nur so hoch wie nötig, Rest an die Personenzeile, Termine nicht strecken.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const STYLE = `
-  .kidview.dark { --accent:#eef2f6; }
-  .wrow:has(> .band) { grid-template-rows:auto 1fr; }
-  .band { align-content:flex-start; align-items:flex-start; }
-  `;
-
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-korr")) {
-        const st = document.createElement("style");
-        st.id = "fpp-korr";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-    } catch (err) { console.warn("Familienplaner Plus: Korrekturen", err); }
-    return r;
-  });
-})();
 // ---- src/30-kompakt.js ----
 // Familienplaner Plus – kompakte Darstellung («kompakt: true» in der Karten-Konfiguration).
 // Ohne die Option bleibt alles wie upstream. Umgesetzt über ein Attribut am Karten-Element
@@ -5810,6 +5773,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 })();
 // ---- src/57-shopping-details.js ----
 // Familienplaner Plus – Bring!-Details bearbeiten, ohne den Artikel abzuhaken.
+// Die Zeilen mit Kästchen und Stift zeichnet die Basis (_shopPanel), hier Dialog, Vorschläge und Klicks.
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active || !P.ui) return;
@@ -5821,8 +5785,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 
   const TXT = {
     de: {
-      shopping: "Einkauf", add: "Artikel hinzufügen", empty: "Die Liste ist leer.",
-      edit: "Details bearbeiten", done: "Abhaken", name: "Artikel", namePh: "z. B. Milch",
+      add: "Artikel hinzufügen", name: "Artikel", namePh: "z. B. Milch",
       details: "Details (optional)", detailsPh: "z. B. 2 Stück, fettarm", save: "Speichern",
       cancel: "Abbrechen", finish: "Fertig", addButton: "Hinzufügen",
       quantities: "Stückzahl", history: "Schon gekauft", suggested: "Passende Details",
@@ -5830,8 +5793,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       failed: "Nicht gespeichert. Bitte erneut versuchen.", unsupported: "Diese Liste unterstützt die Änderung nicht mehr.",
     },
     en: {
-      shopping: "Shopping", add: "Add item", empty: "The list is empty.",
-      edit: "Edit details", done: "Check off", name: "Item", namePh: "e.g. milk",
+      add: "Add item", name: "Item", namePh: "e.g. milk",
       details: "Details (optional)", detailsPh: "e.g. 2 pcs, low fat", save: "Save",
       cancel: "Cancel", finish: "Done", addButton: "Add",
       quantities: "Quantity", history: "Bought before", suggested: "Suggested details",
@@ -5918,16 +5880,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   P.shoppingDetails = { suggestions };
 
   const STYLE = `
-    .shop .fpp-shop-row { display:flex; align-items:stretch; border-bottom:1px solid var(--soft); }
-    .shop .items .fpp-shop-row button { border-bottom:0; min-height:44px; }
-    .shop .fpp-shop-row [data-act="shopdone"] { width:44px; flex:none; justify-content:center; padding:0; }
-    .shop .fpp-shop-row [data-act="fpp-shop-edit"] { flex:1; min-width:0; text-align:left; gap:8px; padding:6px 2px; }
-    .shop .fpp-shop-row .tt, .shop .fpp-shop-row .sub { min-width:0; overflow-wrap:anywhere; }
-    .shop .fpp-shop-row .sub { text-align:right; }
-    .shop .fpp-shop-row .shop-pencil { flex:none; color:var(--ink3); --mdc-icon-size:17px; margin-left:auto; }
-    .shop .fpp-shop-row .sub + .shop-pencil { margin-left:0; }
-    .shop .fpp-shop-row button:focus-visible { outline:2px solid var(--ink2); outline-offset:-2px; border-radius:8px; }
-    @media (hover:hover) { .shop .fpp-shop-row button:hover { background:var(--soft); border-radius:8px; } }
     .fpp-shop-form label { display:grid; gap:4px; font-size:14px; color:var(--ink2); }
     .fpp-shop-form input { box-sizing:border-box; }
     .fpp-shop-form .flash { white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -5949,31 +5901,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       this.shadowRoot.appendChild(style);
     }
     return result;
-  });
-
-  // Baut die Einkaufsliste für beschreibbare Listen komplett neu (inkl. der
-  // Listenauswahl mit «zuhause»), statt die Basis aufzurufen. Änderungen an
-  // _shopPanel in dist/familienplaner-card.js hier nachziehen.
-  P.patch("_shopPanel", (orig) => function (...args) {
-    const lists = this._bringLists();
-    if (!lists.length) return orig.apply(this, args);
-    if (!lists.includes(this._shopList)) this._shopList = lists.find((l) => l.includes("zuhause")) || lists[0];
-    const id = this._shopList;
-    // Listen ohne beschreibbare Details behalten die bisherige Darstellung.
-    if (!can(this, id, UPDATE | DESCRIPTION)) return orig.apply(this, args);
-    const t = T(this);
-    const items = (this._todos[id] || []).filter((i) => i.status !== "completed");
-    const nm = (l) => (this._hass.states[l]?.attributes.friendly_name || l).replace(/^Bring!?\s*/i, "");
-    return `<div class="panel shop">
-      <div class="ph"><ha-icon icon="mdi:cart-outline"></ha-icon><h3>${esc(t.shopping)}</h3><span class="cnt">${items.length}</span><button class="add" data-act="addshop" aria-label="${esc(t.add)}"><ha-icon icon="mdi:plus"></ha-icon></button></div>
-      ${lists.length > 1 ? `<div class="tabs">${lists.map((l) => `<button data-act="shoplist" data-id="${esc(l)}" class="${l === id ? "on" : ""}">${esc(nm(l))}</button>`).join("")}</div>` : ""}
-      <ul class="items" data-scroll="shop">${items.map((i) => `<li class="fpp-shop-row">
-        <button data-act="shopdone" data-uid="${esc(i.uid)}" aria-label="${esc(t.done + ": " + i.summary)}"><span class="box"></span></button>
-        <button data-act="fpp-shop-edit" data-uid="${esc(i.uid)}" aria-label="${esc(t.edit + ": " + i.summary)}" title="${esc(t.edit)}">
-          <span class="tt">${esc(i.summary)}</span>${i.description ? `<span class="sub">${esc(i.description)}</span>` : ""}<ha-icon class="shop-pencil" icon="mdi:pencil-outline"></ha-icon>
-        </button>
-      </li>`).join("") || `<li class="ph-empty">${esc(t.empty)}</li>`}</ul>
-    </div>`;
   });
 
   P.patch("_click", (orig) => function (e) {
