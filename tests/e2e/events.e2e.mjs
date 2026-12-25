@@ -123,7 +123,7 @@ test("Serientermin: Person nicht wechselbar, «nur diesen» ist vorgewählt", as
   await clearCalls();
   await chip("Schwimmen").click();
   await page.locator('[data-m="fpp-edit"]').click();
-  assert.match(await page.locator(".fpp-notes").innerText(), /Serientermin/);
+  assert.match(await page.locator(".fpp-notes").innerText(), /Serientermine lassen sich nicht zu einer anderen Person oder in einen anderen Kalender verschieben/);
   assert.equal(await page.locator('[data-m="fpp-who"]').count(), 1);
   assert.equal(await page.locator("#fpp-scope1").isChecked(), true);
   await shot("07-serie");
