@@ -15,7 +15,7 @@
 > - **Handys:** Das Dashboard passt in die Breite (z. B. Pixel 9). Die Knöpfe oben zeigen auf schmalen Bildschirmen nur ihr Symbol.
 > - **Kompakte Ansicht** (optional): `kompakt: true` in der Karten-Konfiguration. Termine stehen einzeilig («15:00 Kino»), der Abfall-Hinweis erscheint als kleines Schild unter dem Datum, die Kopfzeile wird flacher. So passen deutlich mehr Tage auf den Bildschirm.
 >
-> - **Kalenderbilder** (optional): `kalenderbilder: false` deaktiviert automatische und eigene Terminbilder sowie die Bildzuweisung am Termin für die ganze Karte. Standard: `true`; bei aktivierter Option gelten weiterhin die individuellen `bilder`-Einstellungen. Personenfotos, Belohnungen und die gemeinsame Bilderliste bleiben unverändert.
+> - **Ohne Terminbilder und ohne Google Fonts:** Die automatischen Fotos auf Terminen (Unsplash), die Bildsuche im Web und eigene Terminbilder sind entfernt, ebenso die Option `kalenderbilder` (ein vorhandener Eintrag wird ignoriert). Die Karte nutzt Systemschriften und lädt von sich aus nichts mehr aus dem Internet. Personenfotos, Belohnungsbilder, Rezeptbilder und die Nacht-Diashow bleiben.
 >
 > - **Bring!-Einkaufsliste:** Artikelname oder Details antippen, um die Details zu ändern oder zu leeren. Über «+» neue Artikel mit optionalen Details (z. B. Menge oder Sorte) hinzufügen. Für jeden Artikel stehen 1, 2 und 3 Stück zur Schnellauswahl. Liter- und Milliliterangaben werden nicht fest vorgegeben. Passende Detailvorschläge für gängige Produkte sowie Beschreibungen bereits abgehakter Artikel derselben Liste lassen sich per Fingertipp übernehmen und frei ändern. Die Vorschläge werden lokal aus eigenen Beispielen und den von Home Assistant geladenen Artikeln erzeugt, nicht aus der Bring!-Empfehlungs-API. Das Kästchen bleibt zum Abhaken.
 >
@@ -30,7 +30,6 @@
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, Standard: false
-> kalenderbilder: false  # optional, Standard: true
 > ```
 >
 > Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0, nur nicht-kommerzielle Nutzung.
@@ -63,7 +62,6 @@ Das Design wechselt automatisch mit dem hellen oder dunklen Thema von Home Assis
 - **Woche, Tag und Monat** mit einer Spalte pro Person, jede in ihrer Farbe und mit Foto, in ruhigen, sanften Farben. Die Woche beginnt mit heute, vergangene Tage werden nicht angezeigt. Auf grossen Displays zeigt sie automatisch mehr Tage. Der **Monat** zeigt 5 Wochen ab der laufenden Woche mit lesbaren Einträgen (Farbpunkt + Titel, «+3» wenn es nicht Platz hat); ein Tag antippen öffnet die Tagesansicht.
 - **Weitere Familienmitglieder** direkt am Tablet hinzufügen (Name, Farbe, Kalender), z. B. Grosi oder ein Au-pair
 - **Wischen** nach links oder rechts blättert zur nächsten oder vorherigen Woche (bzw. Tag, Monat)
-- **Bilder auf den Terminen**: Kindergarten, Turnen, Arzt, Einkauf und rund 50 weitere Themen bekommen automatisch ein passendes Foto. Eigene Themen, Fotos und Emojis lassen sich am Tablet zuweisen, mit Fotosuche im Web.
 - **Essensplan**: nur Abendessen, Mittag am Wochenende oder jeden Tag Mittag und Abend. Die Vorschläge lernen aus dem, was ihr eintragt: Gewohnheiten (z. B. Pizza am Freitag), Lieblingsessen (Herz), Abwechslung nach Art (Pasta, Fisch, Suppe …), eure Bewertungen, Schnelles an vollen Abenden, Suppe an kalten Tagen, Lieblingsessen bei Besuch. Bei jedem Vorschlag steht, warum. «Woche füllen» plant alle leeren Mahlzeiten mit einem Tipp.
 - **«Wie war's?»**: Nach dem Essen tippen alle auf 😋, 😐 oder 🤢. Das macht den Kindern Spass, und der Planer lernt, was allen schmeckt.
 - **Rezepte mit [Mealie](https://mealie.io)** (optional, kostenlose Rezeptverwaltung als Home-Assistant-Add-on): Rezepte von den meisten Rezeptseiten per Link übernehmen, planen, grosser **Kochmodus** mit Schritten, Timern und Portionen, **Zutaten auf Bring!** für ein Rezept oder die ganze Woche. Jede Woche eine Idee zum Neu-Ausprobieren, und Reste (Rahm, Lauch …) werden in den nächsten Tagen verwertet. Alles in der Essens-Ansicht 🍽️.
@@ -79,7 +77,7 @@ Das Design wechselt automatisch mit dem hellen oder dunklen Thema von Home Assis
 - Nachtdienste über Mitternacht erscheinen nur einmal («18:00–06:00»)
 - **Geburtstage**: Am Geburtstag eines Familienmitglieds erscheint ein farbiges Band mit Foto, am Foto ein 🎂, und der Planer feiert einmal mit Konfetti. Das Datum kommt aus den Einstellungen oder aus einem Geburtstags-Termin im Kalender.
 - **Nachtmodus**: Nachts (Zeitfenster frei wählbar) eine ruhige, dunkle Uhr oder eine Diashow mit euren Familienfotos aus dem Medien-Ordner von Home Assistant. Antippen zeigt den Planer für 2 Minuten.
-- **Einstellungen** (Knopf ⚙️ oben): Familienmitglieder mit Foto, Farbe und Kalendern (hinzufügen, ausblenden, löschen), Kinder & Sterne, Bilder zu Terminen, Lieblingsessen, ausgeblendete Einträge, Ausrichtung und dunkles Design an einem Ort. Mit Eltern-Code geschützt, falls einer gesetzt ist.
+- **Einstellungen** (Knopf ⚙️ oben): Familienmitglieder mit Foto, Farbe und Kalendern (hinzufügen, ausblenden, löschen), Kinder & Sterne, Lieblingsessen, ausgeblendete Einträge, Ausrichtung und dunkles Design an einem Ort. Mit Eltern-Code geschützt, falls einer gesetzt ist.
 - Hoch- und Querformat, helles und dunkles Design (wahlweise automatisch nach Sonnenuntergang)
 - Deutsch und Englisch (richtet sich nach der Sprache von Home Assistant)
 
@@ -160,8 +158,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 | Kalender einer Person ändern | Einstellungen → Familie → «Kalender» |
 | Person aus- oder einblenden | Foto antippen |
 | Foto, Ausschnitt und Farbe ändern | lange auf das Foto drücken (Foto verschieben und vergrössern) |
-| Termin ansehen, Bild zuweisen | Termin antippen → «Bild zuweisen» (oder lange drücken) |
-| Alle Bild-Themen ansehen und ändern | Einstellungen → Bilder |
+| Termin ansehen, bearbeiten oder löschen | Termin antippen → «Bearbeiten» oder «Löschen» |
 | Essen eintragen | beim Tag auf «Essen planen» tippen |
 | Pinnwand schreiben | Post-it antippen |
 | Countdown hinzufügen | «+» bei «Bald» |
@@ -184,7 +181,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 
 | Option | Bedeutung |
 |---|---|
-| `personen` | Liste mit `name`, `farbe`, `foto` (input_text), `kalender` (Namen oder Entity-IDs; ein Teil des Namens genügt), `aemtli` (Listenname), `sterne` (Counter, optional), `bilder` (true/false) |
+| `personen` | Liste mit `name`, `farbe`, `foto` (input_text), `kalender` (Namen oder Entity-IDs; ein Teil des Namens genügt), `aemtli` (Listenname), `sterne` (Counter, optional) |
 | `familie` | gemeinsamer Kalender, erscheint als Band über alle Spalten |
 | `geburtstage` | Kalender mit Geburtstagen |
 | `essensplan`, `countdowns`, `bilderliste` | Namen der lokalen Kalender/Listen |
@@ -207,9 +204,9 @@ Die Termine stehen im Sensor `sensor.familienplaner_abfall` (Datei `familienplan
 
 ## Gut zu wissen
 
-- **Bilder**: Die Standardfotos stammen von [Unsplash](https://unsplash.com/license) (frei verwendbar) und werden beim Anzeigen aus dem Internet geladen. Eigene Fotos und Zuordnungen bleiben in Home Assistant (Liste «Planer Bilder»).
-- **Schriften** werden von Google Fonts geladen. Ohne Internet erscheinen Ersatzschriften.
-- **Daten**: Termine, Fotos, Essensplan und Pinnwand bleiben in deinem Home Assistant. Die Karte sendet nichts an fremde Server, ausser den Abruf von Bildern und Schriften.
+- **Bilder**: Eigene Fotos bleiben in Home Assistant (Liste «Planer Bilder»). Aus dem Internet kommen nur Bilder, deren Link du selbst einfügst, und Rezeptbilder aus deinem Mealie.
+- **Schriften**: Die Karte nutzt die Systemschriften des Geräts, es werden keine Schriften nachgeladen.
+- **Daten**: Termine, Fotos, Essensplan und Pinnwand bleiben in deinem Home Assistant. Die Karte sendet nichts an fremde Server.
 
 ## Lizenz
 

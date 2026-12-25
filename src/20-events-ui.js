@@ -152,11 +152,16 @@
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");
-      const hint = foot?.querySelector(".hint");
       if (!foot) return;
-      if (!perm.edit && !perm.del) { if (hint) { hint.className = "fpp-ro"; hint.textContent = t.readOnly; } return; }
-      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}<span class="sp"></span>`;
-      if (hint) hint.outerHTML = btns; else foot.insertAdjacentHTML("afterbegin", btns);
+      // Die Basis zeigt im Fuss nur Abstand und «Schliessen»; davor kommen Hinweis oder Knöpfe
+      const sp = foot.querySelector(".sp");
+      if (!perm.edit && !perm.del) {
+        const ro = `<span class="fpp-ro">${esc(t.readOnly)}</span>`;
+        if (sp) sp.outerHTML = ro; else foot.insertAdjacentHTML("afterbegin", ro);
+        return;
+      }
+      const btns = `${perm.del ? `<button class="btn ghost" data-m="fpp-del"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.del)}</button>` : ""}${perm.edit ? `<button class="btn ghost" data-m="fpp-edit"><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.edit)}</button>` : ""}${sp ? "" : `<span class="sp"></span>`}`;
+      foot.insertAdjacentHTML("afterbegin", btns);
       this._mh = { ...(this._mh || {}), "fpp-edit": () => openForm(this, e, key), "fpp-del": () => confirmDelete(this, e) };
     } catch (err) { console.warn("Familienplaner Plus: Termin-Dialog", err); }
   });

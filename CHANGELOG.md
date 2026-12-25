@@ -9,6 +9,14 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 - Einstellungen zeigen die Version von Familienplaner Plus statt 1.17.0; nur noch ein Banner in der Browser-Konsole.
 - Hinweise bei fehlenden Kalendern empfehlen beschreibbare Kalender (Local Calendar, CalDAV) statt des nur lesbaren «Remote Calendar». Die README weist darauf hin, dass «Remote Calendar» nur lesbar ist.
 - **Bring!-Einkaufsliste:** Artikel mit optionalen Details anlegen und vorhandene Details direkt bearbeiten oder leeren. Artikelname und Details öffnen den Dialog; das Kästchen hakt weiterhin ab. Stückzahlen 1, 2 und 3 für alle Artikel; keine fest vorgegebenen Liter- oder Milliliterangaben. Produktspezifische Detailvorschläge (lokale Beispiele) und frühere Beschreibungen derselben Liste per Fingertipp übernehmen; keine weiteren Zugangsdaten oder API-Aufrufe.
+- **Keine Anfragen an fremde Server mehr:** Google Fonts werden nicht mehr geladen, die Karte nutzt Systemschriften. Terminbilder (automatische Unsplash-Fotos, Bildsuche bei Unsplash und Wikimedia Commons, eigene Bilder und Emojis zu Terminen, «Bild zuweisen», lange drücken auf einen Termin, Einstellungen → Bilder) sind entfernt.
+- Der Termin-Dialog zeigt nicht mehr den veralteten Hinweis «Termine werden in Google Kalender bearbeitet.».
+
+### Hinweise zum Update
+- Terminbilder und die Option `kalenderbilder` gibt es nicht mehr. Ein vorhandener Eintrag `kalenderbilder:` in der YAML-Konfiguration (ebenso `bilder:` bei einer Person) wird einfach ignoriert.
+- Google Fonts werden nicht mehr geladen; Schriften sehen je nach Gerät etwas anders aus.
+- Personenfotos, Belohnungsbilder im Sternenweg, Rezeptbilder (Mealie) und die Nacht-Diashow bleiben. Die Liste «Planer Bilder» wird weiter gebraucht. Alte Einträge für Terminbilder (Stichwort → Bild) und «Bildsuche-Einstellungen» darin werden nicht mehr verwendet und können gelöscht werden.
+- In der Belohnungsauswahl entfallen die Themenfotos; Emoji, Schnellwahl und eigenes Foto per Link bleiben.
 
 ### Fehlerbehebungen
 - Zeitgeber laufen nach dem Entfernen der Karte nicht mehr weiter (Mealie-Sitzung, Nachtanzeige, Koch-Timer, Kinderansicht, Meldungen); ein laufender Koch-Timer wird nach erneutem Einhängen fortgesetzt.

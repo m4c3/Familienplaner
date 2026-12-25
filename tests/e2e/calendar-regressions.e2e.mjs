@@ -86,23 +86,37 @@ test("Display zone follows browser and saves correct offset", () => run(async p 
   assert.equal((await writes(p))[0].event.dtstart,"2026-12-08T10:00:00-05:00");
 },"America/New_York"));
 
-test("Global calendar image switch preserves event editing and prevents image actions", () => run(async p => {
-  await p.goto(PAGE + "?bilder=1&ohnebilder=1");
+test("No event images, no Google hint, no external requests; person photos and rewards stay", () => run(async p => {
+  const external = [];
+  p.on("request", r => { if (/^https?:/i.test(r.url())) external.push(r.url()); });
+  await p.goto(PAGE + "?bilder=1&listen=1&sterne=1");
+  await p.locator('[data-act="fpp-new"]').waitFor();
+  // Planer Bilder: Foto, Belohnung und ein veralteter Bild-Eintrag für Termine mit «Yoga»
+  await p.evaluate(async () => {
+    window.__todos["todo.planer_bilder"].push(
+      { uid: "f1", summary: "Foto Mama", description: "/local/fp-test/mama.jpg", status: "needs_action" },
+      { uid: "b1", summary: "Belohnung Kind", description: JSON.stringify({ ziel: 5, text: "Zoo", bild: "🦁" }), status: "needs_action" },
+      { uid: "y1", summary: "Yoga", description: "url:https://images.unsplash.com/photo-1?w=640", status: "needs_action" });
+    const card = document.querySelector("familienplaner-card");
+    await card._loadTodo("todo.planer_bilder");
+    card._render();
+  });
+  const root = () => p.evaluate(() => document.querySelector("familienplaner-card").shadowRoot.innerHTML);
+  await p.waitForFunction(() => document.querySelector("familienplaner-card").shadowRoot.querySelector('img[src*="mama.jpg"]'));
+  assert.ok((await root()).includes("🦁"), "Belohnungsbild fehlt");
   const yoga = p.locator('[data-act="ev"]', {hasText:"Yoga"}).first();
   await yoga.waitFor();
   assert.equal(await yoga.getAttribute("data-lp"),null);
-  assert.equal(await yoga.locator(".bgimg,.bgemo,.bgblur").count(),0);
+  assert.equal(await p.locator(".bgimg,.bgemo,.bgblur,.bgtint").count(),0);
   await yoga.click();
+  await p.locator('[data-m="fpp-edit"]').waitFor();
   assert.equal(await p.locator('#modal [data-m="bild"]').count(),0);
-  assert.ok(await p.locator('[data-m="fpp-edit"]').isVisible());
+  assert.doesNotMatch(await p.locator("#modal .dlg-f").innerText(), /Google|Bild/);
   await p.locator('#modal .dlg-f [data-m="close"]').click();
   await p.locator('[data-act="view"][data-v="tag"]').click();
   await yoga.waitFor();
   assert.equal(await yoga.getAttribute("data-lp"),null);
-  assert.equal(await yoga.locator(".bgimg,.bgemo,.bgblur").count(),0);
-  await p.goto(PAGE + "?bilder=1");
-  await yoga.waitFor();
-  assert.equal(await yoga.getAttribute("data-lp"),"bild");
-  await yoga.click();
-  assert.ok(await p.locator('#modal [data-m="bild"]').isVisible());
+  assert.equal(await p.locator(".bgimg,.bgemo,.bgblur,.bgtint").count(),0);
+  assert.doesNotMatch(await root(), /unsplash|wikimedia|fonts\.googleapis/i);
+  assert.deepEqual(external, []);
 }));

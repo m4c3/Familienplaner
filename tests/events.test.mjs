@@ -201,10 +201,18 @@ test("targets: nur Personen/Familie mit Kalender, der Anlegen erlaubt", () => {
 });
 
 // ---------- Upstream-Ankerstellen der Oberfläche ----------
-test("Termin-Dialog upstream: Fusszeile mit .hint, die ersetzt wird", () => {
+test("Termin-Dialog upstream: Fusszeile mit Abstand und «Schliessen», ohne Bild- und Google-Hinweis", () => {
   const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
   assert.ok(m, "_openEvent nicht gefunden");
-  assert.match(m[0], /<div class="dlg-f">[\s\S]*<span class="hint">/);
+  assert.match(m[0], /<div class="dlg-f"><span class="sp"><\/span><button class="btn" data-m="close">/);
+  assert.doesNotMatch(m[0], /class="hint"|Google Kalender|data-m="bild"|Bild zuweisen/);
+});
+
+test("Regression: keine externen Schriften und Bilddienste im Bundle", () => {
+  const bundle = readFileSync(BUNDLE, "utf8");
+  for (const s of ["fonts.googleapis", "fonts.gstatic", "unsplash", "wikimedia", "Bricolage", "Figtree", "Caveat", "Bild zuweisen", "Google Kalender bearbeitet"]) {
+    assert.ok(!bundle.toLowerCase().includes(s.toLowerCase()), `«${s}» steht noch im Bundle`);
+  }
 });
 
 test("Upstream-Klick: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
@@ -429,10 +437,3 @@ test("Winterzeit: doppelte lokale Uhrzeit braucht expliziten Offset", () => {
   for (const fromChoice of choices) assert.equal(E.buildEvent({...x,fromChoice}).event.dtstart,fromChoice);
 });
 
-test("Kalenderbilder sind standardmäßig aktiv und nur explizites false schaltet ab", () => {
-  const K = ctx.__FP_PLUS__.kalenderbilder;
-  assert.equal(K.enabled({_config:{}}), true);
-  assert.equal(K.enabled({_config:{kalenderbilder:true}}), true);
-  assert.equal(K.enabled({_config:{kalenderbilder:false}}), false);
-  assert.equal(K.stripLongPress('<button data-lp="bild">X</button><button data-lp="foto">Y</button>'), '<button>X</button><button data-lp="foto">Y</button>');
-});
