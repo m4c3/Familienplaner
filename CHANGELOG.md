@@ -6,7 +6,14 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 ## Unreleased
 
 ### Verbesserungen
+- Einstellungen zeigen die Version von Familienplaner Plus statt 1.17.0; nur noch ein Banner in der Browser-Konsole.
+- Hinweise bei fehlenden Kalendern empfehlen beschreibbare Kalender (Local Calendar, CalDAV) statt des nur lesbaren «Remote Calendar». Die README weist darauf hin, dass «Remote Calendar» nur lesbar ist.
 - **Bring!-Einkaufsliste:** Artikel mit optionalen Details anlegen und vorhandene Details direkt bearbeiten oder leeren. Artikelname und Details öffnen den Dialog; das Kästchen hakt weiterhin ab. Stückzahlen 1, 2 und 3 für alle Artikel; keine fest vorgegebenen Liter- oder Milliliterangaben. Produktspezifische Detailvorschläge (lokale Beispiele) und frühere Beschreibungen derselben Liste per Fingertipp übernehmen; keine weiteren Zugangsdaten oder API-Aufrufe.
+
+### Fehlerbehebungen
+- Zeitgeber laufen nach dem Entfernen der Karte nicht mehr weiter (Mealie-Sitzung, Nachtanzeige, Koch-Timer, Kinderansicht, Meldungen); ein laufender Koch-Timer wird nach erneutem Einhängen fortgesetzt.
+- Ein fehlgeschlagener Abruf eines Kalenders leert die Schulferien nicht mehr; Kalenderfehler gelten nie als leerer Kalender (Kalender-Cache in die Basis übernommen).
+- Schlägt Abhaken in Einkaufsliste oder Ämtli fehl, erscheint eine Meldung und die Liste wird neu geladen, statt dass der Eintrag halb ausgeblendet bleibt.
 
 ## 2.0.0
 
