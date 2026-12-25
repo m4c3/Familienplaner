@@ -144,7 +144,7 @@ test("Detailvorschläge passen zum Artikel, bleiben frei editierbar und werden e
 
 test("Historie aus Bring!/HA ist artikelspezifisch, dedupliziert, listengebunden und sicher dargestellt", async () => {
   await open("Birnen");
-  assert.deepEqual(await chips("history").allTextContents(), ['3 Stück & "reif"', "2 Stück", "<img src=x onerror=alert(1)>"]);
+  assert.deepEqual(await chips("history").allTextContents(), ['3 Stück & "reif"', "<img src=x onerror=alert(1)>"]);
   assert.ok(!(await chips("suggested").allTextContents()).includes("2 Stück"));
   assert.equal(await page.locator(".fpp-shop-suggestions img").count(), 0);
   await choose("history", '3 Stück & "reif"');
@@ -168,7 +168,30 @@ test("Detailvorschläge und Beschriftung in Englisch", async () => {
   await page.goto(PAGE + "&sprache=en");
   await page.locator('.shop [data-act="addshop"]').click();
   await title().fill("milk");
-  assert.equal(await page.locator('.fpp-shop-group-title').textContent(), "Suggested details");
+  assert.equal(await page.locator('.fpp-shop-group[data-type="suggested"] .fpp-shop-group-title').textContent(), "Suggested details");
+  assert.deepEqual(await chips("quantities").allTextContents(), ["1 pc", "2 pcs", "3 pcs"]);
   await choose("suggested", "1 l, semi-skimmed");
   assert.equal(await details().inputValue(), "1 l, semi-skimmed");
+});
+
+test("1, 2 und 3 Stück sind bei bekannten und eigenen Artikeln auswählbar", async () => {
+  await open("Birnen");
+  assert.deepEqual(await chips("quantities").allTextContents(), ["1 Stück", "2 Stück", "3 Stück"]);
+  assert.equal(await page.locator('.fpp-shop-chip[aria-pressed="true"]').textContent(), "2 Stück");
+  await choose("quantities", "3 Stück");
+  assert.equal(await details().inputValue(), "3 Stück");
+  assert.equal((await writes()).length, 0);
+  await save().click();
+  await page.locator("#modal .dlg").waitFor({ state: "detached" });
+  assert.equal((await writes()).at(-1).data.description, "3 Stück");
+  await page.locator('.shop [data-act="addshop"]').click();
+  assert.equal(await chips("quantities").count(), 0);
+  await title().fill("Unbekannt");
+  assert.deepEqual(await chips("quantities").allTextContents(), ["1 Stück", "2 Stück", "3 Stück"]);
+  await choose("quantities", "1 Stück");
+  assert.equal(await details().inputValue(), "1 Stück");
+  await save().click();
+  await page.locator("#modal .flash", { hasText: "Artikel hinzugefügt." }).waitFor();
+  assert.equal(await chips("quantities").count(), 0);
+  assert.deepEqual((await writes()).at(-1).data, { item: "Unbekannt", description: "1 Stück" });
 });

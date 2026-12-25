@@ -17,7 +17,7 @@
 >
 > - **Kalenderbilder** (optional): `kalenderbilder: false` deaktiviert automatische und eigene Terminbilder sowie die Bildzuweisung am Termin für die ganze Karte. Standard: `true`; bei aktivierter Option gelten weiterhin die individuellen `bilder`-Einstellungen. Personenfotos, Belohnungen und die gemeinsame Bilderliste bleiben unverändert.
 >
-> - **Bring!-Einkaufsliste:** Artikelname oder Details antippen, um die Details zu ändern oder zu leeren. Über «+» neue Artikel mit optionalen Details (z. B. Menge oder Sorte) hinzufügen. Passende Detailvorschläge für gängige Produkte sowie Beschreibungen bereits abgehakter Artikel derselben Liste lassen sich per Fingertipp übernehmen und frei ändern. Die Vorschläge werden lokal aus eigenen Beispielen und den von Home Assistant geladenen Artikeln erzeugt, nicht aus der Bring!-Empfehlungs-API. Das Kästchen bleibt zum Abhaken.
+> - **Bring!-Einkaufsliste:** Artikelname oder Details antippen, um die Details zu ändern oder zu leeren. Über «+» neue Artikel mit optionalen Details (z. B. Menge oder Sorte) hinzufügen. Für jeden Artikel stehen 1, 2 und 3 Stück zur Schnellauswahl. Passende Detailvorschläge für gängige Produkte sowie Beschreibungen bereits abgehakter Artikel derselben Liste lassen sich per Fingertipp übernehmen und frei ändern. Die Vorschläge werden lokal aus eigenen Beispielen und den von Home Assistant geladenen Artikeln erzeugt, nicht aus der Bring!-Empfehlungs-API. Das Kästchen bleibt zum Abhaken.
 >
 > **Installation über HACS**
 >

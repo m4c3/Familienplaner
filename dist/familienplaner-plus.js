@@ -5825,7 +5825,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       edit: "Details bearbeiten", done: "Abhaken", name: "Artikel", namePh: "z. B. Milch",
       details: "Details (optional)", detailsPh: "z. B. 2 Liter, fettarm", save: "Speichern",
       cancel: "Abbrechen", finish: "Fertig", addButton: "Hinzufügen",
-      history: "Schon gekauft", suggested: "Passende Details",
+      quantities: "Stückzahl", history: "Schon gekauft", suggested: "Passende Details",
       added: "Artikel hinzugefügt.", required: "Bitte einen Artikelnamen eingeben.",
       failed: "Nicht gespeichert. Bitte erneut versuchen.", unsupported: "Diese Liste unterstützt die Änderung nicht mehr.",
     },
@@ -5834,7 +5834,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       edit: "Edit details", done: "Check off", name: "Item", namePh: "e.g. milk",
       details: "Details (optional)", detailsPh: "e.g. 2 litres, low fat", save: "Save",
       cancel: "Cancel", finish: "Done", addButton: "Add",
-      history: "Bought before", suggested: "Suggested details",
+      quantities: "Quantity", history: "Bought before", suggested: "Suggested details",
       added: "Item added.", required: "Please enter an item name.",
       failed: "Not saved. Please try again.", unsupported: "This list no longer supports this change.",
     },
@@ -5887,9 +5887,12 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const presetsByName = new Map(PRESETS.flatMap(([de, en, valsDe, valsEn]) =>
     [...de, ...en].map((name) => [key(name), { de: valsDe, en: valsEn }])));
 
+  const PIECE_QUANTITIES = { de: ["1 Stück", "2 Stück", "3 Stück"], en: ["1 pc", "2 pcs", "3 pcs"] };
+
   function suggestions(card, id, name) {
     const search = key(name);
-    if (!search) return { history: [], suggested: [] };
+    if (!search) return { quantities: [], history: [], suggested: [] };
+    const lang = P.ui.lang(card);
     const seen = new Set();
     function unique(values, max) {
       const result = [];
@@ -5902,13 +5905,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       }
       return result;
     }
+    // Stückzahlen stehen unabhängig vom Artikel immer zur Verfügung.
+    // Historie und Artikelvorschläge werden dagegen dedupliziert.
+    const quantities = unique(PIECE_QUANTITIES[lang], 3);
     // HA liefert bei Bring! auch die zuletzt abgehakten Artikel. Nur die aktive
     // Einkaufsliste verwenden – keine zusätzlichen API-Aufrufe oder Speicherung.
     const history = unique((card._todos[id] || [])
       .filter((i) => i.status === "completed" && key(i.summary) === search)
       .map((i) => i.description), 5);
-    const suggested = unique(presetsByName.get(search)?.[P.ui.lang(card)] || [], 5);
-    return { history, suggested };
+    const suggested = unique(presetsByName.get(search)?.[lang] || [], 5);
+    return { quantities, history, suggested };
   }
   P.shoppingDetails = { suggestions };
 
