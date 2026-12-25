@@ -20,6 +20,7 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 
 ### Intern
 - Handy-Darstellung, Avatar-Kreise und kleine Stilkorrekturen (früher `src/25-mobil.js`, `src/27-korrekturen.js`) stehen jetzt direkt im Stil der Basis. Die Einkaufszeilen mit Kästchen und Stift zeichnet die Basis selbst (`_shopPanel`), Plus liefert nur noch Dialog und Vorschläge. Die Listen-ID im Reiter der Einkaufsliste wird jetzt escaped. Aussehen und Verhalten unverändert.
+- Kopfzeile ohne Umwege: Blätterpfeile ‹ ›, Wischen über Pointer- und Touch-Ereignisse (höchstens ein Schritt pro Geste) und der Abfall-Hinweis unter dem Datum im kompakten Modus kommen jetzt direkt aus der Basis statt nachträglich ins HTML eingefügt zu werden. Der Knopf «Termin» hängt sich über `_headerExtraButtons()` an. Erweiterungen `30-kompakt` und `40-navigation` entfallen; Aussehen und Verhalten unverändert.
 
 ## 2.0.0
 

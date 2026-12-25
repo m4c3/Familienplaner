@@ -17,12 +17,12 @@ test("disconnectedCallback stoppt alle Zeitgeber der Karte", () => {
   ctx.removeEventListener = () => {};
   let hidden = false;
   const card = {
-    _tick: "tick", _poll: "poll", _cookT: "cook", _kidT: "kid", _partyT: "party", _msgT: "msg", _raf: "raf",
+    _tick: "tick", _poll: "poll", _swipedT: "swiped", _cookT: "cook", _kidT: "kid", _partyT: "party", _msgT: "msg", _raf: "raf",
     _nightT: "night", _nightOn: true, _mSessT: "mealie", _mImgTried: true,
     _nightHide() { hidden = true; this._nightOn = false; ctx.clearInterval(this._nightT); this._nightT = null; },
   };
   proto.disconnectedCallback.call(card);
-  for (const t of ["tick", "poll", "cook", "kid", "party", "msg", "raf", "night", "mealie"]) assert.ok(cleared.has(t), `${t} nicht gestoppt`);
+  for (const t of ["tick", "poll", "swiped", "cook", "kid", "party", "msg", "raf", "night", "mealie"]) assert.ok(cleared.has(t), `${t} nicht gestoppt`);
   assert.equal(hidden, true);
   assert.equal(card._mImgTried, false, "Mealie-Sitzung soll beim nächsten Bedarf neu geholt werden");
 });
