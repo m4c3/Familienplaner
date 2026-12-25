@@ -15,6 +15,9 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 - Ein fehlgeschlagener Abruf eines Kalenders leert die Schulferien nicht mehr; Kalenderfehler gelten nie als leerer Kalender (Kalender-Cache in die Basis übernommen).
 - Schlägt Abhaken in Einkaufsliste oder Ämtli fehl, erscheint eine Meldung und die Liste wird neu geladen, statt dass der Eintrag halb ausgeblendet bleibt.
 
+### Hinweise zum Update
+- **Tagesansicht und Antippen freier Stellen intern umgebaut:** Spuren überlappender Termine, kurze Termine und die antippbaren Flächen erzeugt jetzt die Karte selbst statt nachträglicher Textersetzung. Aussehen und Verhalten bleiben gleich. Wer per card-mod eigene Stile setzt: `.tev.fpp-kurz` heisst jetzt `.tev.kurz`, `data-act="fpp-slot"` jetzt `data-act="slot"` (`data-slot-key`, `data-slot-day`, `data-slot-h0`).
+
 ## 2.0.0
 
 Erste stabile Version von Familienplaner Plus. Basiert auf dem Familienplaner 1.17.0 von Waechti. Fasst die Vorabversionen 2.0.0-alpha.1 bis alpha.4 zusammen (Details dort).

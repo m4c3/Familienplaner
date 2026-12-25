@@ -534,6 +534,25 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     }
 
     static getStubConfig() { return {}; }
+    // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
+    // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
+    static dayLanes(items) {
+      const out = items.map(() => ({ lane: 0, n: 1 }));
+      const order = items.map((_, i) => i).sort((a, b) => items[a].top - items[b].top || a - b);
+      let group = [], groupEnd = -Infinity;
+      const flush = () => {
+        const lanes = [];
+        for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > items[i].top) l++; lanes[l] = items[i].end; out[i].lane = l; }
+        for (const i of group) out[i].n = lanes.length;
+        group = [];
+      };
+      for (const i of order) {
+        if (group.length && items[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
+        group.push(i); groupEnd = Math.max(groupEnd, items[i].end);
+      }
+      if (group.length) flush();
+      return out;
+    }
     getCardSize() { return 12; }
 
     setConfig(config) {
@@ -1349,15 +1368,15 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
         const band = famEv.length || hol;
         const isToday = sameDay(d, today);
         rows += `<div class="wrow ${isToday ? "now" : ""} ${d < today ? "past" : ""} ${d.getDay() === 0 || d.getDay() === 6 ? "we" : ""}" style="grid-template-columns:${cols}">
-          <div class="dcell" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
-          ${band ? `<div class="band" style="grid-column:2 / -1">
+          <div class="dcell" data-act="slot" data-slot-key="tag" data-slot-day="${ymd(d)}" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
+          ${band ? `<div class="band" data-act="slot" data-slot-key="familie" data-slot-day="${ymd(d)}" style="grid-column:2 / -1${fam.farbe ? `;--c:${esc(fam.farbe)}` : ""}">
             ${hol ? `<span class="hol"><ha-icon icon="mdi:flag-variant-outline"></ha-icon>${esc(hol)}</span>` : ""}
             ${famEv.map((e) => this._chip(e, fam.farbe, { key: "familie", idx: this._events.familie.indexOf(e), day: d })).join("")}
           </div>` : ""}
           ${all.map((p) => {
             if (this._hidden.has(p.name)) return `<div class="pcell hid"></div>`;
             const ev = this._onChips(this._events["p" + p.i], d).sort((a, b) => (a.start < sod(d) ? -1 : 0) - (b.start < sod(d) ? -1 : 0) || a.start - b.start);
-            return `<div class="pcell" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
+            return `<div class="pcell" data-act="slot" data-slot-key="p${p.i}" data-slot-day="${ymd(d)}" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
           }).join("")}
         </div>`;
       }
@@ -1393,20 +1412,21 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       }).join("");
       const colsHtml = colsDef.map((c) => {
         const ev = this._on(this._events[c.key], d).filter((e) => !e.allDay);
-        // Spuren für Überschneidungen
-        const lanes = [];
+        // Position in px (inkl. Mindesthöhe), Spuren je Gruppe sich überschneidender Termine
         const placed = ev.map((e) => {
-          let l = 0; while (lanes[l] && lanes[l] > e.start) l++; lanes[l] = e.end; return { e, l };
+          const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
+          const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
+          const top = ((a - ds) / 3600e3 - h0) * PX;
+          const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+          return { e, top, hgt };
         });
-        const n = Math.max(1, lanes.length);
-        return `<div class="tcol" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
-          ${placed.map(({ e, l }) => {
-            const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
-            const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
-            const top = ((a - ds) / 3600e3 - h0) * PX;
-            const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+        const lanes = FamilienplanerCard.dayLanes(placed.map((p) => ({ top: p.top, end: p.top + p.hgt })));
+        return `<div class="tcol" data-act="slot" data-slot-key="${c.key}" data-slot-day="${ymd(d)}" data-slot-h0="${h0}" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
+          ${placed.map(({ e, top, hgt }, i) => {
+            const { lane: l, n } = lanes[i];
             const bild = c.bilder ? this._bildFor(e.title) : null;
-            return `<button class="tev ${bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
+            const cls = [hgt <= 40 ? "kurz" : "", bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""].filter(Boolean).join(" ");
+            return `<button class="tev ${cls}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
               ${bild ? this._bildBg(bild) : ""}<span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}–${hm(e.end)}</span></button>`;
           }).join("")}
         </div>`;
@@ -4178,6 +4198,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .tev { position:absolute; border-radius:8px; padding:4px 7px; background:color-mix(in srgb, var(--c) 16%, var(--paper)); box-shadow:inset 3px 0 0 var(--c); overflow:hidden; display:flex; flex-direction:column; font-size:13px; line-height:1.2; }
   .tev .tt { font-weight:700; }
   .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  /* kurze Termine (bis 40 px): Titel und Uhrzeit in einer Zeile, bei zu wenig Breite nur der Titel */
+  .tev.kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; container-type:inline-size; }
+  .tev.kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .tev.kurz .tm { white-space:nowrap; flex:none; }
+  @container (max-width: 130px) { .tev.kurz .tm { display:none; } }
   .nowline { position:absolute; left:58px; right:10px; height:2px; background:#e03131; pointer-events:none; }
   .nowline::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:#e03131; }
 
@@ -4681,7 +4706,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_customBilder", "_bildListe", "_shopPanel", "_bringLists", "_loadTodo"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_chip", "_bildFor", "_openBild", "_longPress", "_customBilder", "_bildListe", "_shopPanel", "_bringLists", "_loadTodo"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -5265,75 +5290,34 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 // es upstream nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
 // Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
 // upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+// Die Basis markiert die freien Flächen selbst (data-act="slot", data-slot-key/-day, Tag zusätzlich -h0).
 (() => {
   const P = globalThis.__FP_PLUS__;
   if (!P || !P.active || !P.events || !P.ui?.openForm) return;
   const E = P.events;
 
-  const slot = (key, day, extra = "") => ` data-act="fpp-slot" data-fpp-key="${key}" data-fpp-day="${day}"${extra}`;
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
-  // Woche: Zeilen der Reihe nach = Tage ab Beginn des sichtbaren Bereichs; pcell der Reihe nach = Personen
-  const markWeek = (html, start, famColor) => {
-    // Familienfarbe ans Band (für den Hover-Ton), nur harmlose Zeichen
-    const c = /^[#\w(),.% -]+$/.test(famColor || "") ? `;--c:${famColor}` : "";
-    const parts = html.split('<div class="wrow ');
-    return parts.map((row, k) => {
-      if (!k) return row;
-      const day = E.ymd(addDays(start, k - 1));
-      let i = 0;
-      row = row.replace('<div class="dcell"', (m) => `${m}${slot("tag", day)}`);
-      row = row.replace(/<div class="pcell( hid)?"/g, (m, hid) => (hid ? (i++, m) : `${m}${slot("p" + i++, day)}`));
-      return row.replace('<div class="band" style="grid-column:2 / -1"', (m) => `${m.slice(0, -1)}${c}"${slot("familie", day)}`);
-    }).join('<div class="wrow ');
-  };
-
-  // Tag: Spalten = Familie (falls Kalender) + sichtbare Personen, wie upstream (colsDef)
-  const markDay = (html, day, keys) => {
-    const h0 = +(/<div class="hr"[^>]*><span>(\d+):00</.exec(html) || [])[1];
-    if (!Number.isFinite(h0)) return html;
-    const n = html.split('<div class="tcol"').length - 1;
-    if (n !== keys.length) return html; // upstream anders aufgebaut → lieber nichts markieren
-    let i = 0;
-    return html.replace(/<div class="tcol"/g, (m) => `${m}${slot(keys[i++], day, ` data-fpp-h0="${h0}"`)}`);
-  };
-
-  P.patch("_weekView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try { return markWeek(html, this._visibleRange()[0], this._config.familie?.farbe); } catch (e) { return html; }
-  });
-
-  P.patch("_dayView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try {
-      const c = this._config;
-      const keys = [...(this._cals(c.familie.kalender).length ? ["familie"] : []), ...c.personen.map((p, i) => (this._hidden.has(p.name) ? null : "p" + i)).filter(Boolean)];
-      return markDay(html, E.ymd(this._anchor), keys);
-    } catch (e) { return html; }
-  });
-
   P.patch("_click", (orig) => function (e) {
     const el = e?.target?.closest?.("[data-act]");
-    if (!el || el.dataset.act !== "fpp-slot") return orig.call(this, e);
+    if (!el || el.dataset.act !== "slot") return orig.call(this, e);
     if (this._lpFired || this._swiped) return orig.call(this, e);
     const targets = E.targets(this);
-    let key = el.dataset.fppKey;
+    let key = el.dataset.slotKey;
     // Datumszelle: Familie, falls beschreibbar, sonst wie «+ Termin» (zuletzt gewählt)
     if (key === "tag") key = targets.some((t) => t.key === "familie") ? "familie" : undefined;
     else if (!targets.some((t) => t.key === key)) return; // nicht beschreibbar
     if (!targets.length) return;
-    const [y, mo, d] = el.dataset.fppDay.split("-").map(Number);
+    const [y, mo, d] = el.dataset.slotDay.split("-").map(Number);
     let at;
-    if (el.dataset.fppH0 != null && e.clientY != null) {
+    if (el.dataset.slotH0 != null && e.clientY != null) {
       const top = el.getBoundingClientRect().top;
-      at = Math.min(23.5, Math.max(0, Math.floor(((e.clientY - top) / 60 + +el.dataset.fppH0) * 2) / 2));
+      at = Math.min(23.5, Math.max(0, Math.floor(((e.clientY - top) / 60 + +el.dataset.slotH0) * 2) / 2));
     }
     return P.ui.openForm(this, null, null, new Date(y, mo - 1, d), { key, at });
   });
 
   const STYLE = `
-  [data-act="fpp-slot"] { cursor:pointer; }
-  @media (hover:hover) { .pcell[data-act="fpp-slot"]:hover, .dcell[data-act="fpp-slot"]:hover, .band[data-act="fpp-slot"]:hover, .tcol[data-act="fpp-slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
+  [data-act="slot"] { cursor:pointer; }
+  @media (hover:hover) { .pcell[data-act="slot"]:hover, .dcell[data-act="slot"]:hover, .band[data-act="slot"]:hover, .tcol[data-act="slot"]:hover { background-color:color-mix(in srgb, var(--c) 6%, transparent); } }
   `;
   P.patch("_draw", (orig) => function (...args) {
     const r = orig.apply(this, args);
@@ -5348,8 +5332,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     } catch (err) { /* nur Optik */ }
     return r;
   });
-
-  P.antippen = { markWeek, markDay };
 })();
 // ---- src/25-mobil.js ----
 // Familienplaner Plus – Darstellung auf Handys (bis 700 px) und runde Avatar-Kreise, immer aktiv.
@@ -5641,83 +5623,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   });
 
   P.nav = { injectArrows, PAGER_RE, isSwipe };
-})();
-// ---- src/45-tagspuren.js ----
-// Familienplaner Plus – Tagesansicht: Breite überlappender Termine.
-// upstream zählt die Spuren pro Personenspalte über den ganzen Tag. Überschneiden sich abends zwei Termine,
-// werden alle Termine der Spalte halb so breit, auch der allein stehende am Morgen (auf Handys dann
-// unlesbar). Hier werden die Spuren pro Gruppe sich wirklich überschneidender Termine neu verteilt.
-// Grundlage sind die von upstream berechneten Positionen (top/height in px, inkl. Mindesthöhe), damit sich
-// auch kurze Termine, die nur optisch überlappen, nicht verdecken.
-// Kurze Termine (bis ~40 px hoch, z. B. 30 Minuten): Titel und Uhrzeit untereinander passten nicht,
-// die Uhrzeit wurde angeschnitten. Sie bekommen «fpp-kurz»: Titel und Uhrzeit in einer Zeile,
-// bei zu wenig Breite nur der Titel.
-(() => {
-  const P = globalThis.__FP_PLUS__;
-  if (!P || !P.active) return;
-
-  const KURZ = 40;
-  const STYLE = `
-  .tev.fpp-kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; }
-  .tev.fpp-kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
-  .tev.fpp-kurz .tm { white-space:nowrap; flex:none; }
-  /* zu schmal für Titel und Uhrzeit (Handy, Überschneidung): nur der Titel, die Uhrzeit steht im Dialog */
-  .tev.fpp-kurz { container-type:inline-size; }
-  @container (max-width: 130px) { .tev.fpp-kurz .tm { display:none; } }
-  `;
-  const kurz = (pre, hgt) => (+hgt <= KURZ ? pre.replace('class="tev', 'class="tev fpp-kurz') : pre);
-
-  const TEV_RE = /(<button class="tev[^"]*"[^>]*?style=")top:([\d.]+)px;height:([\d.]+)px;left:calc\([^)]*\);width:calc\([^)]*\)/g;
-
-  // Eine Spalte (HTML zwischen zwei «tcol»): Spuren je Gruppe neu setzen.
-  const relaneCol = (col) => {
-    const evs = [];
-    col.replace(TEV_RE, (m, pre, top, hgt) => { evs.push({ top: +top, end: +top + +hgt }); return m; });
-    if (evs.length < 2) {
-      return col.replace(TEV_RE, (m, pre, top, hgt) => `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(0% + 2px);width:calc(100% - 4px)`);
-    }
-    // Reihenfolge wie upstream (nach Beginn), Gruppen = transitiv überlappende Termine
-    const order = evs.map((e, i) => i).sort((a, b) => evs[a].top - evs[b].top || a - b);
-    let group = [], groupEnd = -Infinity;
-    const flush = () => {
-      const lanes = [];
-      for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > evs[i].top) l++; lanes[l] = evs[i].end; evs[i].lane = l; }
-      for (const i of group) evs[i].n = lanes.length;
-      group = [];
-    };
-    for (const i of order) {
-      if (group.length && evs[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
-      group.push(i); groupEnd = Math.max(groupEnd, evs[i].end);
-    }
-    flush();
-    let k = 0;
-    return col.replace(TEV_RE, (m, pre, top, hgt) => {
-      const { lane, n } = evs[k++];
-      return `${kurz(pre, hgt)}top:${top}px;height:${hgt}px;left:calc(${(lane / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)`;
-    });
-  };
-  const relane = (html) => html.split('<div class="tcol"').map((c, i) => (i ? relaneCol(c) : c)).join('<div class="tcol"');
-
-  P.patch("_dayView", (orig) => function (...args) {
-    const html = orig.apply(this, args);
-    try { return relane(html); } catch (e) { return html; }
-  });
-
-  P.patch("_draw", (orig) => function (...args) {
-    const r = orig.apply(this, args);
-    try {
-      const root = this.shadowRoot;
-      if (root && !root.getElementById("fpp-tag")) {
-        const st = document.createElement("style");
-        st.id = "fpp-tag";
-        st.textContent = STYLE;
-        root.appendChild(st);
-      }
-    } catch (err) { console.warn("Familienplaner Plus: Tagesansicht", err); }
-    return r;
-  });
-
-  P.tagspuren = { relane, TEV_RE };
 })();
 // ---- src/50-kalenderbilder.js ----
 // Globaler Schalter nur für Kalenderbilder. Die gemeinsam genutzte Bilderliste,

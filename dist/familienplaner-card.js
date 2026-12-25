@@ -521,6 +521,25 @@
     }
 
     static getStubConfig() { return {}; }
+    // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
+    // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
+    static dayLanes(items) {
+      const out = items.map(() => ({ lane: 0, n: 1 }));
+      const order = items.map((_, i) => i).sort((a, b) => items[a].top - items[b].top || a - b);
+      let group = [], groupEnd = -Infinity;
+      const flush = () => {
+        const lanes = [];
+        for (const i of group) { let l = 0; while (lanes[l] != null && lanes[l] > items[i].top) l++; lanes[l] = items[i].end; out[i].lane = l; }
+        for (const i of group) out[i].n = lanes.length;
+        group = [];
+      };
+      for (const i of order) {
+        if (group.length && items[i].top >= groupEnd) { flush(); groupEnd = -Infinity; }
+        group.push(i); groupEnd = Math.max(groupEnd, items[i].end);
+      }
+      if (group.length) flush();
+      return out;
+    }
     getCardSize() { return 12; }
 
     setConfig(config) {
@@ -1336,15 +1355,15 @@
         const band = famEv.length || hol;
         const isToday = sameDay(d, today);
         rows += `<div class="wrow ${isToday ? "now" : ""} ${d < today ? "past" : ""} ${d.getDay() === 0 || d.getDay() === 6 ? "we" : ""}" style="grid-template-columns:${cols}">
-          <div class="dcell" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
-          ${band ? `<div class="band" style="grid-column:2 / -1">
+          <div class="dcell" data-act="slot" data-slot-key="tag" data-slot-day="${ymd(d)}" style="grid-row:1 / span ${band ? 2 : 1}">${this._dayInfo(d)}</div>
+          ${band ? `<div class="band" data-act="slot" data-slot-key="familie" data-slot-day="${ymd(d)}" style="grid-column:2 / -1${fam.farbe ? `;--c:${esc(fam.farbe)}` : ""}">
             ${hol ? `<span class="hol"><ha-icon icon="mdi:flag-variant-outline"></ha-icon>${esc(hol)}</span>` : ""}
             ${famEv.map((e) => this._chip(e, fam.farbe, { key: "familie", idx: this._events.familie.indexOf(e), day: d })).join("")}
           </div>` : ""}
           ${all.map((p) => {
             if (this._hidden.has(p.name)) return `<div class="pcell hid"></div>`;
             const ev = this._onChips(this._events["p" + p.i], d).sort((a, b) => (a.start < sod(d) ? -1 : 0) - (b.start < sod(d) ? -1 : 0) || a.start - b.start);
-            return `<div class="pcell" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
+            return `<div class="pcell" data-act="slot" data-slot-key="p${p.i}" data-slot-day="${ymd(d)}" style="--c:${p.farbe}">${ev.map((e) => this._chip(e, p.farbe, { key: "p" + p.i, idx: this._events["p" + p.i].indexOf(e), day: d, pic: !!p.bilder })).join("")}</div>`;
           }).join("")}
         </div>`;
       }
@@ -1380,20 +1399,21 @@
       }).join("");
       const colsHtml = colsDef.map((c) => {
         const ev = this._on(this._events[c.key], d).filter((e) => !e.allDay);
-        // Spuren für Überschneidungen
-        const lanes = [];
+        // Position in px (inkl. Mindesthöhe), Spuren je Gruppe sich überschneidender Termine
         const placed = ev.map((e) => {
-          let l = 0; while (lanes[l] && lanes[l] > e.start) l++; lanes[l] = e.end; return { e, l };
+          const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
+          const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
+          const top = ((a - ds) / 3600e3 - h0) * PX;
+          const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+          return { e, top, hgt };
         });
-        const n = Math.max(1, lanes.length);
-        return `<div class="tcol" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
-          ${placed.map(({ e, l }) => {
-            const a = Math.max(e.start, new Date(ds.getTime() + h0 * 3600e3));
-            const b = Math.min(e.end, new Date(ds.getTime() + h1 * 3600e3));
-            const top = ((a - ds) / 3600e3 - h0) * PX;
-            const hgt = Math.max(26, ((b - a) / 3600e3) * PX - 3);
+        const lanes = FamilienplanerCard.dayLanes(placed.map((p) => ({ top: p.top, end: p.top + p.hgt })));
+        return `<div class="tcol" data-act="slot" data-slot-key="${c.key}" data-slot-day="${ymd(d)}" data-slot-h0="${h0}" style="--c:${c.farbe}; height:${(h1 - h0) * PX}px">
+          ${placed.map(({ e, top, hgt }, i) => {
+            const { lane: l, n } = lanes[i];
             const bild = c.bilder ? this._bildFor(e.title) : null;
-            return `<button class="tev ${bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
+            const cls = [hgt <= 40 ? "kurz" : "", bild ? "bg " + (this._bildSrc(bild) ? "bgphoto" : "bgemoji") : ""].filter(Boolean).join(" ");
+            return `<button class="tev ${cls}" data-act="ev" data-lp="bild" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
               ${bild ? this._bildBg(bild) : ""}<span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}–${hm(e.end)}</span></button>`;
           }).join("")}
         </div>`;
@@ -4165,6 +4185,11 @@
   .tev { position:absolute; border-radius:8px; padding:4px 7px; background:color-mix(in srgb, var(--c) 16%, var(--paper)); box-shadow:inset 3px 0 0 var(--c); overflow:hidden; display:flex; flex-direction:column; font-size:13px; line-height:1.2; }
   .tev .tt { font-weight:700; }
   .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  /* kurze Termine (bis 40 px): Titel und Uhrzeit in einer Zeile, bei zu wenig Breite nur der Titel */
+  .tev.kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; container-type:inline-size; }
+  .tev.kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .tev.kurz .tm { white-space:nowrap; flex:none; }
+  @container (max-width: 130px) { .tev.kurz .tm { display:none; } }
   .nowline { position:absolute; left:58px; right:10px; height:2px; background:#e03131; pointer-events:none; }
   .nowline::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:#e03131; }
 
