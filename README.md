@@ -46,6 +46,17 @@ A touch-friendly week planner for the whole family, made for a wall tablet or to
 
 ![Star path for kids](bilder/sternenweg-hell.jpg)
 
+<details>
+<summary>On the phone</summary>
+
+| Week | Week, dark | Day |
+| --- | --- | --- |
+| ![Week view on a phone](bilder/mobil-woche-hell.jpg) | ![Week view on a phone, dark](bilder/mobil-woche-dunkel.jpg) | ![Day view on a phone](bilder/mobil-tag.jpg) |
+| **New event** | **Note, coming up, shopping** | **Chores, stars & goals** |
+| ![“New event” dialog on a phone](bilder/mobil-termin.jpg) | ![Note, coming up and shopping list on a phone](bilder/mobil-kacheln.jpg) | ![Chores and stars on a phone](bilder/mobil-aufgaben.jpg) |
+
+</details>
+
 The design follows the light or dark theme of Home Assistant. The interface is available in **English and German** and follows the language of Home Assistant.
 
 ## Features

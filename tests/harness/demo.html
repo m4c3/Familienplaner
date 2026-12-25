@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familienplaner Plus – Demo</title>
+<style>html, body { margin: 0; height: 100%; background: #eef1f5; } body.dark { background: #111418; } familienplaner-card { display: block; height: 100vh; }</style>
+</head>
+<body>
+<!-- Demoseite für die README-Bildschirmfotos (npm run screenshots). Erfundene Daten aus demo-data.js.
+     Parameter: ?sprache=de|en  &dunkel=hell|dunkel -->
+<script src="demo-icons.js"></script>
+<script src="demo-data.js"></script>
+<script src="../../dist/familienplaner-plus.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const { config, hass } = createDemo(q.get("sprache") || "de");
+  const dunkel = q.get("dunkel") || "hell";
+  if (dunkel === "dunkel") document.body.classList.add("dark");
+  const card = document.createElement("familienplaner-card");
+  card.setConfig({ ...config, dunkel });
+  card.hass = hass;
+  document.body.appendChild(card);
+</script>
+</body>
+</html>

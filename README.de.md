@@ -55,6 +55,17 @@ Ein Wochenplaner für die ganze Familie, gemacht für ein Wandtablet oder Touchd
 
 </details>
 
+<details>
+<summary>Auf dem Handy</summary>
+
+| Woche | Woche dunkel | Tag |
+| --- | --- | --- |
+| ![Wochenansicht auf dem Handy](bilder/mobil-woche-hell.jpg) | ![Wochenansicht auf dem Handy, dunkel](bilder/mobil-woche-dunkel.jpg) | ![Tagesansicht auf dem Handy](bilder/mobil-tag.jpg) |
+| **Neuer Termin** | **Notiz, Bald, Einkauf** | **Aufgaben, Sterne & Ziele** |
+| ![Dialog «Neuer Termin» auf dem Handy](bilder/mobil-termin.jpg) | ![Notiz, Bald und Einkaufsliste auf dem Handy](bilder/mobil-kacheln.jpg) | ![Aufgaben und Sterne auf dem Handy](bilder/mobil-aufgaben.jpg) |
+
+</details>
+
 Das Design wechselt automatisch mit dem hellen oder dunklen Thema von Home Assistant.
 
 ## Was er kann
