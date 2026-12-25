@@ -3,6 +3,11 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
+## Unreleased
+
+### Verbesserungen
+- Verständlicherer Hinweis im Termin-Dialog bei Serienterminen: «Serientermine lassen sich nicht zu einer anderen Person oder in einen anderen Kalender verschieben.» (statt «Person und Kalender bleiben gleich»).
+
 ## 2.1.0
 
 Aufgeräumte Basis ohne Anfragen an fremde Server, «Aufgaben» statt «Ämtli», Bring!-Details und bessere Handy-Darstellung.
