@@ -1,7 +1,9 @@
 name: Validate
 
 on:
+  # push nur auf den Hauptzweigen, sonst läuft die Prüfung bei jedem PR doppelt
   push:
+    branches: [main, develop]
   pull_request:
   schedule:
     - cron: "0 4 * * 1"

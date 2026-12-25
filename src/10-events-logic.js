@@ -1,4 +1,4 @@
-// Familienplaner Plus – Termine: reine Logik ohne DOM (in tests/events-logic.test.mjs getestet).
+// Familienplaner Plus – Termine: reine Logik ohne DOM (in tests/events.test.mjs getestet).
 // Kalender werden nur über die HA-WebSocket-API geschrieben; was eine Entität kann, meldet sie
 // selbst in supported_features (CalendarEntityFeature).
 (() => {
