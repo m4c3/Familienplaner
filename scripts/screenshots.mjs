@@ -17,6 +17,10 @@ const NOW = new Date(2026, 10, 22, 14, 23);
 // Tablet-Grösse in CSS-Pixeln wie ein Wandtablet (Hochformat 1080×1864, Querformat 1920×1024)
 const PORTRAIT = { width: 1080, height: 1864 };
 const LANDSCAPE = { width: 1920, height: 1024 };
+// Handy (typisches Android, z. B. Pixel 9): 412×915 CSS-Pixel, doppelte Pixeldichte → 824×1830
+const PHONE = { viewport: { width: 412, height: 915 }, scale: 2, mobile: true };
+// Optional nur Bilder, deren Name den Text enthält: npm run screenshots -- mobil
+const ONLY = process.argv[2] || "";
 
 try {
   const fonts = execFileSync("fc-list", [":family=Roboto"], { encoding: "utf8" });
@@ -27,8 +31,8 @@ try {
 const browser = await chromium.launch({ args: ["--lang=de-CH"], env: { ...process.env, LANG: "de_CH.UTF-8", LANGUAGE: "de_CH" } });
 const errors = [];
 
-async function open({ viewport, scale = 1, sprache = "de", dunkel = "hell" }) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale: sprache === "en" ? "en-GB" : "de-CH", timezoneId: "Europe/Berlin", colorScheme: dunkel === "dunkel" ? "dark" : "light" });
+async function open({ viewport, scale = 1, sprache = "de", dunkel = "hell", mobile = false }) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile, locale: sprache === "en" ? "en-GB" : "de-CH", timezoneId: "Europe/Berlin", colorScheme: dunkel === "dunkel" ? "dark" : "light" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -44,6 +48,7 @@ const view = async (page, v) => { await page.locator(`[data-act="view"][data-v="
 const kid = async (page, name) => { await page.locator(`[data-act="kidview"][data-name="${name}"]`).first().click(); await settle(page, 1500); };
 
 async function shot(file, opts, action) {
+  if (ONLY && !file.includes(ONLY)) return;
   const { ctx, page } = await open(opts);
   if (action) await action(page);
   await page.screenshot({ path: OUT + file, type: "jpeg", quality: 82 });
@@ -62,8 +67,34 @@ await shot("sternenweg-dunkel.jpg", { viewport: PORTRAIT, dunkel: "dunkel" }, (p
 await shot("en-portrait-light.jpg", { viewport: PORTRAIT, sprache: "en" });
 await shot("en-landscape-dark.jpg", { viewport: LANDSCAPE, sprache: "en", dunkel: "dunkel" });
 
+// Handy-Ansicht
+const tapSlot = async (page, key, day) => {
+  const slot = page.locator(`[data-act="slot"][data-slot-key="${key}"][data-slot-day="${day}"]`);
+  await slot.scrollIntoViewIfNeeded();
+  const box = await slot.boundingBox();
+  await slot.click({ position: { x: box.width / 2, y: box.height - 12 } });
+  await settle(page, 600);
+};
+await shot("mobil-woche-hell.jpg", PHONE);
+await shot("mobil-woche-dunkel.jpg", { ...PHONE, dunkel: "dunkel" });
+await shot("mobil-tag.jpg", PHONE, (p) => view(p, "tag"));
+await shot("mobil-termin.jpg", PHONE, async (p) => {
+  await tapSlot(p, "p2", "2026-11-26");
+  await p.locator("#fpp-title").fill("Spielplatz");
+  await settle(p, 300);
+});
+// Kacheln untereinander: oben Notiz, Bald, Einkauf; ganz unten Einkauf, Aufgaben, Sterne & Ziele
+await shot("mobil-kacheln.jpg", PHONE, async (p) => {
+  await p.locator(".notewrap").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8));
+  await settle(p);
+});
+await shot("mobil-aufgaben.jpg", PHONE, async (p) => {
+  await p.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+  await settle(p);
+});
+
 // demo.gif: Woche → freie Stelle bei Bluey antippen → «Neuer Termin» → schliessen → Tag → Monat → Woche
-{
+if (!ONLY || "demo.gif".includes(ONLY)) {
   const dir = mkdtempSync(join(tmpdir(), "fpp-gif-"));
   const { ctx, page } = await open({ viewport: { width: 1080, height: 1920 }, scale: 0.5 });
   const frames = [];
