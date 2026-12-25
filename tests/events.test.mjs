@@ -201,14 +201,6 @@ test("targets: nur Personen/Familie mit Kalender, der Anlegen erlaubt", () => {
 });
 
 // ---------- Upstream-Ankerstellen der Oberfläche ----------
-test("Kopfzeile: Anker «Essen» existiert upstream, Knopf wird davor eingefügt", () => {
-  assert.ok(UPSTREAM_SRC.includes(UI.HEADER_ANCHOR), "Upstream-Kopfzeile geändert – HEADER_ANCHOR anpassen");
-  const html = `<div class="wx">${UI.HEADER_ANCHOR} title="Essen"></button></div>`;
-  const out = UI.injectHeaderButton(html, "Termin");
-  assert.ok(out.indexOf('data-act="fpp-new"') < out.indexOf('data-act="essen"'));
-  assert.equal(UI.injectHeaderButton("<div></div>", "Termin"), "<div></div>", "ohne Anker unverändert");
-});
-
 test("Termin-Dialog upstream: Fusszeile mit .hint, die ersetzt wird", () => {
   const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
   assert.ok(m, "_openEvent nicht gefunden");
@@ -223,39 +215,121 @@ test("Upstream normalisiert Termine mit uid, rid und cal", () => {
   assert.match(UPSTREAM_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
 });
 
-// ---------- kompakt ----------
-test("Kompakt: Abfall-Hinweis wird hinter das Datum verschoben", () => {
-  const K = ctx.__FP_PLUS__.kompakt;
-  const al = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
-  const hd = '<header class="hd"><div class="when"><div class="clock">16:00</div>\n<div class="date">Dienstag</div>\n</div></header>';
-  assert.equal(K.moveAlerts(hd + al, al), hd.replace('<div class="date">Dienstag</div>', '<div class="date">Dienstag</div>' + al));
-  assert.equal(K.moveAlerts(hd, ""), hd, "ohne Hinweis unverändert");
-  assert.equal(K.moveAlerts("<header></header>" + al, al), "<header></header>" + al, "ohne Datum unverändert");
+// ---------- Kopfzeile (Basis _header) ----------
+// Karte ohne DOM: _header der Basis mit erfundenen Daten aufrufen
+const Card = ctx.__FP_PLUS__.Card;
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const headerOf = ({ start = today0(), kompakt = false, alerts = "", targets = [] } = {}) => {
+  const card = Object.create(Card.prototype);
+  Object.assign(card, {
+    _hass: { states: {} },
+    _config: { kompakt, familie: { name: "Familie", farbe: "#1", kalender: [] }, personen: [] },
+    _view: "woche", _anchor: start, _orient: "auto",
+    _visibleRange: () => [start, new Date(+start + 7 * 864e5)],
+    _wx: () => null, _alertBar: () => alerts, _cals: () => targets,
+  });
+  return card._header();
+};
+const AL = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
+
+test("Kopfzeile: Pfeile um «Heute», «zurück» ist bei heute ausgegraut", () => {
+  const html = headerOf();
+  assert.ok(html.indexOf('data-act="prev"') < html.indexOf('data-act="heute"'));
+  assert.ok(html.indexOf('data-act="heute"') < html.indexOf('data-act="next"'));
+  assert.match(html, /<button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" disabled>‹<\/button>/);
+  assert.match(html, /<button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›<\/button>/);
+  const later = new Date(+today0() + 7 * 864e5);
+  assert.doesNotMatch(headerOf({ start: later }), /data-act="prev"[^>]*disabled/);
 });
 
-test("Kompakt: upstream hängt den Abfall-Hinweis ans Ende der Kopfzeile, Datum als <div class=\"date\">", () => {
-  const m = /    _header\(\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
-  assert.ok(m);
-  assert.match(m[0], /<\/header>\s*\$\{this\._alertBar\(\)\}`;\s*\n    \}/);
-  assert.match(m[0], /<div class="date">/);
+test("Kopfzeile: Pfeil-Beschriftungen haben eine englische Übersetzung im Wörterbuch der Basis", () => {
+  assert.match(UPSTREAM_SRC, /"Zurück": "Back"/);
+  assert.match(UPSTREAM_SRC, /"Weiter": "Next"/);
 });
 
-// ---------- Navigation ----------
-test("Navigation: Pfeile um «Heute», Anker existiert upstream", () => {
-  const N = ctx.__FP_PLUS__.nav;
-  assert.match(UPSTREAM_SRC, N.PAGER_RE, "Upstream-Pager geändert – PAGER_RE anpassen");
-  const html = '<div class="pager">\n  <button class="today" data-act="heute">Heute</button>\n</div>';
-  const out = N.injectArrows(html, { prev: "Zurück", next: "Weiter" }, true);
-  assert.ok(out.indexOf('data-act="prev"') < out.indexOf('data-act="heute"'));
-  assert.ok(out.indexOf('data-act="heute"') < out.indexOf('data-act="next"'));
-  assert.match(out, /data-act="prev"[^>]*disabled/);
-  assert.doesNotMatch(N.injectArrows(html, { prev: "", next: "" }, false), /disabled/);
-  assert.equal(N.injectArrows("<div></div>", { prev: "", next: "" }, false), "<div></div>");
+test("Kopfzeile: Abfall-Hinweis ohne kompakt als eigene Zeile nach der Kopfzeile", () => {
+  const html = headerOf({ alerts: AL }).trim();
+  assert.ok(html.endsWith(AL));
+  assert.equal(html.split(AL).length, 2, "Hinweis genau einmal");
 });
 
-test("Navigation: upstream wertet prev/next aus und setzt nach Wischen _swiped", () => {
+test("Kopfzeile: mit kompakt steht der Abfall-Hinweis direkt unter dem Datum", () => {
+  const html = headerOf({ kompakt: true, alerts: AL });
+  assert.match(html, /<div class="date">[^<]*<\/div>\s*<div class="alerts">/);
+  assert.ok(html.trim().endsWith("</header>"));
+  assert.equal(html.split(AL).length, 2, "Hinweis genau einmal");
+});
+
+test("Kopfzeile: Knopf «Termin» über _headerExtraButtons vor «Essen», nur mit beschreibbarem Kalender", () => {
+  const without = headerOf();
+  assert.doesNotMatch(without, /data-act="fpp-new"/);
+  // beschreibbarer Familienkalender (supported_features 1 = anlegen)
+  const card = Object.create(Card.prototype);
+  Object.assign(card, {
+    _hass: { states: { "calendar.familie": { attributes: { supported_features: 7 } } } },
+    _config: { familie: { name: "Familie", farbe: "#1", kalender: ["calendar.familie"] }, personen: [] },
+    _cals: (l) => l || [],
+  });
+  const btn = card._headerExtraButtons();
+  assert.match(btn, /<button class="homebtn" data-act="fpp-new" title="Termin">/);
+  const start = today0();
+  Object.assign(card, { _view: "woche", _anchor: start, _orient: "auto", _visibleRange: () => [start, new Date(+start + 7 * 864e5)], _wx: () => null, _alertBar: () => "" });
+  const html = card._header();
+  assert.ok(html.indexOf('data-act="fpp-new"') > 0 && html.indexOf('data-act="fpp-new"') < html.indexOf('data-act="essen"'));
+});
+
+test("_go blättert nicht, solange ein Termin gespeichert wird", () => {
+  let n = 0;
+  const card = Object.create(Card.prototype);
+  Object.assign(card, { _fppBusy: true, _view: "tag", _anchor: today0(), _refreshCalendars: () => n++, _render: () => n++ });
+  card._go(1);
+  assert.equal(n, 0);
+  card._fppBusy = false;
+  card._go(1);
+  assert.equal(n, 2);
+});
+
+test("Wischen: Pointer- und Touch-Weg zusammen blättern genau einen Schritt", () => {
+  const on = {};
+  const root = { addEventListener: (t, f) => { (on[t] ||= []).push(f); } };
+  const fire = (t, e) => (on[t] || []).forEach((f) => f(e));
+  const steps = [];
+  const card = Object.create(Card.prototype);
+  card._go = (d) => steps.push(d);
+  card._bindSwipe(root);
+  const target = { closest: (sel) => (sel === ".main" ? {} : null) };
+  const pt = (x) => ({ clientX: x, clientY: 100, target });
+  const tch = (x) => ({ touches: [{ clientX: x, clientY: 100 }], changedTouches: [{ clientX: x, clientY: 100 }], target });
+  // Browser liefert Pointer und Touch: pointerup kommt an
+  fire("pointerdown", pt(300)); fire("touchstart", tch(300)); fire("pointerup", pt(100)); fire("touchend", tch(100));
+  assert.deepEqual(steps, [1]);
+  assert.equal(card._swiped, true, "folgender click zählt nicht als Tippen");
+  // Browser bricht Pointer mit pointercancel ab: touchend blättert
+  fire("pointerdown", pt(100)); fire("touchstart", tch(100)); fire("pointercancel", {}); fire("touchend", tch(300));
+  assert.deepEqual(steps, [1, -1]);
+  // zu kurz, zu senkrecht oder ausserhalb des Kalenders: kein Wisch
+  fire("touchstart", tch(300)); fire("touchend", tch(260));
+  fire("touchstart", tch(300)); fire("touchend", { changedTouches: [{ clientX: 100, clientY: 400 }] });
+  fire("touchstart", { ...tch(300), target: { closest: () => null } }); fire("touchend", tch(100));
+  assert.deepEqual(steps, [1, -1]);
+  clearTimeout(card._swipedT);
+});
+
+test("Wischen: _swiped wird kurz nach dem Wisch zurückgesetzt (am Touchscreen folgt oft kein click)", async () => {
+  const on = {};
+  const card = Object.create(Card.prototype);
+  card._go = () => {};
+  card._bindSwipe({ addEventListener: (t, f) => { (on[t] ||= []).push(f); } });
+  const target = { closest: (sel) => (sel === ".main" ? {} : null) };
+  on.touchstart[0]({ touches: [{ clientX: 300, clientY: 100 }], target });
+  on.touchend[0]({ changedTouches: [{ clientX: 100, clientY: 100 }] });
+  assert.equal(card._swiped, true);
+  await new Promise((r) => setTimeout(r, 450));
+  assert.equal(card._swiped, false);
+});
+
+test("Basis wertet prev/next aus und setzt nach Wischen _swiped", () => {
   assert.match(UPSTREAM_SRC, /case "prev": case "next": this\._go\(/);
-  assert.match(UPSTREAM_SRC, /this\._swiped = true; this\._go\(/);
   assert.match(UPSTREAM_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
 });
 

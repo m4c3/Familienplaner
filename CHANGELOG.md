@@ -8,6 +8,9 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 ### Verbesserungen
 - **Bring!-Einkaufsliste:** Artikel mit optionalen Details anlegen und vorhandene Details direkt bearbeiten oder leeren. Artikelname und Details öffnen den Dialog; das Kästchen hakt weiterhin ab. Stückzahlen 1, 2 und 3 für alle Artikel; keine fest vorgegebenen Liter- oder Milliliterangaben. Produktspezifische Detailvorschläge (lokale Beispiele) und frühere Beschreibungen derselben Liste per Fingertipp übernehmen; keine weiteren Zugangsdaten oder API-Aufrufe.
 
+### Intern
+- Kopfzeile ohne Umwege: Blätterpfeile ‹ ›, Wischen über Pointer- und Touch-Ereignisse (höchstens ein Schritt pro Geste) und der Abfall-Hinweis unter dem Datum im kompakten Modus kommen jetzt direkt aus der Basis statt nachträglich ins HTML eingefügt zu werden. Der Knopf «Termin» hängt sich über `_headerExtraButtons()` an. Erweiterungen `30-kompakt` und `40-navigation` entfallen; Aussehen und Verhalten unverändert.
+
 ## 2.0.0
 
 Erste stabile Version von Familienplaner Plus. Basiert auf dem Familienplaner 1.17.0 von Waechti. Fasst die Vorabversionen 2.0.0-alpha.1 bis alpha.4 zusammen (Details dort).

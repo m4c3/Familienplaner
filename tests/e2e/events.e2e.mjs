@@ -216,6 +216,8 @@ test("Englisch und dunkles Design", async () => {
   await page.goto(PAGE + "?sprache=en&dunkel=dunkel");
   await page.locator('[data-act="fpp-new"]').waitFor();
   assert.equal(await page.locator('[data-act="fpp-new"]').innerText(), "Event");
+  assert.equal(await page.locator('[data-act="prev"]').getAttribute("aria-label"), "Back");
+  assert.equal(await page.locator('[data-act="next"]').getAttribute("title"), "Next");
   await page.locator('[data-act="fpp-new"]').click();
   assert.equal(await page.locator("#modal h2").innerText(), "New event");
   await shot("10-englisch-dunkel");

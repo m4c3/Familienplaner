@@ -216,7 +216,7 @@
   const EN = {
     // Allgemein
     "Abbrechen": "Cancel", "Speichern": "Save", "Schliessen": "Close", "Entfernen": "Remove", "Löschen": "Delete", "Hinzufügen": "Add",
-    "Fertig": "Done", "Zurück": "Back", "← Zurück": "← Back", "Bestätigen": "Confirm", "Übernehmen": "Apply", "Mehr": "More", "Weniger": "Less",
+    "Fertig": "Done", "Zurück": "Back", "Weiter": "Next", "← Zurück": "← Back", "Bestätigen": "Confirm", "Übernehmen": "Apply", "Mehr": "More", "Weniger": "Less",
     "Nochmals": "Again", "Name": "Name", "Farbe": "Colour", "Eigene Farbe": "Custom colour", "Standard": "Default", "Person": "Person",
     "Heute": "Today", "Morgen": "Tomorrow", "heute": "today", "morgen": "tomorrow", "ganztags": "all day", "Tage": "days", "Tag": "Day",
     "Woche": "Week", "Monat": "Month", "Familie": "Family", "Bilder": "Pictures", "Bald": "Coming up", "⏳ Bald": "⏳ Coming up",
@@ -1069,10 +1069,12 @@
     }
     _draw() {
       if (!this._config) return;
+      // «kompakt: true»: Attribut am Karten-Element, Styles über :host([kompakt]) (STYLE_KOMPAKT)
+      this.toggleAttribute("kompakt", !!this._config.kompakt);
       this._farbenAnwenden();
       const root = this.shadowRoot;
       if (!root.querySelector("#app")) {
-        root.innerHTML = `<style>${STYLE}${STYLE2}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
+        root.innerHTML = `<style>${STYLE}${STYLE2}${STYLE_KOMPAKT}</style><div id="app" lang="de"></div><div id="kid"></div><div id="night"></div><div id="party"></div><div id="modal"></div>`;
         root.querySelector("#app").addEventListener("click", (e) => this._click(e));
         root.querySelector("#modal").addEventListener("click", (e) => this._modalClick(e));
         root.querySelector("#kid").addEventListener("click", (e) => this._kidClick(e));
@@ -1153,6 +1155,11 @@
       if (this._view === "tag") label = `${WDL[s.getDay()]}, ${s.getDate()}. ${MO[s.getMonth()]}`;
       else if (this._view === "monat") label = `${MO[this._anchor.getMonth()]} ${this._anchor.getFullYear()}`;
       else { const l = addDays(e, -1); label = `${s.getDate()}.${s.getMonth() !== l.getMonth() ? " " + MOS[s.getMonth()] : ""} – ${l.getDate()}. ${MOS[l.getMonth()]} <span class="kw">KW ${kw(s)}${kw(l) !== kw(s) ? "–" + kw(l) : ""}</span>`; }
+      // Vergangenes zeigt die Karte nicht: steht die Ansicht schon bei heute, geht es nicht weiter zurück
+      const atToday = s <= sod(now);
+      // kompakt: Abfall-Hinweis als kleines Schild unter dem Datum statt als eigene Zeile
+      const kompakt = !!this._config.kompakt;
+      const alerts = this._alertBar();
       const orientIcon = { auto: "mdi:phone-rotate-portrait", hoch: "mdi:tablet", quer: "mdi:tablet" }[this._orient];
       const orientLabel = { auto: "Auto", hoch: "Hoch", quer: "Quer" }[this._orient];
       return `
@@ -1160,13 +1167,16 @@
           <div class="when">
             <div class="clock">${hm(now)}</div>
             <div class="date">${WDL[now.getDay()]}, ${now.getDate()}. ${MO[now.getMonth()]}</div>
+            ${kompakt ? alerts : ""}
           </div>
           <div class="nav">
             <div class="seg" role="tablist">
               ${["tag", "woche", "monat"].map((v) => `<button data-act="view" data-v="${v}" class="${this._view === v ? "on" : ""}">${{ tag: "Tag", woche: "Woche", monat: "Monat" }[v]}</button>`).join("")}
             </div>
             <div class="pager">
+              <button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" ${atToday ? "disabled" : ""}>‹</button>
               <button class="today" data-act="heute">Heute</button>
+              <button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›</button>
             </div>
             <div class="range">${label}</div>
           </div>
@@ -1182,12 +1192,16 @@
                 </div></div>`;
             })() : ""}
             ${this._config.zuhause_link ? `<button class="homebtn" data-act="zuhause" title="Zum Dashboard «${esc(this._config.zuhause_name || "Zuhause")}»" aria-label="${esc(this._config.zuhause_name || "Zuhause")}"><ha-icon icon="mdi:home"></ha-icon><span>${esc(this._config.zuhause_name || "Zuhause")}</span></button>` : ""}
+            ${this._headerExtraButtons()}
             <button class="homebtn" data-act="essen" title="Essen"><ha-icon icon="mdi:silverware-fork-knife"></ha-icon><span>Essen</span></button>
             <button class="homebtn wide" data-act="einstellungen" title="Einstellungen"><ha-icon icon="mdi:cog"></ha-icon><span>Einstellungen</span></button>
           </div>
         </header>
-        ${this._alertBar()}`;
+        ${kompakt ? "" : alerts}`;
     }
+
+    // Zusätzliche Knöpfe in der Kopfzeile vor «Essen» (Erweiterungen hängen sich hier an)
+    _headerExtraButtons() { return ""; }
 
     _alertBar() {
       const now = new Date();
@@ -3113,6 +3127,7 @@
 
     // Vor/zurück (Wischen). Vergangene Tage werden nicht angezeigt.
     _go(dir) {
+      if (this._fppBusy) return; // während ein Termin gespeichert wird, nicht blättern
       const today = sod(new Date());
       let a;
       if (this._view === "tag") { a = addDays(this._anchor, dir); if (a < today) a = today; }
@@ -3132,19 +3147,36 @@
       if (!m) return;
       m.classList.remove("bump-l", "bump-r"); void m.offsetWidth; m.classList.add(dir > 0 ? "bump-l" : "bump-r");
     }
+    // Wischen erkennen. Am Touchscreen bricht der Browser die Pointer-Ereignisse oft mit pointercancel ab,
+    // sobald er die Geste selbst übernehmen will – darum zusätzlich touchstart/touchend. Beide Wege teilen
+    // sich einen Startpunkt; wer den Wisch zuerst erkennt, verbraucht ihn (höchstens ein Schritt pro Geste).
     _bindSwipe(root) {
       let st = null;
-      root.addEventListener("pointerdown", (e) => {
-        if (!e.target.closest(".main") || e.target.closest("input,textarea")) { st = null; return; }
-        st = { x: e.clientX, y: e.clientY, t: Date.now() };
-      });
-      root.addEventListener("pointerup", (e) => {
+      const start = (x, y, target) => {
+        st = target?.closest?.(".main") && !target.closest("input,textarea,select") ? { x, y, t: Date.now() } : null;
+      };
+      const end = (x, y) => {
         if (!st) return;
-        const dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t;
+        const dx = x - st.x, dy = y - st.y, dt = Date.now() - st.t;
         st = null;
-        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && dt < 900) { this._swiped = true; this._go(dx < 0 ? 1 : -1); }
-      });
-      root.addEventListener("pointercancel", () => (st = null));
+        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && dt < 900) {
+          // Ein evtl. folgender click soll nicht als Tippen zählen. Am Touchscreen folgt aber oft kein click:
+          // Merker kurz danach zurücksetzen, sonst verschluckt er das nächste echte Tippen.
+          this._swiped = true;
+          clearTimeout(this._swipedT);
+          this._swipedT = setTimeout(() => { this._swiped = false; }, 400);
+          this._go(dx < 0 ? 1 : -1);
+        }
+      };
+      root.addEventListener("pointerdown", (e) => start(e.clientX, e.clientY, e.target));
+      root.addEventListener("pointerup", (e) => end(e.clientX, e.clientY));
+      // pointercancel nicht auswerten: touchend schliesst die Geste ab
+      root.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) { st = null; return; }
+        start(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      root.addEventListener("touchend", (e) => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); }, { passive: true });
+      root.addEventListener("touchcancel", () => (st = null), { passive: true });
     }
 
     _click(e) {
@@ -3849,7 +3881,10 @@
   .seg { display:inline-flex; background:var(--soft); border-radius:12px; padding:3px; }
   .seg button { padding:8px 14px; border-radius:9px; font-weight:600; font-size:14px; color:var(--ink2); }
   .seg button.on { background:var(--paper); color:var(--ink); box-shadow:0 1px 2px rgba(20,30,45,.12); }
-  .pager { display:inline-flex; align-items:center; gap:2px; }
+  .pager { display:inline-flex; align-items:center; gap:6px; }
+  .pager .arr { width:40px; height:36px; padding:0; border-radius:10px; border:1px solid var(--line); font-size:24px; font-weight:600; line-height:1; color:var(--ink); display:inline-grid; place-items:center; }
+  .pager .arr:disabled { opacity:.3; }
+  .pager .arr:active:not(:disabled) { transform:scale(.94); }
   .ib { width:38px; height:38px; display:inline-grid; place-items:center; border-radius:10px; }
   .ib:active, .today:active { background:var(--soft); }
   .ib ha-icon { --mdc-icon-size:24px; }
@@ -4602,6 +4637,48 @@
   .cropzoom input { flex:1; padding:0; border:0; background:none; accent-color:var(--accent); }
   .bigav { width:180px; height:180px; border-radius:50%; padding:5px; background:var(--c); }
   .bigav img, .bigav .ini { width:100%; height:100%; border-radius:50%; border:5px solid var(--paper); object-fit:cover; display:grid; place-items:center; font-family:var(--f-disp); font-size:72px; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 15%, var(--paper)); }
+  `;
+
+  // «kompakt: true» in der Karten-Konfiguration: alles über das Attribut am Karten-Element, ohne die Option
+  // bleibt die Darstellung unverändert. Der Abfall-Hinweis steht dann als kleines Schild unter dem Datum (_header).
+  const STYLE_KOMPAKT = `
+  /* Kopfzeile: kleinere Uhr, Wetter ohne Heute/Morgen-Details (stehen ohnehin an jedem Tag), flachere Knöpfe */
+  :host([kompakt]) .hd { padding:10px 20px 6px; gap:12px; }
+  :host([kompakt]) .clock { font-size:34px; }
+  :host([kompakt]) .date { font-size:14px; margin-top:2px; }
+  :host([kompakt]) .range { font-size:17px; min-width:0; }
+  :host([kompakt]) .wxi { --mdc-icon-size:40px; }
+  :host([kompakt]) .wxt .t { font-size:34px; }
+  :host([kompakt]) .wxt .cond { font-size:12px; }
+  :host([kompakt]) .wxd { display:none; }
+  :host([kompakt]) .homebtn { width:auto; min-width:56px; height:52px; padding:0 10px; border-radius:16px; gap:3px; }
+  :host([kompakt]) .homebtn ha-icon { --mdc-icon-size:24px; }
+  :host([kompakt]) .homebtn span { font-size:11px; }
+
+  /* Abfall-Hinweis als kleines Schild unter dem Datum */
+  :host([kompakt]) .when .alerts { padding:6px 0 0; gap:6px; }
+  :host([kompakt]) .when .al { font-size:13px; padding:3px 10px 3px 8px; gap:5px; border-radius:999px; box-shadow:none; white-space:nowrap; }
+  :host([kompakt]) .when .al > ha-icon, :host([kompakt]) .when .al .abt ha-icon { --mdc-icon-size:16px; }
+  :host([kompakt]) .when .al .abt { margin-left:0; gap:3px; }
+
+  /* Termine einzeilig: «15:00 Kino» */
+  :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:row; align-items:center; gap:6px; min-height:0; padding:6px 10px; font-size:14px; }
+  :host([kompakt]) .ev .tm { font-size:12.5px; }
+  :host([kompakt]) .ev .tt { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  :host([kompakt]) .ev .txt { flex-direction:row; align-items:center; gap:6px; }
+  :host([kompakt]) .ev.bg .tt { padding-right:0; }
+  :host([kompakt]) .ev .pic { width:22px; height:22px; font-size:15px; border-radius:6px; }
+  :host([kompakt]) .ev .bgimg { width:28% !important; }
+  :host([kompakt]) .pcell { gap:4px; padding:5px 4px; }
+  :host([kompakt]) .band { padding:5px 6px 0; }
+  :host([kompakt]) .wrow { min-height:56px; }
+  /* Handy: Spalten zu schmal für eine Zeile – Uhrzeit über dem Titel, aber eng */
+  @media (max-width: 700px) {
+    :host([kompakt]) .ev, :host([kompakt]) .ev.bg { flex-direction:column; align-items:flex-start; gap:0; padding:4px 6px; font-size:12px; }
+    :host([kompakt]) .ev .txt { flex-direction:column; align-items:flex-start; gap:0; }
+    :host([kompakt]) .ev .tm { font-size:11px; }
+    :host([kompakt]) .ev .tt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  }
   `;
 
   customElements.define("familienplaner-card", FamilienplanerCard);
