@@ -609,6 +609,44 @@ test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur �
   assert.deepEqual(bad, []);
 });
 
+test("Handy: Gerichte in der Datumsspalte und Uhrzeiten in der Tagesansicht brechen nicht mitten im Wort um", async () => {
+  // Demoseite mit festen Gerichten («Pizza», «Spaghetti Bolognese») und Terminen
+  const DEMO = new URL("../harness/demo.html", import.meta.url).href;
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date(2026, 10, 22, 14, 23));
+  await p.goto(DEMO + "?sprache=de&dunkel=hell");
+  await p.locator('[data-act="fpp-new"]').waitFor();
+  await p.waitForTimeout(300);
+  const week = await p.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+    const meals = [...root.querySelectorAll(".dcell .meal:not(.empty) span")];
+    const pizza = meals.find((m) => m.textContent.trim() === "Pizza");
+    return { n: meals.length, pizzaLines: pizza ? lines(pizza) : -1, wrap: meals[0] && getComputedStyle(meals[0]).overflowWrap, dir: meals[0] && getComputedStyle(meals[0].parentElement).flexDirection };
+  });
+  assert.ok(week.n > 0, "keine Gerichte auf der Demoseite");
+  assert.equal(week.pizzaLines, 1, "«Pizza» bricht um");
+  assert.equal(week.wrap, "normal");
+  assert.equal(week.dir, "column");
+  await p.locator('[data-act="view"][data-v="tag"]').click();
+  await p.waitForTimeout(300);
+  const day = await p.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    return [...root.querySelectorAll(".tev")].map((ev) => {
+      const tm = ev.querySelector(".tm"), b = ev.getBoundingClientRect(), t = tm.getBoundingClientRect();
+      return { title: ev.querySelector(".tt").textContent.trim(), h: Math.round(t.height), inside: t.bottom <= b.bottom + 1, bis: getComputedStyle(tm.querySelector(".bis")).display };
+    });
+  });
+  assert.ok(day.length >= 3, "zu wenige Termine in der Tagesansicht");
+  for (const d of day) {
+    assert.ok(d.h <= 18, `${d.title}: Uhrzeit bricht um (${d.h} px hoch)`);
+    assert.ok(d.inside, `${d.title}: Uhrzeit abgeschnitten`);
+    assert.equal(d.bis, "none", `${d.title}: in der schmalen Spalte nur die Anfangszeit`);
+  }
+  await ctx.close();
+});
+
 test("Termin-Dialog: Kalender gleich benannt wie Person → nur der Name; kurze Termine zeigen die Uhrzeit ganz", async () => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(PAGE + "?voll=1");

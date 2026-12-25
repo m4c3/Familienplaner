@@ -42,7 +42,7 @@
     t("familie", "Zoo", 5, 10, 3);
     t("bluey", L("Geburtstagsparty Muffin", "Muffin's birthday party"), 5, 14, 3);
     t("familie", L("Ausflug zum Strand", "Trip to the beach"), 6, 10, 5);
-    t("bandit", L("Velo-Service", "Bike service"), 6, 9);
+    t("bandit", L("Fahrrad-Service", "Bike service"), 6, 9);
     t("bluey", L("Kindertheater", "Children's theatre"), 7, 15);
 
     // Folgewochen (für die Monatsansicht): wiederkehrende Termine (Montag = Tag 1 + 7·w)
@@ -58,12 +58,12 @@
     }
     t("familie", L("Weihnachtsmarkt", "Christmas market"), 13, 16, 3);
     g("bandit", L("Ausgrabung Wallis", "Excavation trip"), 16, 3);
-    t("familie", L("Guetzli backen", "Christmas baking"), 20, 14, 3);
+    t("familie", L("Plätzchen backen", "Christmas baking"), 20, 14, 3);
     t("bluey", L("Weihnachtsfeier", "Christmas party"), 25, 17, 2);
     t("chilli", L("Coiffeur", "Hairdresser"), 19, 10);
 
     // Essensplan (Abendessen)
-    [[0, "Spaghetti Bolognese", "Spaghetti bolognese"], [1, "Gemüsecurry", "Vegetable curry"], [2, "Pizza", "Pizza"], [3, "Fischstäbli", "Fish fingers"]]
+    [[0, "Spaghetti Bolognese", "Spaghetti bolognese"], [1, "Gemüsecurry", "Vegetable curry"], [2, "Pizza", "Pizza"], [3, "Fischstäbchen", "Fish fingers"]]
       .forEach(([d, de, e]) => t("essensplan", L(de, e), d, 18));
     g("geburtstage", L("Geburtstag Nana", "Nana's birthday"), 10);
 
@@ -101,7 +101,7 @@
         { uid: "b1", summary: L("Glühbirne", "Light bulb"), description: "E27", status: "needs_action" },
       ],
       "todo.planer_bilder": [
-        { uid: "p1", summary: "Belohnung Bluey", description: JSON.stringify({ ziel: 10, text: L("Glace essen", "Ice cream"), bild: "🍦" }) },
+        { uid: "p1", summary: "Belohnung Bluey", description: JSON.stringify({ ziel: 10, text: L("Eis essen", "Ice cream"), bild: "🍦" }) },
         { uid: "p2", summary: "Belohnung Bingo", description: JSON.stringify({ ziel: 12, text: "Zoo", bild: "🦒" }) },
         { uid: "p3", summary: "Kind Bluey", description: JSON.stringify({
           aufgaben: [
@@ -137,7 +137,7 @@
     states["counter.sterne_bluey"] = { entity_id: "counter.sterne_bluey", state: "4", attributes: { friendly_name: "Sterne Bluey" } };
     states["counter.sterne_bingo"] = { entity_id: "counter.sterne_bingo", state: "7", attributes: { friendly_name: "Sterne Bingo" } };
     states["input_text.fp_notiz"] = { entity_id: "input_text.fp_notiz", state: L("Bluey hat morgen Schwimmsachen dabei! Bandit kommt um 17 Uhr.", "Bluey needs her swimming kit tomorrow! Bandit is home at 5."), attributes: {} };
-    states["sensor.abfall"] = { entity_id: "sensor.abfall", state: ymd(day(0)), attributes: { termine: [{ d: ymd(day(0)), t: "Grüngut" }, { d: ymd(day(4)), t: "Kehricht" }] } };
+    states["sensor.abfall"] = { entity_id: "sensor.abfall", state: ymd(day(0)), attributes: { termine: [{ d: ymd(day(0)), t: "Bioabfall" }, { d: ymd(day(4)), t: "Restmüll" }] } };
     states["weather.home"] = { entity_id: "weather.home", state: "partlycloudy", attributes: { friendly_name: L("Wetter", "Weather"), temperature: 12 } };
     states["sun.sun"] = { entity_id: "sun.sun", state: "above_horizon", attributes: {} };
     const wx = [[14, 5, "partlycloudy"], [13, 5, "cloudy"], [12, 4, "rainy"], [14, 6, "partlycloudy"], [13, 6, "sunny"], [12, 3, "sunny"], [14, 4, "partlycloudy"], [13, 5, "cloudy"]];
