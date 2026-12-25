@@ -66,7 +66,7 @@
     { datetime: day(1, 12).toISOString(), condition: "sunny", temperature: 34, templow: 21 },
   ] : [];
 
-  // ?listen=1: To-do-Liste «Planer Bilder» (upstream speichert dort Fotos, Farben, Belohnungen, Essen …)
+  // ?listen=1: To-do-Liste «Planer Bilder» (die Basis speichert dort Fotos, Farben, Belohnungen, Essen …)
   const todos = { "todo.planer_bilder": [] };
   if (new URLSearchParams(location.search).get("listen")) states["todo.planer_bilder"] = { entity_id: "todo.planer_bilder", state: "0", attributes: { friendly_name: "Planer Bilder" } };
   const entities = {};
