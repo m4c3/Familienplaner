@@ -1,9 +1,9 @@
 // Familienplaner Plus – Termin durch Antippen einer freien Stelle anlegen.
 // Woche: freie Fläche in der Spalte einer Person (bzw. im Familienband) → «Neuer Termin» für diese
 // Person und diesen Tag. Die Datumszelle links → Familientermin an diesem Tag (das Familienband gibt
-// es upstream nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
-// Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
-// upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+// es in der Basis nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
+// Ohne beschreibbaren Kalender passiert nichts (wie in der Basis). Termine selbst bleiben antippbar:
+// die Basis sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
 // Die Basis markiert die freien Flächen selbst (data-act="slot", data-slot-key/-day, Tag zusätzlich -h0).
 (() => {
   const P = globalThis.__FP_PLUS__;

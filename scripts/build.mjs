@@ -7,20 +7,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const UPSTREAM = join(root, "dist", "familienplaner-card.js");
+const BASE = join(root, "dist", "familienplaner-card.js");
 const OUT = join(root, "dist", "familienplaner-plus.js");
 const SRC = join(root, "src");
 
-export function upstreamVersion(source) {
+export function baseVersion(source) {
   const m = /const VERSION = "([^"]+)"/.exec(source);
-  if (!m) throw new Error("Upstream-Version nicht gefunden (const VERSION = \"…\")");
+  if (!m) throw new Error("Version der Basis nicht gefunden (const VERSION = \"…\")");
   return m[1];
 }
 
 export function build() {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const upstream = readFileSync(UPSTREAM, "utf8");
-  const base = upstreamVersion(upstream);
+  const source = readFileSync(BASE, "utf8");
+  const base = baseVersion(source);
   // Erweiterungen in fester Reihenfolge (Dateiname), damit das Ergebnis reproduzierbar ist
   const modules = readdirSync(SRC).filter((f) => f.endsWith(".js")).sort();
   const parts = modules.map((f) => `// ---- src/${f} ----\n${readFileSync(join(SRC, f), "utf8").trimEnd()}\n`);
@@ -37,8 +37,8 @@ export function build() {
     " * erzeugt mit `npm run build`.",
     " */",
   ].join("\n");
-  const plusMeta = `globalThis.__FP_PLUS_META__ = ${JSON.stringify({ version: pkg.version, upstream: base })};`;
-  return `${header}\n${plusMeta}\n// ---- dist/familienplaner-card.js (Basis ${base}) ----\n${upstream.trimEnd()}\n${parts.join("")}`;
+  const plusMeta = `globalThis.__FP_PLUS_META__ = ${JSON.stringify({ version: pkg.version, base })};`;
+  return `${header}\n${plusMeta}\n// ---- dist/familienplaner-card.js (Basis ${base}) ----\n${source.trimEnd()}\n${parts.join("")}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

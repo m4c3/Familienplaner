@@ -1,4 +1,4 @@
-// Termine anlegen/bearbeiten/löschen: Logik und Upstream-Ankerstellen.
+// Termine anlegen/bearbeiten/löschen: Logik und Ankerstellen der Basis.
 // Läuft mit TZ=Europe/Berlin (siehe package.json), damit Sommer-/Winterzeit-Offsets prüfbar sind.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { loadCard } from "./helpers/load.mjs";
 
 const BUNDLE = new URL("../dist/familienplaner-plus.js", import.meta.url).pathname;
-const UPSTREAM_SRC = readFileSync(new URL("../dist/familienplaner-card.js", import.meta.url), "utf8");
+const BASE_SRC = readFileSync(new URL("../dist/familienplaner-card.js", import.meta.url), "utf8");
 const { ctx } = loadCard(BUNDLE);
 const E = ctx.__FP_PLUS__.events;
 const UI = ctx.__FP_PLUS__.ui;
@@ -200,9 +200,9 @@ test("targets: nur Personen/Familie mit Kalender, der Anlegen erlaubt", () => {
   ]);
 });
 
-// ---------- Upstream-Ankerstellen der Oberfläche ----------
-test("Termin-Dialog upstream: Fusszeile mit Abstand und «Schliessen», ohne Bild- und Google-Hinweis", () => {
-  const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(UPSTREAM_SRC);
+// ---------- Ankerstellen der Basis in der Oberfläche ----------
+test("Termin-Dialog der Basis: Fusszeile mit Abstand und «Schliessen», ohne Bild- und Google-Hinweis", () => {
+  const m = /_openEvent\(e, key\) \{[\s\S]*?\n    \}\n/.exec(BASE_SRC);
   assert.ok(m, "_openEvent nicht gefunden");
   assert.match(m[0], /<div class="dlg-f"><span class="sp"><\/span><button class="btn" data-m="close">/);
   assert.doesNotMatch(m[0], /class="hint"|Google Kalender|data-m="bild"|Bild zuweisen/);
@@ -215,12 +215,12 @@ test("Regression: keine externen Schriften und Bilddienste im Bundle", () => {
   }
 });
 
-test("Upstream-Klick: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
-  assert.match(UPSTREAM_SRC, /case "ev": \{[^}]*this\._openEvent\(ev, el\.dataset\.key\)/);
+test("Klick in der Basis: Termine öffnen über data-act=\"ev\" und _openEvent", () => {
+  assert.match(BASE_SRC, /case "ev": \{[^}]*this\._openEvent\(ev, el\.dataset\.key\)/);
 });
 
-test("Upstream normalisiert Termine mit uid, rid und cal", () => {
-  assert.match(UPSTREAM_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
+test("Die Basis normalisiert Termine mit uid, rid und cal", () => {
+  assert.match(BASE_SRC, /cal, uid: e\.uid, rid: e\.recurrence_id, location: e\.location, description: e\.description/);
 });
 
 // ---------- Kopfzeile (Basis _header) ----------
@@ -251,8 +251,8 @@ test("Kopfzeile: Pfeile um «Heute», «zurück» ist bei heute ausgegraut", () 
 });
 
 test("Kopfzeile: Pfeil-Beschriftungen haben eine englische Übersetzung im Wörterbuch der Basis", () => {
-  assert.match(UPSTREAM_SRC, /"Zurück": "Back"/);
-  assert.match(UPSTREAM_SRC, /"Weiter": "Next"/);
+  assert.match(BASE_SRC, /"Zurück": "Back"/);
+  assert.match(BASE_SRC, /"Weiter": "Next"/);
 });
 
 test("Kopfzeile: Abfall-Hinweis ohne kompakt als eigene Zeile nach der Kopfzeile", () => {
@@ -337,8 +337,8 @@ test("Wischen: _swiped wird kurz nach dem Wisch zurückgesetzt (am Touchscreen f
 });
 
 test("Basis wertet prev/next aus und setzt nach Wischen _swiped", () => {
-  assert.match(UPSTREAM_SRC, /case "prev": case "next": this\._go\(/);
-  assert.match(UPSTREAM_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
+  assert.match(BASE_SRC, /case "prev": case "next": this\._go\(/);
+  assert.match(BASE_SRC, /if \(this\._swiped\) \{ this\._swiped = false; return; \}/);
 });
 
 // ---------- Tagesansicht und Woche: Darstellung der Basis ----------

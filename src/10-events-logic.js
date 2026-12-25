@@ -12,7 +12,7 @@
   const parseYmd = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const at = (dateStr, timeStr) => { const d = parseYmd(dateStr); const [h, m] = String(timeStr).split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m); };
-  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie upstream _isoLocal)
+  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie _isoLocal der Basis)
   const isoLocal = (d) => {
     const o = -d.getTimezoneOffset();
     return `${ymd(d)}T${hm(d)}:00${o >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`;
@@ -41,7 +41,7 @@
   const can = (hass, id, f) => (features(hass, id) & f) === f;
 
   // Ziele für neue Termine: Familie und Personen mit mindestens einem Kalender, der Anlegen erlaubt.
-  // card: Upstream-Karte (nutzt _config, _hass, _cals). Schlüssel wie upstream: "familie", "p0", "p1", …
+  // card: Basis-Karte (nutzt _config, _hass, _cals). Schlüssel wie in der Basis: "familie", "p0", "p1", …
   function targets(card) {
     const c = card._config, hass = card._hass;
     const name = (id) => hass.states[id]?.attributes?.friendly_name || id;
@@ -68,7 +68,7 @@
     return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(end), from: hm(base), to: hm(end), location: "", description: "" };
   }
 
-  // Formularwerte aus einem upstream-normalisierten Termin (start/end als Date, Ende exklusiv)
+  // Formularwerte aus einem von der Basis normalisierten Termin (start/end als Date, Ende exklusiv)
   function fromEvent(e) {
     if (e.allDay) {
       const last = addDays(e.end, -1);

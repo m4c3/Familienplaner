@@ -278,7 +278,7 @@ test("Kompakt: einzeilige Termine, Abfall-Schild unter dem Datum, flachere Kopfz
       alertsOutside: !!r.querySelector("#app > .alerts"),
     };
   });
-  assert.ok(normal.alertsOutside, "ohne kompakt: Abfall-Hinweis als eigene Zeile (upstream)");
+  assert.ok(normal.alertsOutside, "ohne kompakt: Abfall-Hinweis als eigene Zeile (Basis)");
   assert.equal(kompakt.alertInWhen, true);
   assert.equal(kompakt.alertsOutside, false);
   assert.ok(kompakt.chip < normal.chip * 0.75, `Termin nicht flacher: ${kompakt.chip} vs ${normal.chip}`);

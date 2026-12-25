@@ -9,7 +9,7 @@
  * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
-globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
+globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
@@ -4498,40 +4498,40 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 })();
 // ---- src/00-core.js ----
 // Familienplaner Plus – Kern der Erweiterungen.
-// Die Upstream-Karte bleibt unverändert; Erweiterungen hängen sich an ihre Klasse.
-// Jede Methode, die wir überschreiben, muss in UPSTREAM_CONTRACT stehen – der Vertragstest
-// (tests/contract.test.mjs) schlägt fehl, wenn upstream sie umbenennt oder entfernt.
+// Erweiterungen hängen sich an die Klasse der Basis-Karte (dist/familienplaner-card.js).
+// Jede Methode der Basis, die wir überschreiben oder aufrufen, muss in BASE_CONTRACT stehen – der Vertragstest
+// (tests/contract.test.mjs) schlägt fehl, wenn die Basis sie umbenennt oder entfernt.
 (() => {
-  const meta = globalThis.__FP_PLUS_META__ || { version: "dev", upstream: "?" };
+  const meta = globalThis.__FP_PLUS_META__ || { version: "dev", base: "?" };
   const TAG = "familienplaner-card";
 
-  // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo"];
+  // Methoden der Basis, auf die sich die Erweiterungen verlassen
+  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
-    console.error("Familienplaner Plus: Upstream-Karte nicht gefunden – Erweiterungen inaktiv.");
+    console.error("Familienplaner Plus: Basis-Karte nicht gefunden – Erweiterungen inaktiv.");
     return;
   }
   if (Card.prototype.__fpPlus) return; // bereits erweitert (Datei doppelt geladen)
 
-  const missing = UPSTREAM_CONTRACT.filter((m) => typeof Card.prototype[m] !== "function");
+  const missing = BASE_CONTRACT.filter((m) => typeof Card.prototype[m] !== "function");
   const ok = missing.length === 0;
-  if (!ok) console.error("Familienplaner Plus: Upstream-Methoden fehlen, Erweiterungen inaktiv:", missing.join(", "));
+  if (!ok) console.error("Familienplaner Plus: Basis-Methoden fehlen, Erweiterungen inaktiv:", missing.join(", "));
 
-  // patch(name, (original) => function (...args) { … }) – ersetzt eine Upstream-Methode
+  // patch(name, (original) => function (...args) { … }) – ersetzt eine Methode der Basis
   const patch = (name, wrap) => {
     if (!ok) return false;
-    if (!UPSTREAM_CONTRACT.includes(name)) throw new Error(`Familienplaner Plus: ${name} fehlt in UPSTREAM_CONTRACT`);
+    if (!BASE_CONTRACT.includes(name)) throw new Error(`Familienplaner Plus: ${name} fehlt in BASE_CONTRACT`);
     const orig = Card.prototype[name];
     Card.prototype[name] = wrap(orig);
     return true;
   };
 
   Object.defineProperty(Card.prototype, "__fpPlus", { value: true });
-  globalThis.__FP_PLUS__ = { ...meta, active: ok, contract: UPSTREAM_CONTRACT, Card, patch };
+  globalThis.__FP_PLUS__ = { ...meta, active: ok, contract: BASE_CONTRACT, Card, patch };
 
-  console.info(`%c FAMILIENPLANER PLUS %c ${meta.version} (upstream ${meta.upstream}) `,
+  console.info(`%c FAMILIENPLANER PLUS %c ${meta.version} (Basis ${meta.base}) `,
     "background:#18212d;color:#fff;border-radius:4px 0 0 4px;padding:2px 4px",
     "background:#7fb8a3;color:#18212d;border-radius:0 4px 4px 0;padding:2px 4px");
 })();
@@ -4550,7 +4550,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const parseYmd = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const at = (dateStr, timeStr) => { const d = parseYmd(dateStr); const [h, m] = String(timeStr).split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m); };
-  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie upstream _isoLocal)
+  // Lokale Zeit mit Offset, z. B. 2026-07-01T10:00:00+02:00 (wie _isoLocal der Basis)
   const isoLocal = (d) => {
     const o = -d.getTimezoneOffset();
     return `${ymd(d)}T${hm(d)}:00${o >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`;
@@ -4579,7 +4579,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const can = (hass, id, f) => (features(hass, id) & f) === f;
 
   // Ziele für neue Termine: Familie und Personen mit mindestens einem Kalender, der Anlegen erlaubt.
-  // card: Upstream-Karte (nutzt _config, _hass, _cals). Schlüssel wie upstream: "familie", "p0", "p1", …
+  // card: Basis-Karte (nutzt _config, _hass, _cals). Schlüssel wie in der Basis: "familie", "p0", "p1", …
   function targets(card) {
     const c = card._config, hass = card._hass;
     const name = (id) => hass.states[id]?.attributes?.friendly_name || id;
@@ -4606,7 +4606,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     return { title: "", allDay: false, date: ymd(base), dateEnd: ymd(end), from: hm(base), to: hm(end), location: "", description: "" };
   }
 
-  // Formularwerte aus einem upstream-normalisierten Termin (start/end als Date, Ende exklusiv)
+  // Formularwerte aus einem von der Basis normalisierten Termin (start/end als Date, Ende exklusiv)
   function fromEvent(e) {
     if (e.allDay) {
       const last = addDays(e.end, -1);
@@ -4694,7 +4694,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 })();
 // ---- src/20-events-ui.js ----
 // Familienplaner Plus – Termine anlegen, bearbeiten und löschen (Oberfläche).
-// Hängt sich an drei Upstream-Stellen: _headerExtraButtons (Knopf «Termin»), _click (Knopf auswerten),
+// Hängt sich an drei Stellen der Basis: _headerExtraButtons (Knopf «Termin»), _click (Knopf auswerten),
 // _openEvent (Termin-Dialog um «Bearbeiten» und «Löschen» ergänzen).
 (() => {
   const P = globalThis.__FP_PLUS__;
@@ -4750,7 +4750,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       errFutureHint: "This calendar may not support “all following”. “Only this one” usually works.", errDetail: "Message",
     },
   };
-  // Gleiche Regel wie upstream _applyLang: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
+  // Gleiche Regel wie _applyLang der Basis: «sprache» aus der Konfiguration, sonst Sprache von Home Assistant
   const lang = (card) => {
     const want = String(card._config?.sprache || "auto").toLowerCase();
     const ha = String(card._hass?.locale?.language || card._hass?.language || globalThis.navigator?.language || "de").toLowerCase();
@@ -4772,7 +4772,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   .fpp-form { display:flex; flex-direction:column; gap:12px; }
   .fpp-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; color:var(--ink2); min-width:0; }
   .fpp-form input, .fpp-form select, .fpp-form textarea { box-sizing:border-box; max-width:100%; min-width:0; }
-  /* kompakter als upstream (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
+  /* kompakter als die Basis (18px / 12px 14px), aber mindestens 44px hoch und 16px Schrift (kein Zoom auf iOS) */
   .dlg-b.fpp-form input:not([type=checkbox]), .dlg-b.fpp-form select, .dlg-b.fpp-form textarea { font-size:16px; padding:9px 12px; min-height:44px; font-weight:400; }
   .dlg-b.fpp-form select { width:100%; font:inherit; font-size:16px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .fpp-notes:empty, .fpp-form .flash:empty, .fpp-delq .flash:empty { display:none; }
@@ -4843,7 +4843,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
       const calName = this._hass.states[e.cal]?.attributes?.friendly_name || e.cal;
       const row = this.shadowRoot.querySelector('#modal .dlg-b ha-icon[icon="mdi:calendar-account"]')?.parentElement;
       if (row && who?.name && sameName(who.name, calName)) row.lastChild.textContent = who.name;
-    } catch (err) { /* Anzeige wie upstream */ }
+    } catch (err) { /* Anzeige wie in der Basis */ }
     try {
       const t = T(this), perm = E.permissions(this._hass, e);
       const foot = this.shadowRoot.querySelector("#modal .dlg-f");
@@ -5086,9 +5086,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
 // Familienplaner Plus – Termin durch Antippen einer freien Stelle anlegen.
 // Woche: freie Fläche in der Spalte einer Person (bzw. im Familienband) → «Neuer Termin» für diese
 // Person und diesen Tag. Die Datumszelle links → Familientermin an diesem Tag (das Familienband gibt
-// es upstream nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
-// Ohne beschreibbaren Kalender passiert nichts (wie upstream). Termine selbst bleiben antippbar:
-// upstream sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
+// es in der Basis nur an Tagen mit Familienterminen oder Feiertag). Tag: zusätzlich die angetippte Uhrzeit (auf die halbe Stunde gerundet).
+// Ohne beschreibbaren Kalender passiert nichts (wie in der Basis). Termine selbst bleiben antippbar:
+// die Basis sucht das nächste [data-act], ein Termin liegt innerhalb der Zelle und gewinnt.
 // Die Basis markiert die freien Flächen selbst (data-act="slot", data-slot-key/-day, Tag zusätzlich -h0).
 (() => {
   const P = globalThis.__FP_PLUS__;
