@@ -414,7 +414,7 @@ test("Handy 412 px mit Sternen: Kacheln unter dem Kalender in voller Breite", as
       doc: document.documentElement.scrollWidth,
     };
   });
-  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Ämtli» zeigen");
+  assert.match(r.cls, /tileonly/, "Testseite soll den Fall «Sterne ohne Aufgaben» zeigen");
   assert.deepEqual(r.narrow, [], "schmale Kacheln");
   assert.equal(r.mealText, false, "«Essen planen» in der Datumsspalte nur als Symbol");
   assert.ok(r.doc <= 412);

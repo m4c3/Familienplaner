@@ -66,8 +66,8 @@ Das Design wechselt automatisch mit dem hellen oder dunklen Thema von Home Assis
 - **«Wie war's?»**: Nach dem Essen tippen alle auf 😋, 😐 oder 🤢. Das macht den Kindern Spass, und der Planer lernt, was allen schmeckt.
 - **Rezepte mit [Mealie](https://mealie.io)** (optional, kostenlose Rezeptverwaltung als Home-Assistant-Add-on): Rezepte von den meisten Rezeptseiten per Link übernehmen, planen, grosser **Kochmodus** mit Schritten, Timern und Portionen, **Zutaten auf Bring!** für ein Rezept oder die ganze Woche. Jede Woche eine Idee zum Neu-Ausprobieren, und Reste (Rahm, Lauch …) werden in den nächsten Tagen verwertet. Alles in der Essens-Ansicht 🍽️.
 - **Einkaufsliste** (z. B. Bring!): abhaken und hinzufügen direkt am Tablet
-- **Ämtli** pro Person, für Kinder mit Sternen. Tägliche Ämtli werden jede Nacht wieder offen, Ämtli «Nur einmal» verschwinden nach dem Abhaken.
-- **Sterne und Belohnungen**: Jedes Kind sammelt auf eine eigene Belohnung mit Bild und Ziel; kleine Belohnungen (Lolli, Spielzeugauto, Heftli …) lassen sich mit einem Tipp wählen; Sterne gibt es per Tipp oder über die Ämtli
+- **Aufgaben** pro Person, für Kinder mit Sternen. Tägliche Aufgaben werden jede Nacht wieder offen, Aufgaben «Nur einmal» verschwinden nach dem Abhaken.
+- **Sterne und Belohnungen**: Jedes Kind sammelt auf eine eigene Belohnung mit Bild und Ziel; kleine Belohnungen (Lolli, Spielzeugauto, Heftli …) lassen sich mit einem Tipp wählen; Sterne gibt es per Tipp oder über die Aufgaben
 - **Sterne & Ziele als Poster**: Die Kachel zeigt pro Kind zwei gleich grosse Poster, Tagessterne und grosses Ziel, mit Fortschritt und dezentem Foto der Belohnung im Hintergrund. Antippen öffnet direkt den Sternenweg des Kindes.
 - **Sternenweg**: Die Sterne sind ein Spielweg, das Kind steht mit seinem Foto auf seinem Feld, am Ende wartet die Belohnung. Das grosse Ziel hat einen eigenen Weg. Aufgaben von heute als grosse runde Knöpfe; zwischen den Kindern wechselt man oben über die Fotos. Fotos der Belohnungen per Google-Bildersuche oder eigenem Bildlink.
 - **Weitere Funktionen für Kinder**: grosses Sternenglas, Tagesaufgaben als Bildkarten (Morgen/Tag/Abend, täglich neu), grosse Ziele wie «4× Töpfchen → Monstertruck» oder «7 Nächte im eigenen Bett» mit eigenen Sternen und eigener Belohnung (jedes Mal oder einmal pro Tag), Sticker-Album, Bonus-Stern nach 5 Tagen am Stück 🔥, Feier mit Konfetti und Ton. Optional zählen Sterne erst nach Eltern-Bestätigung (mit 4-stelligem Code)
@@ -128,7 +128,7 @@ Danach Namen, Farben und Kalender der Personen anpassen.
 
 Beim ersten Öffnen zeigt der Planer oben **«Jetzt anlegen»**. Ein Tipp legt automatisch an:
 - den Kalender «Essensplan»
-- die Listen «Countdowns», «Planer Bilder» und «Ämtli …»
+- die Listen «Countdowns», «Planer Bilder» und «Aufgaben …»
 
 Dafür muss man als Administrator angemeldet sein.
 
@@ -172,7 +172,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 | Sternenweg eines Kindes öffnen | in der Kachel «Sterne & Ziele» auf ein Poster des Kindes tippen |
 | Zum anderen Kind wechseln | oben im Sternenweg auf das Foto des anderen Kindes tippen |
 | Foto einer Belohnung ändern | im Sternenweg auf die Belohnung am Ende des Wegs tippen → «Bei Google suchen» oder Bildlink einfügen |
-| Ämtli nur einmal | beim Hinzufügen «1× Nur einmal» wählen |
+| Aufgabe nur einmal | beim Hinzufügen «1× Nur einmal» wählen |
 | Aufgaben, Ziele, Eltern-Code einstellen | in der Kinder-Ansicht auf ⚙️ |
 | Belohnung festlegen oder einlösen | im Sternenweg auf die Belohnung am Ende des Wegs tippen |
 | Lieblingsessen markieren | im Essen-Fenster auf das Herz tippen; ✕ bei einem Vorschlag = nicht mehr vorschlagen |
@@ -181,7 +181,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 
 | Option | Bedeutung |
 |---|---|
-| `personen` | Liste mit `name`, `farbe`, `foto` (input_text), `kalender` (Namen oder Entity-IDs; ein Teil des Namens genügt), `aemtli` (Listenname), `sterne` (Counter, optional) |
+| `personen` | Liste mit `name`, `farbe`, `foto` (input_text), `kalender` (Namen oder Entity-IDs; ein Teil des Namens genügt), `aufgaben` (Listenname; der frühere Schlüssel `aemtli` funktioniert weiter), `sterne` (Counter, optional) |
 | `familie` | gemeinsamer Kalender, erscheint als Band über alle Spalten |
 | `geburtstage` | Kalender mit Geburtstagen |
 | `essensplan`, `countdowns`, `bilderliste` | Namen der lokalen Kalender/Listen |
