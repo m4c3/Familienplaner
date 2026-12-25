@@ -149,6 +149,8 @@ Für jeden Kalender:
 
 Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist wie ein Schlüssel zum Kalender und sollte nicht weitergegeben werden.
 
+> **Hinweis:** Über «Remote Calendar» eingebundene Kalender sind nur lesbar. Um Termine im Planer anzulegen und zu bearbeiten, einen beschreibbaren Kalender verwenden, z. B. **Local Calendar**, **CalDAV** oder die Integration **Google Calendar**.
+
 ## Bedienung am Tablet
 
 | Was | Wie |
