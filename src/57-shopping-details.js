@@ -140,6 +140,9 @@
     return result;
   });
 
+  // Baut die Einkaufsliste für beschreibbare Listen komplett neu (inkl. der
+  // Listenauswahl mit «zuhause»), statt die Basis aufzurufen. Änderungen an
+  // _shopPanel in dist/familienplaner-card.js hier nachziehen.
   P.patch("_shopPanel", (orig) => function (...args) {
     const lists = this._bringLists();
     if (!lists.length) return orig.apply(this, args);

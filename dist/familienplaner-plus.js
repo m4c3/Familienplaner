@@ -4632,7 +4632,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Upstream-Klasse, auf die sich die Erweiterungen verlassen
-  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_getCal", "_calWindow", "_customBilder", "_bildListe", "_watchIds", "_shopPanel"];
+  const UPSTREAM_CONTRACT = ["setConfig", "_header", "_alertBar", "_draw", "_click", "_bindSwipe", "_visibleRange", "_go", "_openEvent", "_modal", "_modalClick", "_render", "_refreshCalendars", "_calInvalidate", "_cals", "_norm", "_dayView", "_weekView", "_chip", "_bildFor", "_openBild", "_longPress", "_getCal", "_calWindow", "_customBilder", "_bildListe", "_watchIds", "_shopPanel", "_bringLists", "_loadTodo"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -5951,6 +5951,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","upstream":"1.17.0"};
     return result;
   });
 
+  // Baut die Einkaufsliste für beschreibbare Listen komplett neu (inkl. der
+  // Listenauswahl mit «zuhause»), statt die Basis aufzurufen. Änderungen an
+  // _shopPanel in dist/familienplaner-card.js hier nachziehen.
   P.patch("_shopPanel", (orig) => function (...args) {
     const lists = this._bringLists();
     if (!lists.length) return orig.apply(this, args);
