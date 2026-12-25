@@ -50,7 +50,7 @@ test("Einstellungen zeigen die Plus-Version, die Basis nur ein Konsolen-Banner",
   assert.match(logs.info.join("\n"), /FAMILIENPLANER PLUS/);
 });
 
-test("Fehlgeschlagenes Abhaken (Einkauf, Ämtli) zeigt eine Meldung und lädt neu", async () => {
+test("Fehlgeschlagenes Abhaken (Einkauf, Aufgaben) zeigt eine Meldung und lädt neu", async () => {
   const { registry } = loadCard(BASE);
   const proto = registry.get("familienplaner-card").prototype;
   const run = async (act, data) => {
@@ -80,4 +80,21 @@ test("Kalender-Hinweise empfehlen beschreibbare Kalender statt «Remote Calendar
   const base = readFileSync(BASE, "utf8");
   assert.doesNotMatch(base, /Remote Calendar/);
   assert.doesNotMatch(base, /icon="mdi:google"><\/ha-icon><div><b>Noch keine Kalender/);
+});
+
+test("Aufgaben: neuer Schlüssel «aufgaben», alter «aemtli» wird weiter gelesen", () => {
+  const { registry } = loadCard(BASE);
+  const proto = registry.get("familienplaner-card").prototype;
+  const card = { _findByName: (domain, name) => (name ? `${domain}:${name}` : null), _aufgabenName: proto._aufgabenName };
+  assert.equal(proto._aufgabenId.call(card, { aufgaben: "Aufgaben Mama" }), "todo:Aufgaben Mama");
+  assert.equal(proto._aufgabenId.call(card, { aemtli: "Ämtli Papa" }), "todo:Ämtli Papa");
+  assert.equal(proto._aufgabenId.call(card, { aufgaben: "Neu", aemtli: "Alt" }), "todo:Neu");
+  assert.equal(proto._aufgabenId.call(card, {}), null);
+});
+
+test("Aufgaben: kein «Ämtli» mehr in der Oberfläche der Basis", () => {
+  // Erlaubt: Kommentar und Übersetzungsregel für alte Listennamen («Ämtli …» → «Chores …»)
+  const lines = readFileSync(BASE, "utf8").split("\n").filter((l) => l.includes("Ämtli"));
+  for (const l of lines) assert.match(l, /^\s*\/\/|\(\?:Ämtli\|Aufgaben\)/, `«Ämtli» in: ${l.trim().slice(0, 80)}`);
+  assert.match(readFileSync(BASE, "utf8"), /<h3>Aufgaben<\/h3>/);
 });

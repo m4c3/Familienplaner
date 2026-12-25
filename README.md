@@ -124,12 +124,12 @@ personen:
     farbe: "#d6336c"
     foto: input_text.fp_foto_1
     kalender: [Mum]
-    aemtli: Ämtli Person 1
+    aufgaben: Aufgaben Person 1
   - name: Emma
     farbe: "#2b8a3e"
     foto: input_text.fp_foto_3
     kalender: [Emma]
-    aemtli: Ämtli Person 3
+    aufgaben: Aufgaben Person 3
     sterne: counter.fp_sterne_3
 familie:
   name: Family
@@ -141,7 +141,7 @@ geburtstage: [Birthdays]
 
 On first start the planner shows **"Create now"** at the top. One tap creates:
 - the calendar "Essensplan" (meal plan)
-- the lists "Countdowns", "Planer Bilder" and "Ämtli …" (chores)
+- the lists "Countdowns", "Planer Bilder" and "Aufgaben …" (chores)
 
 You need to be logged in as an administrator for this.
 
@@ -194,7 +194,7 @@ The option names are German. Here is what they mean:
 
 | Option | Meaning |
 |---|---|
-| `personen` | people: list with `name`, `farbe` (colour), `foto` (input_text), `kalender` (calendar names or entity IDs; part of the name is enough), `aemtli` (chore list name), `sterne` (counter, optional) |
+| `personen` | people: list with `name`, `farbe` (colour), `foto` (input_text), `kalender` (calendar names or entity IDs; part of the name is enough), `aufgaben` (chore list name; the former key `aemtli` still works), `sterne` (counter, optional) |
 | `familie` | shared family calendar, shown as a band across all columns |
 | `geburtstage` | calendars with birthdays |
 | `essensplan`, `countdowns`, `bilderliste` | names of the local calendar/lists for meals, countdowns and pictures |

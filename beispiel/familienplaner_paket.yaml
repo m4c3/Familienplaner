@@ -27,7 +27,7 @@ input_text:
     max: 255
     icon: mdi:pin
 
-# Sterne für die Ämtli der Kinder (optional)
+# Sterne für die Aufgaben der Kinder (optional)
 counter:
   fp_sterne_3:
     name: Sterne Person 3
@@ -82,10 +82,11 @@ automation:
           entity_id: "{{ kalender }}"
         continue_on_error: true
 
-  # Erledigte Ämtli (Listen, deren Name mit «Ämtli» beginnt) jede Nacht wieder öffnen.
+  # Erledigte Aufgaben jede Nacht wieder öffnen: Listen, deren Name mit «Aufgaben » oder dem früheren «Ämtli »
+  # beginnt (mit Leerzeichen, z. B. «Aufgaben Mama»). Eine eigene Liste namens «Aufgaben» bleibt unberührt.
   # Einmalige Aufgaben («Nur einmal», Beschreibung «[einmalig]») werden nach dem Abhaken gelöscht.
   - id: fp_aemtli_reset
-    alias: "Familienplaner: Ämtli täglich zurücksetzen"
+    alias: "Familienplaner: Aufgaben täglich zurücksetzen"
     mode: single
     triggers:
       - trigger: time
@@ -93,7 +94,7 @@ automation:
     variables:
       listen: >
         {{ states.todo | selectattr('attributes.friendly_name', 'defined')
-           | selectattr('attributes.friendly_name', 'match', 'Ämtli')
+           | selectattr('attributes.friendly_name', 'match', '(Aufgaben|Ämtli) ')
            | map(attribute='entity_id') | list }}
     conditions:
       - condition: template

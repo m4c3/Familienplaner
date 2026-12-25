@@ -12,18 +12,17 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 - **Keine Anfragen an fremde Server mehr:** Google Fonts werden nicht mehr geladen, die Karte nutzt Systemschriften. Terminbilder (automatische Unsplash-Fotos, Bildsuche bei Unsplash und Wikimedia Commons, eigene Bilder und Emojis zu Terminen, «Bild zuweisen», lange drücken auf einen Termin, Einstellungen → Bilder) sind entfernt.
 - Der Termin-Dialog zeigt nicht mehr den veralteten Hinweis «Termine werden in Google Kalender bearbeitet.».
 
+### Fehlerbehebungen
+- Zeitgeber laufen nach dem Entfernen der Karte nicht mehr weiter (Mealie-Sitzung, Nachtanzeige, Koch-Timer, Kinderansicht, Meldungen); ein laufender Koch-Timer wird nach erneutem Einhängen fortgesetzt.
+- Ein fehlgeschlagener Abruf eines Kalenders leert die Schulferien nicht mehr; Kalenderfehler gelten nie als leerer Kalender (Kalender-Cache in die Basis übernommen).
+- Schlägt Abhaken in Einkaufsliste oder Aufgaben fehl, erscheint eine Meldung und die Liste wird neu geladen, statt dass der Eintrag halb ausgeblendet bleibt.
+
 ### Hinweise zum Update
+- **«Ämtli» heisst jetzt «Aufgaben»** (Kachel, Dialoge, Beispiele). Neuer Schlüssel bei den Personen: `aufgaben:`; der bisherige `aemtli:` wird weiterhin gelesen, bestehende Dashboards laufen unverändert. Neue Listen heissen «Aufgaben …»; bestehende «Ämtli …»-Listen funktionieren weiter. Wer das Paket `familienplaner_paket.yaml` aktualisiert: Das nächtliche Zurücksetzen erfasst Listen, deren Name mit «Aufgaben » oder «Ämtli » (mit Leerzeichen) beginnt; eine eigene Liste mit genau so einem Namen würde ebenfalls zurückgesetzt.
 - Terminbilder und die Option `kalenderbilder` gibt es nicht mehr. Ein vorhandener Eintrag `kalenderbilder:` in der YAML-Konfiguration (ebenso `bilder:` bei einer Person) wird einfach ignoriert.
 - Google Fonts werden nicht mehr geladen; Schriften sehen je nach Gerät etwas anders aus.
 - Personenfotos, Belohnungsbilder im Sternenweg, Rezeptbilder (Mealie) und die Nacht-Diashow bleiben. Die Liste «Planer Bilder» wird weiter gebraucht. Alte Einträge für Terminbilder (Stichwort → Bild) und «Bildsuche-Einstellungen» darin werden nicht mehr verwendet und können gelöscht werden.
 - In der Belohnungsauswahl entfallen die Themenfotos; Emoji, Schnellwahl und eigenes Foto per Link bleiben.
-
-### Fehlerbehebungen
-- Zeitgeber laufen nach dem Entfernen der Karte nicht mehr weiter (Mealie-Sitzung, Nachtanzeige, Koch-Timer, Kinderansicht, Meldungen); ein laufender Koch-Timer wird nach erneutem Einhängen fortgesetzt.
-- Ein fehlgeschlagener Abruf eines Kalenders leert die Schulferien nicht mehr; Kalenderfehler gelten nie als leerer Kalender (Kalender-Cache in die Basis übernommen).
-- Schlägt Abhaken in Einkaufsliste oder Ämtli fehl, erscheint eine Meldung und die Liste wird neu geladen, statt dass der Eintrag halb ausgeblendet bleibt.
-
-### Hinweise zum Update
 - **Tagesansicht und Antippen freier Stellen intern umgebaut:** Spuren überlappender Termine, kurze Termine und die antippbaren Flächen erzeugt jetzt die Karte selbst statt nachträglicher Textersetzung. Aussehen und Verhalten bleiben gleich. Wer per card-mod eigene Stile setzt: `.tev.fpp-kurz` heisst jetzt `.tev.kurz`, `data-act="fpp-slot"` jetzt `data-act="slot"` (`data-slot-key`, `data-slot-day`, `data-slot-h0`).
 
 ### Intern

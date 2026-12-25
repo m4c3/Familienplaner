@@ -12,7 +12,7 @@
 <script src="../../dist/familienplaner-plus.js"></script>
 <script>
   const q = new URLSearchParams(location.search);
-  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Ämtli → Kachel der Basis «tileonly»)
+  // ?sterne=1: Kinder mit Sterne-Zählern (ohne Aufgaben → Kachel der Basis «tileonly»)
   const sterne = (p, id) => (q.get("sterne") ? { ...p, sterne: id } : p);
   // ?viele=1: vier Personen (eine mit langem Namen) plus Familie, für Platztests
   const mehr = q.get("viele") ? [

@@ -13,7 +13,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
- * Wochenplan nach Person (Kalender), Essensplan, Einkaufsliste (z. B. Bring!), Ämtli mit Sternen,
+ * Wochenplan nach Person (Kalender), Essensplan, Einkaufsliste (z. B. Bring!), Aufgaben mit Sternen,
  * Abfall, Schulferien, Feiertage, Geburtstage/Countdowns, Wetter, Pinnwand.
  * Hochformat zuerst, Querformat umschaltbar.
  * Lizenz: PolyForm Noncommercial 1.0.0 – nicht-kommerzielle Nutzung frei, Verkauf nicht erlaubt (siehe LICENSE).
@@ -176,7 +176,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     // Kopf und Ansichten
     "Zuhause": "Home", "Eigene Bilder": "Pictures", "Ausrichtung": "Orientation", "Zum Dashboard «Zuhause»": "Go to the Home dashboard",
     "Familienplaner: Kalender": "Family planner: calendar", "Familienplaner: Liste": "Family planner: list",
-    "Wochenplan der Familie mit Essen, Einkauf und Ämtli": "Family week planner with meals, shopping and chores",
+    "Wochenplan der Familie mit Essen, Einkauf und Aufgaben": "Family week planner with meals, shopping and chores",
     "Vorherige": "Previous", "Nächste": "Next", "Vorherige Woche": "Previous week", "Nächste Woche": "Next week", "Zu heute": "Go to today",
     "Antippen und eine Nachricht für alle hinterlassen …": "Tap to leave a message for everyone …", "Pinnwand bearbeiten": "Edit message board", "Pinnwand": "Message board",
     "Antippen: ein/ausblenden · Lange drücken: Foto ändern": "Tap: show/hide · Long press: change photo",
@@ -206,9 +206,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     "Noch keine Vorschläge: Sobald ein paar Wochen geplant sind, lernt der Planer eure Gewohnheiten. Lieblingsessen mit dem Herz markieren.": "No suggestions yet: once a few weeks are planned, the planner learns your habits. Mark favourite meals with the heart.",
     // Einkauf
     "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "Artikel hinzufügen": "Add item", "Details bearbeiten": "Edit details", "Bring! ist nicht verbunden.": "Bring! is not connected.", "z. B. Milch": "e.g. milk",
-    // Ämtli
-    "Ämtli": "Chores", "Keine Ämtli": "No chores", "Neues Ämtli": "New chore", "Ämtli hinzufügen": "Add chore",
-    "Die Ämtli-Listen werden mit «Jetzt anlegen» erstellt.": "The chore lists are created with “Create now”.", "z. B. Tisch decken": "e.g. set the table",
+    // Aufgaben (früher «Ämtli»)
+    "Aufgaben": "Chores", "Keine Aufgaben": "No chores", "Neue Aufgabe": "New chore", "Aufgabe hinzufügen": "Add chore",
+    "Die Aufgabenlisten werden mit «Jetzt anlegen» erstellt.": "The chore lists are created with “Create now”.", "z. B. Tisch decken": "e.g. set the table",
     "Stern abziehen": "Remove a star", "Auf 0": "Reset", "Auf 0 setzen": "Reset to 0",
     // Countdowns
     "Countdown hinzufügen": "Add countdown", "Neuer Countdown": "New countdown", "z. B. Ferien in Italien": "e.g. holiday in Italy", "Jetzt! 🎉": "Now! 🎉", "Heute! 🎉": "Today! 🎉",
@@ -331,10 +331,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     "Link zum Bild (https://…)": "Link to the image (https://…)", "Foto für das grosse Ziel wählen": "Choose a photo for the big goal", "Sterne und Belohnungen öffnen": "Open stars and rewards",
     "Sticker-Album": "Sticker album", "Einstellungen für Eltern": "Settings for parents", "Mai": "May", "Okt": "Oct", "Dez": "Dec",
     "Bitte als Tag.Monat eingeben, z. B. 18.11. oder 18.11.2023": "Please enter as day.month, e.g. 18.11. or 18.11.2023",
-    "Jede Nacht wird das Ämtli wieder offen.": "The chore opens again every night.", "Nach dem Abhaken verschwindet die Aufgabe in der Nacht.": "After it is ticked off, the task disappears overnight.",
+    "Jede Nacht wird die Aufgabe wieder offen.": "The chore opens again every night.", "Nach dem Abhaken verschwindet die Aufgabe in der Nacht.": "After it is ticked off, the task disappears overnight.",
     "Noch keine Aufgaben. Eltern: Einstellungen antippen.": "No tasks yet. Parents: tap settings.", "Suchen": "Search", "Tag und Monat (Jahr freiwillig)": "Day and month (year optional)",
     "z. B. 18.11. oder 18.11.2023": "e.g. 18.11. or 18.11.2023",
-    "🔁 Jeden Tag": "🔁 Every day", "1× Nur einmal": "1× Only once", "Neues Ämtli": "New chore", "Nichts gefunden. Ein anderes Wort probieren.": "Nothing found. Try another word.",
+    "🔁 Jeden Tag": "🔁 Every day", "1× Nur einmal": "1× Only once", "Nichts gefunden. Ein anderes Wort probieren.": "Nothing found. Try another word.",
     "Montag": "Monday", "Dienstag": "Tuesday", "Mittwoch": "Wednesday", "Donnerstag": "Thursday", "Freitag": "Friday", "Samstag": "Saturday", "Sonntag": "Sunday",
   };
   // Texte mit Zahlen oder Namen
@@ -373,7 +373,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     [/^Für (\d+) Portionen(.*)\. Häkchen weg bei allem, was ihr schon habt\.$/, "For $1 servings$2. Untick anything you already have."], [/^(\d+) Zutaten auf «(.+)»$/, "$1 ingredients added to “$2”"],
     [/^Verbunden · (\d+) Rezepte$/, "Connected · $1 recipes"], [/^Hat nicht geklappt: (.*)$/, "Didn't work: $1"], [/^Rezept konnte nicht geladen werden: (.*)$/, "Could not load recipe: $1"],
     [/^Essen nicht gespeichert: (.*)$/, "Meal not saved: $1"], [/^· (\d+) Rezepte$/, "· $1 recipes"],
-        [/^Person (\d)$/, "Person $1"], [/^Ämtli (.+)$/, "Chores $1"], [/^Foto (.+)$/, "Photo $1"],
+        [/^Person (\d)$/, "Person $1"], [/^(?:Ämtli|Aufgaben) (.+)$/, "Chores $1"], [/^Foto (.+)$/, "Photo $1"],
   ];
   // Datumsformen nach dem Umstellen der Monatsnamen: «3. Nov» -> «Nov 3»
   const EN_MON = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December";
@@ -486,10 +486,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     setConfig(config) {
       const def = {
         personen: [
-          { name: "Person 1", farbe: "#d6336c", foto: "input_text.fp_foto_1", kalender: [], aemtli: "Ämtli Person 1", bilder: true },
-          { name: "Person 2", farbe: "#e8590c", foto: "input_text.fp_foto_2", kalender: [], aemtli: "Ämtli Person 2", bilder: true },
-          { name: "Person 3", farbe: "#2b8a3e", foto: "input_text.fp_foto_3", kalender: [], aemtli: "Ämtli Person 3", bilder: true, sterne: "counter.fp_sterne_3" },
-          { name: "Person 4", farbe: "#7048e8", foto: "input_text.fp_foto_4", kalender: [], aemtli: "Ämtli Person 4", bilder: true, sterne: "counter.fp_sterne_4" },
+          { name: "Person 1", farbe: "#d6336c", foto: "input_text.fp_foto_1", kalender: [], aufgaben: "Aufgaben Person 1", bilder: true },
+          { name: "Person 2", farbe: "#e8590c", foto: "input_text.fp_foto_2", kalender: [], aufgaben: "Aufgaben Person 2", bilder: true },
+          { name: "Person 3", farbe: "#2b8a3e", foto: "input_text.fp_foto_3", kalender: [], aufgaben: "Aufgaben Person 3", bilder: true, sterne: "counter.fp_sterne_3" },
+          { name: "Person 4", farbe: "#7048e8", foto: "input_text.fp_foto_4", kalender: [], aufgaben: "Aufgaben Person 4", bilder: true, sterne: "counter.fp_sterne_4" },
         ],
         familie: { name: "Familie", farbe: "#1971c2", kalender: [] },
         schulferien: [],
@@ -619,12 +619,14 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
       if (c.bring && c.bring.length) return c.bring.filter((id) => this._hass.states[id]);
       return Object.keys(this._hass.states).filter((id) => id.startsWith("todo.") && this._hass.entities?.[id]?.platform === "bring");
     }
-    _aemtliId(p) { return this._findByName("todo", p.aemtli); }
+    // Liste der Aufgaben einer Person: «aufgaben», früher «aemtli» (wird weiter gelesen)
+    _aufgabenName(p) { return p.aufgaben ?? p.aemtli; }
+    _aufgabenId(p) { return this._findByName("todo", this._aufgabenName(p)); }
     _watchIds() {
       if (!this._hass) return [];
       const c = this._config;
       const ids = [c.wetter, c.abfall, c.notiz, "sun.sun", this._aussenId()];
-      c.personen.forEach((p) => { ids.push(p.foto); if (p.sterne) ids.push(p.sterne); const a = this._aemtliId(p); if (a) ids.push(a); });
+      c.personen.forEach((p) => { ids.push(p.foto); if (p.sterne) ids.push(p.sterne); const a = this._aufgabenId(p); if (a) ids.push(a); });
       const cd = this._findByName("todo", c.countdowns); if (cd) ids.push(cd);
       const bl = this._bildListe(); if (bl) ids.push(bl);
       ids.push(...this._bringLists());
@@ -810,7 +812,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
 
     _loadTodos() {
       const c = this._config;
-      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aemtliId(p)), this._findByName("todo", c.countdowns), this._bildListe()].filter(Boolean);
+      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aufgabenId(p)), this._findByName("todo", c.countdowns), this._bildListe()].filter(Boolean);
       ids.forEach((id) => this._loadTodo(id));
     }
 
@@ -1202,7 +1204,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     _setupBanner() {
       const c = this._config;
       const missing = [];
-      c.personen.forEach((p) => { if (p.aemtli && !this._aemtliId(p)) missing.push({ handler: "local_todo", name: p.aemtli }); });
+      c.personen.forEach((p) => { const n = this._aufgabenName(p); if (n && !this._aufgabenId(p)) missing.push({ handler: "local_todo", name: n }); });
       if (c.countdowns && !this._findByName("todo", c.countdowns)) missing.push({ handler: "local_todo", name: c.countdowns });
       if (c.essensplan && !this._findByName("calendar", c.essensplan)) missing.push({ handler: "local_calendar", name: c.essensplan });
       if (c.bilderliste && c.personen.some((p) => p.bilder) && !this._bildListe()) missing.push({ handler: "local_todo", name: c.bilderliste });
@@ -1419,7 +1421,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
     }
     // ---------- Seitenleiste ----------
     _hasChores() {
-      return this._config.personen.some((p) => { const id = this._aemtliId(p); return id && (this._todos[id] || []).length > 0; });
+      return this._config.personen.some((p) => { const id = this._aufgabenId(p); return id && (this._todos[id] || []).length > 0; });
     }
     _hasStars() { return this._config.personen.some((p) => p.sterne && this._hass.states[p.sterne]); }
     _sidePanels() {
@@ -3032,23 +3034,23 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
 
     _choresPanel() {
       const ps = this._config.personen.map((p, i) => ({ ...p, i }));
-      const any = ps.some((p) => this._aemtliId(p));
+      const any = ps.some((p) => this._aufgabenId(p));
       return `<div class="panel chores">
-        <div class="ph"><ha-icon icon="mdi:broom"></ha-icon><h3>Ämtli</h3></div>
+        <div class="ph"><ha-icon icon="mdi:broom"></ha-icon><h3>Aufgaben</h3></div>
         ${any ? `<div class="cgrid">${ps.map((p) => {
-          const id = this._aemtliId(p);
+          const id = this._aufgabenId(p);
           if (!id) return "";
           const items = this._todos[id] || [];
           const open = items.filter((i) => i.status !== "completed");
           const done = items.filter((i) => i.status === "completed");
           const stars = p.sterne ? this._hass.states[p.sterne]?.state : null;
           return `<div class="cper" style="--c:${p.farbe}">
-            <div class="cph">${this._avatar(p, "xs")}${stars != null ? `<button class="stars" data-act="stars" data-id="${p.sterne}" data-name="${esc(p.name)}"><ha-icon icon="mdi:star"></ha-icon>${esc(stars)}</button>` : ""}<button class="add" data-act="addchore" data-id="${id}" aria-label="Ämtli hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
+            <div class="cph">${this._avatar(p, "xs")}${stars != null ? `<button class="stars" data-act="stars" data-id="${p.sterne}" data-name="${esc(p.name)}"><ha-icon icon="mdi:star"></ha-icon>${esc(stars)}</button>` : ""}<button class="add" data-act="addchore" data-id="${id}" aria-label="Aufgabe hinzufügen"><ha-icon icon="mdi:plus"></ha-icon></button></div>
             <ul>${open.map((i) => `<li><button data-act="chore" data-id="${id}" data-uid="${esc(i.uid)}" data-st="${p.sterne || ""}" data-done="0"><span class="box"></span><span class="tt">${esc(i.summary)}${/\[einmalig\]/.test(i.description || "") ? ` <small class="once">1×</small>` : ""}</span></button></li>`).join("")}
             ${done.map((i) => `<li class="done"><button data-act="chore" data-id="${id}" data-uid="${esc(i.uid)}" data-st="${p.sterne || ""}" data-done="1"><span class="box"><ha-icon icon="mdi:check"></ha-icon></span><span class="tt">${esc(i.summary)}${/\[einmalig\]/.test(i.description || "") ? ` <small class="once">1×</small>` : ""}</span></button></li>`).join("")}
-            ${!items.length ? `<li class="ph-empty">Keine Ämtli</li>` : ""}</ul>
+            ${!items.length ? `<li class="ph-empty">Keine Aufgaben</li>` : ""}</ul>
           </div>`;
-        }).join("")}</div>` : `<p class="ph-empty">Die Ämtli-Listen werden mit «Jetzt anlegen» erstellt.</p>`}
+        }).join("")}</div>` : `<p class="ph-empty">Die Aufgabenlisten werden mit «Jetzt anlegen» erstellt.</p>`}
       </div>`;
     }
 
@@ -3169,7 +3171,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
           save: (v) => h.callService("todo", "add_item", { item: v }, { entity_id: this._shopList }).then(() => this._loadTodo(this._shopList)) }); break;
         case "chore": {
           const id = el.dataset.id, done = el.dataset.done === "1", st = el.dataset.st;
-          const fail = (err) => { console.warn("Familienplaner: Ämtli", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); };
+          const fail = (err) => { console.warn("Familienplaner: Aufgaben", err); this._flashMain("Nicht gespeichert. Bitte erneut versuchen."); };
           h.callService("todo", "update_item", { item: el.dataset.uid, status: done ? "needs_action" : "completed" }, { entity_id: id }).catch(fail).then(() => this._loadTodo(id));
           if (st) h.callService("counter", done ? "decrement" : "increment", { entity_id: st }).catch(fail);
           if (!done) this._celebrate(el);
@@ -3447,13 +3449,13 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !multiline) this._mh.save(); });
     }
 
-    // Ämtli hinzufügen: «Jeden Tag» (wird jede Nacht wieder offen) oder «Nur einmal» (wird nach dem Abhaken in der Nacht gelöscht)
+    // Aufgabe hinzufügen: «Jeden Tag» (wird jede Nacht wieder offen) oder «Nur einmal» (wird nach dem Abhaken in der Nacht gelöscht)
     _openChoreAdd(id) {
       const h = this._hass;
       let einmal = false;
       const segHtml = () => `<div class="seg big">${[[false, "🔁 Jeden Tag"], [true, "1× Nur einmal"]].map(([v, t]) => `<button class="${einmal === v ? "on" : ""}" data-m="art" data-v="${v ? 1 : 0}">${t}</button>`).join("")}</div>`;
       this._mh = {
-        art: (el) => { einmal = el.dataset.v === "1"; this.shadowRoot.querySelector("#fp-art").innerHTML = segHtml(); this.shadowRoot.querySelector("#fp-arthint").textContent = einmal ? "Nach dem Abhaken verschwindet die Aufgabe in der Nacht." : "Jede Nacht wird das Ämtli wieder offen."; },
+        art: (el) => { einmal = el.dataset.v === "1"; this.shadowRoot.querySelector("#fp-art").innerHTML = segHtml(); this.shadowRoot.querySelector("#fp-arthint").textContent = einmal ? "Nach dem Abhaken verschwindet die Aufgabe in der Nacht." : "Jede Nacht wird die Aufgabe wieder offen."; },
         save: async () => {
           const inp = this.shadowRoot.querySelector("#fp-in");
           const v = inp.value.trim();
@@ -3463,9 +3465,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
           inp.value = ""; inp.focus(); this._flash(`«${v}» hinzugefügt`);
         },
       };
-      this._modal(`<div class="dlg-h"><h2>Neues Ämtli</h2></div>
+      this._modal(`<div class="dlg-h"><h2>Neue Aufgabe</h2></div>
         <div class="dlg-b"><input id="fp-in" type="text" maxlength="255" autofocus placeholder="z. B. Tisch decken" enterkeyhint="done">
-          <div id="fp-art" style="margin-top:12px">${segHtml()}</div><p class="hint2" id="fp-arthint">Jede Nacht wird das Ämtli wieder offen.</p><div class="flash"></div></div>
+          <div id="fp-art" style="margin-top:12px">${segHtml()}</div><p class="hint2" id="fp-arthint">Jede Nacht wird die Aufgabe wieder offen.</p><div class="flash"></div></div>
         <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">Fertig</button><button class="btn" data-m="save">Hinzufügen</button></div>`);
       this.shadowRoot.querySelector("#fp-in").addEventListener("keydown", (e) => { if (e.key === "Enter") this._mh.save(); });
     }
@@ -4494,7 +4496,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.0.0","base":"1.17.0"};
 
   customElements.define("familienplaner-card", FamilienplanerCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner Plus", description: "Wochenplan der Familie mit Essen, Einkauf und Ämtli / Family week planner with meals, shopping and chores" });
+  window.customCards.push({ type: "familienplaner-card", name: "Familienplaner Plus", description: "Wochenplan der Familie mit Essen, Einkauf und Aufgaben / Family week planner with meals, shopping and chores" });
 })();
 // ---- src/00-core.js ----
 // Familienplaner Plus – Kern der Erweiterungen.
