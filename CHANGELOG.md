@@ -3,7 +3,9 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
-## Unreleased
+## 2.1.0
+
+Aufgeräumte Basis ohne Anfragen an fremde Server, «Aufgaben» statt «Ämtli», Bring!-Details und bessere Handy-Darstellung.
 
 ### Verbesserungen
 - Einstellungen zeigen die Version von Familienplaner Plus statt 1.17.0; nur noch ein Banner in der Browser-Konsole.
@@ -19,6 +21,7 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 - **Handy:** Gerichte in der Datumsspalte stehen unter dem Symbol und brechen nicht mehr mitten im Wort um («Pizz|a»). Termine in der Woche haben weniger Innenabstand, damit mehr ganze Wörter passen; sehr lange Wörter wie «Schwimmkurs» können in schmalen Spalten weiterhin umbrechen. Die Tagesansicht zeigt in schmalen Spalten nur die Anfangszeit, statt «11:00–12:00» abzuschneiden.
 
 ### Hinweise zum Update
+- In HACS auf 2.1.0 aktualisieren und die Seite neu laden (in der HA-App ggf. Cache leeren). Bestehende Konfigurationen laufen ohne Änderung weiter.
 - **«Ämtli» heisst jetzt «Aufgaben»** (Kachel, Dialoge, Beispiele). Neuer Schlüssel bei den Personen: `aufgaben:`; der bisherige `aemtli:` wird weiterhin gelesen, bestehende Dashboards laufen unverändert. Neue Listen heissen «Aufgaben …»; bestehende «Ämtli …»-Listen funktionieren weiter. Wer das Paket `familienplaner_paket.yaml` aktualisiert: Das nächtliche Zurücksetzen erfasst Listen, deren Name mit «Aufgaben » oder «Ämtli » (mit Leerzeichen) beginnt; eine eigene Liste mit genau so einem Namen würde ebenfalls zurückgesetzt.
 - Terminbilder und die Option `kalenderbilder` gibt es nicht mehr. Ein vorhandener Eintrag `kalenderbilder:` in der YAML-Konfiguration (ebenso `bilder:` bei einer Person) wird einfach ignoriert.
 - Google Fonts werden nicht mehr geladen; Schriften sehen je nach Gerät etwas anders aus.
