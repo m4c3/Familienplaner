@@ -1330,7 +1330,7 @@
             const { lane: l, n } = lanes[i];
             const cls = hgt <= 40 ? "kurz" : "";
             return `<button class="tev ${cls}" data-act="ev" data-key="${c.key}" data-idx="${this._events[c.key].indexOf(e)}" style="top:${top}px;height:${hgt}px;left:calc(${(l / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)">
-              <span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}–${hm(e.end)}</span></button>`;
+              <span class="tt">${esc(e.title)}</span><span class="tm">${hm(e.start)}<span class="bis">–${hm(e.end)}</span></span></button>`;
           }).join("")}
         </div>`;
       }).join("");
@@ -3884,7 +3884,10 @@
   .tcol { position:relative; border-left:1px dashed var(--line); background:repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 60px); }
   .tev { position:absolute; border-radius:8px; padding:4px 7px; background:color-mix(in srgb, var(--c) 16%, var(--paper)); box-shadow:inset 3px 0 0 var(--c); overflow:hidden; display:flex; flex-direction:column; font-size:13px; line-height:1.2; }
   .tev .tt { font-weight:700; }
-  .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .tev .tm { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* schmale Spalte (Handy): nur die Anfangszeit, statt «11:00–12:00» umzubrechen und abzuschneiden */
+  .tev { container-type:inline-size; }
+  @container (max-width: 100px) { .tev .tm .bis { display:none; } }
   /* kurze Termine (bis 40 px): Titel und Uhrzeit in einer Zeile, bei zu wenig Breite nur der Titel */
   .tev.kurz { flex-direction:row; align-items:center; gap:6px; padding-top:0; padding-bottom:0; container-type:inline-size; }
   .tev.kurz .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
@@ -4408,6 +4411,14 @@
     .hoch .side, .hoch .side.tileonly, .hoch .side.nochores, .hoch .side.both { grid-template-columns:1fr; grid-template-rows:none; }
     /* Datumsspalte: leeres «Essen planen» nur als Symbol */
     .dcell .meal.empty span { display:none; }
+    /* Datumsspalte (rund 76 px breit): Symbol über dem Gericht und Silbentrennung statt Umbruch mitten
+       im Wort («Pizz|a»). Sehr lange Wörter werden nach drei Zeilen abgeschnitten. */
+    .wrow .dcell { padding:8px 4px 8px 8px; }
+    .dcell .meal { flex-direction:column; gap:1px; padding:2px 4px; margin-left:-4px; font-size:12px; }
+    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:3; }
+    /* Termine der Woche: weniger Innenabstand und etwas kleinere Schrift, damit ganze Silben passen
+       («Schwimm-kurs» statt «Schwim|mkurs»). */
+    .wrow .ev { padding:6px 5px 6px 7px; font-size:12.5px; }
     /* gilt auch mit «kompakt» (dessen Regeln sind spezifischer) */
     :host([kompakt]) .wx .homebtn { width:46px; min-width:46px; height:46px; padding:0; }
     /* Senkrecht scrollen: «overscroll-behavior:contain» passt zum Wandtablet, auf Handys ist die Karte
