@@ -4441,10 +4441,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
     /* Datumsspalte: leeres «Essen planen» nur als Symbol */
     .dcell .meal.empty span { display:none; }
     /* Datumsspalte (rund 76 px breit): Symbol über dem Gericht und Silbentrennung statt Umbruch mitten
-       im Wort («Pizz|a»). Sehr lange Wörter werden nach drei Zeilen abgeschnitten. */
+       im Wort («Pizz|a»). Höchstens zwei Zeilen, danach «…», damit die Tageszeile nicht wächst. */
     .wrow .dcell { padding:8px 4px 8px 8px; }
     .dcell .meal { flex-direction:column; gap:1px; padding:2px 4px; margin-left:-4px; font-size:12px; }
-    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:3; }
+    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:2; }
     /* Termine der Woche: weniger Innenabstand und etwas kleinere Schrift, damit ganze Silben passen
        («Schwimm-kurs» statt «Schwim|mkurs»). */
     .wrow .ev { padding:6px 5px 6px 7px; font-size:12.5px; }

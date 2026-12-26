@@ -648,6 +648,17 @@ test("Handy: Gerichte in der Datumsspalte und Uhrzeiten in der Tagesansicht brec
   assert.equal(week.pizzaLines, 1, "«Pizza» bricht um");
   assert.equal(week.wrap, "normal");
   assert.equal(week.dir, "column");
+  // lange Gerichte: höchstens zwei Zeilen mit «…», die Tageszeile wächst nicht
+  const clamp = await p.evaluate(() => {
+    const root = document.querySelector("familienplaner-card").shadowRoot;
+    const span = root.querySelector(".dcell .meal:not(.empty) span");
+    span.textContent = "Pizza";
+    const lh = span.getBoundingClientRect().height;
+    span.textContent = "Brunch, Knödel, Ente";
+    return { clamp: getComputedStyle(span).webkitLineClamp, h: span.getBoundingClientRect().height, lh };
+  });
+  assert.equal(clamp.clamp, "2");
+  assert.ok(clamp.h <= clamp.lh * 2 + 1, `Gericht höher als zwei Zeilen: ${JSON.stringify(clamp)}`);
   await p.locator('[data-act="view"][data-v="tag"]').click();
   await p.waitForTimeout(300);
   const day = await p.evaluate(() => {

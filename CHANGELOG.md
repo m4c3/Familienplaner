@@ -10,6 +10,7 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 
 ### Fehlerbehebungen
 - **Essensbewertung:** Wird «Wie war das Essen?» mit ✕ geschlossen, bleibt die Leiste auf allen Geräten zu, nicht nur auf dem Gerät, auf dem geklickt wurde. Gespeichert wird das beim Gericht in der Liste «Planer Bilder». Das ✕ sitzt jetzt mittig im Kreis.
+- **Handy:** Gerichte in der Datumsspalte haben höchstens zwei Zeilen und enden danach mit «…» (vorher drei). Dadurch wird die Tageszeile durch ein langes Gericht nicht mehr höher. Den vollen Namen zeigt die Tagesansicht.
 
 ## 2.1.0
 
