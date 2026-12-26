@@ -609,6 +609,25 @@ test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur �
   assert.deepEqual(bad, []);
 });
 
+test("Essensbewertung: Kreuz zum Schliessen sitzt mittig im Kreis", async () => {
+  const DEMO = new URL("../harness/demo.html", import.meta.url).href;
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 600 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date(2026, 10, 22, 14, 23));
+  await p.goto(DEMO + "?sprache=de&dunkel=hell");
+  await p.locator('[data-act="fpp-new"]').waitFor();
+  const r = await p.evaluate(() => {
+    const c = document.querySelector("familienplaner-card");
+    c._rateDue = () => ({ m: { title: "Gemüsecurry" }, key: "2026-11-21|abend", slot: "abend", votes: {}, who: c._visiblePersons() });
+    c._draw();
+    const x = c.shadowRoot.querySelector(".rbx"), b = x.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(x); const t = rg.getBoundingClientRect();
+    return { dx: Math.abs((b.left + b.width / 2) - (t.left + t.width / 2)), dy: Math.abs((b.top + b.height / 2) - (t.top + t.height / 2)) };
+  });
+  assert.ok(r.dx <= 1.5 && r.dy <= 1.5, `Kreuz nicht mittig: ${JSON.stringify(r)}`);
+  await ctx.close();
+});
+
 test("Handy: Gerichte in der Datumsspalte und Uhrzeiten in der Tagesansicht brechen nicht mitten im Wort um", async () => {
   // Demoseite mit festen Gerichten («Pizza», «Spaghetti Bolognese») und Terminen
   const DEMO = new URL("../harness/demo.html", import.meta.url).href;
