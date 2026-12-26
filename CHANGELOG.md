@@ -8,6 +8,9 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 ### Verbesserungen
 - Verständlicherer Hinweis im Termin-Dialog bei Serienterminen: «Serientermine lassen sich nicht zu einer anderen Person oder in einen anderen Kalender verschieben.» (statt «Person und Kalender bleiben gleich»).
 
+### Fehlerbehebungen
+- **Essensbewertung:** Wird «Wie war das Essen?» mit ✕ geschlossen, bleibt die Leiste auf allen Geräten zu, nicht nur auf dem Gerät, auf dem geklickt wurde. Gespeichert wird das beim Gericht in der Liste «Planer Bilder». Das ✕ sitzt jetzt mittig im Kreis.
+
 ## 2.1.0
 
 Aufgeräumte Basis ohne Anfragen an fremde Server, «Aufgaben» statt «Ämtli», Bring!-Details und bessere Handy-Darstellung.
