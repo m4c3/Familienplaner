@@ -3,7 +3,9 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
-## Unreleased
+## 2.1.1
+
+Korrekturen nach 2.1.0: Essensbewertung, Handy-Darstellung der Gerichte, Hinweis bei Serienterminen.
 
 ### Verbesserungen
 - Verständlicherer Hinweis im Termin-Dialog bei Serienterminen: «Serientermine lassen sich nicht zu einer anderen Person oder in einen anderen Kalender verschieben.» (statt «Person und Kalender bleiben gleich»).
@@ -11,6 +13,10 @@ Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig 
 ### Fehlerbehebungen
 - **Essensbewertung:** Wird «Wie war das Essen?» mit ✕ geschlossen, bleibt die Leiste auf allen Geräten zu, nicht nur auf dem Gerät, auf dem geklickt wurde. Gespeichert wird das beim Gericht in der Liste «Planer Bilder». Das ✕ sitzt jetzt mittig im Kreis.
 - **Handy:** Gerichte in der Datumsspalte haben höchstens zwei Zeilen und enden danach mit «…» (vorher drei). Dadurch wird die Tageszeile durch ein langes Gericht nicht mehr höher. Den vollen Namen zeigt die Tagesansicht.
+
+### Hinweise zum Update
+- In HACS auf 2.1.1 aktualisieren und die Seite neu laden (in der HA-App ggf. Cache leeren). Keine Konfigurationsänderung nötig.
+- Mit ✕ geschlossene Essensbewertungen werden jetzt beim Gericht in «Planer Bilder» gespeichert (im selben Eintrag «Essen ★ …» wie die Bewertungen).
 
 ## 2.1.0
 

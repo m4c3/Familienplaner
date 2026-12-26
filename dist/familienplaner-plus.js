@@ -1,5 +1,5 @@
 /*
- * Familienplaner Plus 2.1.0 – basiert auf Familienplaner 1.17.0
+ * Familienplaner Plus 2.1.1 – basiert auf Familienplaner 1.17.0
  * Projekt: https://github.com/m4c3/Familienplaner
  *
  * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)
@@ -9,7 +9,7 @@
  * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
-globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
+globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
