@@ -1,5 +1,5 @@
 /*
- * Familienplaner Plus 2.1.0 – basiert auf Familienplaner 1.17.0
+ * Familienplaner Plus 2.1.1 – basiert auf Familienplaner 1.17.0
  * Projekt: https://github.com/m4c3/Familienplaner
  *
  * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)
@@ -9,7 +9,7 @@
  * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
-globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
+globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
@@ -1829,17 +1829,32 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
       return out;
     }
     async _vote(title, key, person, score) {
-      const h = this._hass, liste = this._bildListe();
+      const liste = this._bildListe();
       if (!liste || !title) return;
       const d = this._rateData(title);
       d.v[key] = { ...(d.v[key] || {}), [person]: score };
       const keys = Object.keys(d.v).sort();
       while (keys.length > 30) delete d.v[keys.shift()];
+      await this._rateSave(title, d);
+    }
+    async _rateSave(title, d) {
+      const h = this._hass, liste = this._bildListe();
       const it = this._rateItem(title);
       const description = JSON.stringify(d);
       if (it) await h.callService("todo", "update_item", { item: it.uid, description }, { entity_id: liste });
       else await h.callService("todo", "add_item", { item: `Essen ★ ${title}`, description }, { entity_id: liste });
       await this._loadTodo(liste);
+    }
+    // «✕» gilt für alle Geräte: gespeichert beim Gericht in «Planer Bilder» (d.skip), lokal nur als Sofort-Rückmeldung.
+    async _rateSkip(title, key) {
+      lsSet("fp-rate-skip", (lsGet("fp-rate-skip", "") + "," + key).split(",").slice(-20).join(","));
+      this._render();
+      if (!this._bildListe() || !title) return;
+      const d = this._rateData(title);
+      const skip = Array.isArray(d.skip) ? d.skip : [];
+      if (skip.includes(key)) return;
+      d.skip = [...skip, key].slice(-10);
+      try { await this._rateSave(title, d); } catch (e) { /* lokal bleibt ausgeblendet */ }
     }
     _face(s) { return s >= 1.5 ? "😋" : s >= 0.75 ? "😐" : "🤢"; }
     // Welches Essen darf gerade bewertet werden?
@@ -1855,8 +1870,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
         const m = this._meal(d, s);
         if (!m) continue;
         const key = `${ymd(d)}|${s}`;
-        if (skip.includes(key)) continue;
-        const votes = this._rateData(m.title).v[key] || {};
+        const data = this._rateData(m.title);
+        if (skip.split(",").includes(key) || (Array.isArray(data.skip) && data.skip.includes(key))) continue;
+        const votes = data.v[key] || {};
         const who = this._visiblePersons();
         if (who.every((p) => votes[p.name] !== undefined)) continue;
         return { m, key, slot: s, votes, who };
@@ -1869,7 +1885,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
       return `<div class="rateband">
         <div class="rbq"><span class="rbt">${r.slot === "mittag" ? "Wie war das Mittagessen?" : "Wie war das Abendessen?"}</span><b>${esc(r.m.title)}</b></div>
         <div class="rbp">${r.who.map((p) => `<span class="rbperson" style="--c:${p.farbe}">${this._kidAvatar(p, 40)}${[2, 1, 0].map((s) => `<button class="rbf ${r.votes[p.name] === s ? "on" : ""} ${r.votes[p.name] !== undefined && r.votes[p.name] !== s ? "dim" : ""}" data-act="vote" data-title="${esc(r.m.title)}" data-key="${r.key}" data-name="${esc(p.name)}" data-s="${s}" aria-label="${["schlecht", "geht so", "fein"][s]}">${["🤢", "😐", "😋"][s]}</button>`).join("")}</span>`).join("")}</div>
-        <button class="rbx" data-act="voteskip" data-key="${r.key}" aria-label="Schliessen">✕</button>
+        <button class="rbx" data-act="voteskip" data-title="${esc(r.m.title)}" data-key="${r.key}" aria-label="Schliessen">✕</button>
       </div>`;
     }
 
@@ -2107,7 +2123,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
           ${hasM ? "" : this._mealieHelp()}`;
       } else {
         const names = this._config.personen.map((p) => p.name);
-        const rated = (this._todos[this._bildListe()] || []).filter((i) => /^Essen ★ /.test(i.summary || "")).map((i) => { const t = i.summary.slice(8); const avg = this._rateAvg(t); const vals = Object.values(avg); return { t, avg, m: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 }; }).sort((a, b) => b.m - a.m);
+        const rated = (this._todos[this._bildListe()] || []).filter((i) => /^Essen ★ /.test(i.summary || "")).map((i) => { const t = i.summary.slice(8); const avg = this._rateAvg(t); const vals = Object.values(avg); return { t, avg, m: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 }; }).filter((x) => Object.keys(x.avg).length).sort((a, b) => b.m - a.m);
         body = rated.length ? `<div class="essrank">${rated.map((x, i) => `<div class="setrow"><span class="essno">${i + 1}</span><div class="settxt"><b>${esc(x.t)}</b><span>${this._cats(x.t).map((c) => this._catLabel(c)).join(" · ")}</span></div><span class="essfaces big">${names.filter((p) => x.avg[p] !== undefined).map((p) => `<span><i>${this._face(x.avg[p])}</i><small>${esc(p)}</small></span>`).join("")}</span></div>`).join("")}</div>`
           : `<p class="sethint">Noch keine Bewertungen. Nach dem Essen erscheint im Planer «Wie war's?», und alle tippen auf 😋, 😐 oder 🤢. Daraus lernt der Planer, was allen schmeckt.</p>`;
       }
@@ -3153,7 +3169,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
         case "meal": this._openMeal(parseYmd(el.dataset.day), el.dataset.slot || "abend"); break;
         case "essen": this._openEssen(); break;
         case "vote": this._vote(el.dataset.title, el.dataset.key, el.dataset.name, +el.dataset.s); break;
-        case "voteskip": lsSet("fp-rate-skip", (lsGet("fp-rate-skip", "") + "," + el.dataset.key).split(",").slice(-20).join(",")); this._render(); break;
+        case "voteskip": this._rateSkip(el.dataset.title, el.dataset.key); break;
         case "note": this._openText({ title: "Pinnwand", value: h.states[this._config.notiz]?.state || "", max: 255, multiline: true, clear: true,
           save: (v) => h.callService("input_text", "set_value", { entity_id: this._config.notiz, value: v }) }); break;
         case "shoplist": this._shopList = el.dataset.id; lsSet("fp-shop", this._shopList); this._render(); break;
@@ -4095,7 +4111,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
   .rbf.on { background:#ffe28a; transform:scale(1.15); }
   .rbf.dim { opacity:.35; }
   .rbf:active { transform:scale(.9); }
-  .rbx { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%; background:var(--soft); color:var(--ink2); font-weight:800; }
+  .rbx { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%; background:var(--soft); color:var(--ink2); font-weight:800; display:grid; place-items:center; padding:0; line-height:1; text-align:center; }
   .mealrec { display:flex; gap:8px; margin:8px 0 2px; }
   .mchip.new button { background:#fff1bf; }
   .dark .mchip.new button { background:#4a3c12; }
@@ -4425,10 +4441,10 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
     /* Datumsspalte: leeres «Essen planen» nur als Symbol */
     .dcell .meal.empty span { display:none; }
     /* Datumsspalte (rund 76 px breit): Symbol über dem Gericht und Silbentrennung statt Umbruch mitten
-       im Wort («Pizz|a»). Sehr lange Wörter werden nach drei Zeilen abgeschnitten. */
+       im Wort («Pizz|a»). Höchstens zwei Zeilen, danach «…», damit die Tageszeile nicht wächst. */
     .wrow .dcell { padding:8px 4px 8px 8px; }
     .dcell .meal { flex-direction:column; gap:1px; padding:2px 4px; margin-left:-4px; font-size:12px; }
-    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:3; }
+    .dcell .meal span { overflow-wrap:normal; word-break:normal; -webkit-line-clamp:2; }
     /* Termine der Woche: weniger Innenabstand und etwas kleinere Schrift, damit ganze Silben passen
        («Schwimm-kurs» statt «Schwim|mkurs»). */
     .wrow .ev { padding:6px 5px 6px 7px; font-size:12.5px; }
@@ -4726,7 +4742,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
       delOne: "Nur diesen", delFuture: "Diesen und alle folgenden",
       scope: "Ändern für", scopeOne: "nur diesen Termin", scopeFuture: "diesen und alle folgenden",
       readOnly: "Dieser Kalender kann hier nicht bearbeitet werden.", noTargets: "Kein beschreibbarer Kalender gefunden.",
-      series: "Serientermin: Person und Kalender bleiben gleich.",
+      series: "Serientermine lassen sich nicht zu einer anderen Person oder in einen anderen Kalender verschieben.",
       move: "Der Termin wird in den anderen Kalender verschoben (neu angelegt, alter gelöscht). Teilnehmer und Einladungen gehen dabei verloren.",
       errTitle: "Bitte einen Titel eingeben.", errDate: "Bitte ein gültiges Datum wählen.", errTime: "Bitte gültige Uhrzeiten wählen.",
       errEnd: "Das Ende muss nach dem Beginn liegen.", errSave: "Nicht gespeichert", errDel: "Nicht gelöscht",
@@ -4748,7 +4764,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.0","base":"1.17.0"};
       delOne: "Only this one", delFuture: "This and all following",
       scope: "Change", scopeOne: "only this event", scopeFuture: "this and all following",
       readOnly: "This calendar can't be edited here.", noTargets: "No writable calendar found.",
-      series: "Recurring event: person and calendar stay the same.",
+      series: "Recurring events can't be moved to another person or calendar.",
       move: "The event will be moved to the other calendar (created there, deleted here). Attendees and invitations will be lost.",
       errTitle: "Please enter a title.", errDate: "Please choose a valid date.", errTime: "Please choose valid times.",
       errEnd: "The end must be after the start.", errSave: "Not saved", errDel: "Not deleted",

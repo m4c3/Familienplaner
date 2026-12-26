@@ -98,3 +98,39 @@ test("Aufgaben: kein «Ämtli» mehr in der Oberfläche der Basis", () => {
   for (const l of lines) assert.match(l, /^\s*\/\/|\(\?:Ämtli\|Aufgaben\)/, `«Ämtli» in: ${l.trim().slice(0, 80)}`);
   assert.match(readFileSync(BASE, "utf8"), /<h3>Aufgaben<\/h3>/);
 });
+
+test("Essensbewertung: «✕» gilt für alle Geräte und das Kreuz ist mittig", async () => {
+  const { ctx, registry } = loadCard(BASE);
+  const proto = registry.get("familienplaner-card").prototype;
+  // feste Uhrzeit 20:00, damit das Abendessen bewertet werden darf
+  ctx.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(2026, 10, 22, 20, 0); } };
+  const LISTE = "todo.planer_bilder", calls = [];
+  const make = (description) => Object.assign(Object.create(proto), {
+    _todos: { [LISTE]: description === undefined ? [] : [{ uid: "u1", summary: "Essen ★ Rouladen", description }] },
+    _bildListe: () => LISTE, _slots: () => ["abend"], _meal: () => ({ title: "Rouladen" }), _visiblePersons: () => [{ name: "Anna" }],
+    _render() {}, async _loadTodo() {},
+    _hass: { callService: async (...a) => { calls.push(a); } },
+  });
+  const due = make(JSON.stringify({ v: {} }))._rateDue();
+  assert.ok(due, "Bewertung sollte fällig sein");
+  // auf einem anderen Gerät weggeklickt: nur beim Gericht gespeichert, nicht in diesem localStorage
+  assert.equal(make(JSON.stringify({ v: {}, skip: [due.key] }))._rateDue(), null);
+  // Wegklicken speichert beim Gericht
+  await make(JSON.stringify({ v: { x: { Anna: 2 } } }))._rateSkip("Rouladen", due.key);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1], "update_item");
+  const d = JSON.parse(calls[0][2].description);
+  assert.deepEqual(d.skip, [due.key]);
+  assert.deepEqual(d.v, { x: { Anna: 2 } }, "Bewertungen bleiben erhalten");
+  // noch kein Eintrag beim Gericht: wird angelegt
+  calls.length = 0;
+  ctx.localStorage.removeItem("fp-rate-skip");
+  await make(undefined)._rateSkip("Rouladen", due.key);
+  assert.equal(calls[0][1], "add_item");
+  assert.equal(calls[0][2].item, "Essen ★ Rouladen");
+  const base = readFileSync(BASE, "utf8");
+  assert.match(base, /\.rbx \{[^}]*place-items:center[^}]*padding:0/);
+  assert.match(base, /data-act="voteskip" data-title=/);
+  // nur weggeklickte Gerichte ohne Bewertung erscheinen nicht in der Rangliste
+  assert.match(base, /\.filter\(\(x\) => Object\.keys\(x\.avg\)\.length\)/);
+});
