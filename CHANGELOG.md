@@ -3,6 +3,18 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
+## Unveröffentlicht
+
+### Verbesserungen
+- **Alle Optionen im Einstellungsdialog:** Was bisher nur im YAML ging, lässt sich jetzt unter ⚙️ «Einstellungen» ändern. Neue Reiter «Karte» (Sprache, dunkles Design, kompakte Ansicht, Kinderansicht, «+ Person», Knopf zu einem anderen Dashboard), «Kalender & Listen» (Familie, Geburtstage, Essensplan, Countdowns, Einkaufslisten, Wetter, Aussentemperatur, Abfall, Pinnwand, Bilderliste) und «Ferien» (Schulferien, Feiertage, eigene Feiertage). Die Werte liegen in der Liste «Planer Bilder», gelten für alle Geräte und gehen dem YAML vor; jede Option lässt sich auf das YAML zurücksetzen. `bilderliste` gilt im Dialog nur pro Gerät.
+- **Personen vollständig bearbeiten:** Name, Kalender, Aufgabenliste, Sterne-Zähler und Speicherort des Fotos unter Einstellungen → Familie → «Bearbeiten». Personen aus dem YAML lassen sich entfernen und wieder zurückholen.
+- Änderungen an den Einstellungen kommen auf anderen Geräten nach spätestens fünf Minuten an, ohne neu zu laden.
+
+### Fehlerbehebungen
+- Beim Umbenennen einer Person bleiben Farbe, Aufgaben, Belohnung und Geburtstag erhalten (bisher nur das Foto).
+- Eingaben in den Einstellungen gehen nicht mehr verloren, wenn sich der Planer währenddessen neu zeichnet.
+- Wird die Karten-Konfiguration im laufenden Betrieb geändert, bleiben am Tablet hinzugefügte Personen sichtbar.
+
 ## 2.2.0
 
 Zurückblättern in die Vergangenheit, Kinderansicht abschaltbar, Familien-Symbol in allen Ansichten und eine aufgeräumte Kinderansicht am Handy.

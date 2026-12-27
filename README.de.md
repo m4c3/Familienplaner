@@ -13,6 +13,7 @@
 > - **Nur, was der Kalender erlaubt:** Bearbeiten erscheint nur, wenn der Kalender es in Home Assistant unterstützt (Attribut `supported_features`: 1 = anlegen, 2 = löschen, 4 = ändern, 7 = alles). Schreibgeschützte Kalender zeigen einen Hinweis. Bei Serienterminen wählt man beim Ändern und Löschen «nur diesen» oder «diesen und alle folgenden». Ob der Kalender «alle folgenden» umsetzt, hängt von der Integration ab; lehnt sie ab, sagt die Karte das verständlich und zeigt die Meldung der Integration.
 > - **Blättern mit Pfeilen** ‹ › neben «Heute», auch in die Vergangenheit (Tag, Woche, Monat). Wischen funktioniert jetzt zuverlässig auch am Touchscreen.
 > - **Kinderansicht abschaltbar:** `kinderansicht: false` blendet Sterne, Sternenweg und Belohnungen aus (Kachel, Kinderansicht, Einstellungen). Die Aufgaben bleiben.
+> - **Alle Optionen im Einstellungsdialog:** Unter ⚙️ «Einstellungen» lassen sich alle Optionen der Karte auch ohne YAML ändern (Reiter «Karte», «Kalender & Listen», «Ferien»; Name, Kalender, Aufgaben, Sterne und Foto-Speicherort je Person unter «Familie»). Gespeichert wird in der Liste «Planer Bilder», für alle Geräte.
 > - **Handys:** Das Dashboard passt in die Breite (z. B. Pixel 9). Die Knöpfe oben zeigen auf schmalen Bildschirmen nur ihr Symbol.
 > - **Kompakte Ansicht** (optional): `kompakt: true` in der Karten-Konfiguration. Termine stehen einzeilig («15:00 Kino»), der Abfall-Hinweis erscheint als kleines Schild unter dem Datum, die Kopfzeile wird flacher. So passen deutlich mehr Tage auf den Bildschirm.
 >
@@ -168,7 +169,8 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 |---|---|
 | Einstellungen öffnen | Knopf ⚙️ «Einstellungen» oben rechts |
 | Familienmitglied hinzufügen, ändern, ausblenden oder löschen | Einstellungen → Familie (oder «+ Person» oben links in der Wochenansicht) |
-| Kalender einer Person ändern | Einstellungen → Familie → «Kalender» |
+| Name, Kalender, Aufgabenliste oder Sterne einer Person ändern | Einstellungen → Familie → «Bearbeiten» |
+| Übrige Optionen der Karte ändern | Einstellungen → Karte / Kalender & Listen / Ferien |
 | Person aus- oder einblenden | Foto antippen |
 | Foto, Ausschnitt und Farbe ändern | lange auf das Foto drücken (Foto verschieben und vergrössern) |
 | Termin ansehen, bearbeiten oder löschen | Termin antippen → «Bearbeiten» oder «Löschen» |
@@ -192,6 +194,8 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 
 ## Einstellungen der Karte
 
+Alle Optionen lassen sich im YAML oder unter ⚙️ «Einstellungen» setzen. Was im Dialog geändert wurde, geht dem YAML vor und gilt für alle Geräte (gespeichert in der Liste «Planer Bilder»); «Wie in der Konfiguration» stellt den Wert aus dem YAML wieder her. Die YAML-Datei selbst wird nicht verändert. Ausnahme: `bilderliste` gilt im Dialog nur für das jeweilige Gerät, weil in dieser Liste die Einstellungen liegen. Die Reihenfolge der Personen kommt aus dem YAML.
+
 | Option | Bedeutung |
 |---|---|
 | `personen` | Liste mit `name`, `farbe`, `foto` (input_text), `kalender` (Namen oder Entity-IDs; ein Teil des Namens genügt), `aufgaben` (Listenname; der frühere Schlüssel `aemtli` funktioniert weiter), `sterne` (Counter, optional) |
@@ -206,6 +210,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 | `feiertage` | Auswahl der Feiertage (siehe Beispiel-Dashboard); `[]` blendet alle aus |
 | `eigene_feiertage` | zusätzliche Tage `{datum, name}` |
 | `kinderansicht` | `false` schaltet Sterne, Sternenweg und Belohnungen ab: keine Kachel «Sterne & Ziele», keine Kinderansicht, kein Reiter «Kinder & Sterne» in den Einstellungen (Standard: an, sobald eine Person `sterne:` hat). Aufgaben bleiben |
+| `kompakt` | `true` = kompakte Ansicht mit einzeiligen Terminen (Standard: `false`) |
 | `personen_hinzufuegen` | `false` blendet den Knopf «+ Person» aus (Standard: sichtbar). Am Tablet hinzugefügte Personen werden in der Liste «Planer Bilder» gespeichert |
 | `dunkel` | `auto` (wie Home Assistant, Standard), `sonne` (dunkel zwischen Sonnenuntergang und -aufgang), `hell` oder `dunkel`. Pro Gerät änderbar unter Einstellungen → Anzeige |
 | `mahlzeiten` | `abend` (nur Abendessen, Standard), `wochenende` (am Wochenende auch Mittag) oder `immer` (Mittag und Abend). Auch unter Einstellungen → Essen änderbar |

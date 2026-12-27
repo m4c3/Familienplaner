@@ -7,7 +7,8 @@
   const TAG = "familienplaner-card";
 
   // Methoden der Basis, auf die sich die Erweiterungen verlassen
-  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo"];
+  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo",
+    "_cardOverrides", "_extraSettingsTabs", "_settingsClick", "_settingsChange", "_applyConfig", "_syncPersons", "_loadTodos", "_bildListe", "_bringLists", "_findByName", "_entityOptions", "_entityChecks", "_renderKid"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
