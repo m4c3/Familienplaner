@@ -324,19 +324,27 @@ for (const kompakt of [false, true]) {
 // ---------- Blättern: Pfeile und Wischen ----------
 const range = () => page.locator(".range").innerText();
 
-test("Pfeile: weiter und zurück, «zurück» bei heute ausgegraut", async () => {
+test("Pfeile: weiter und zurück, auch in die Vergangenheit", async () => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.evaluate(() => localStorage.setItem("fp-view", "woche"));
   await page.goto(PAGE);
   await chip("Yoga").waitFor();
   const r0 = await range();
-  assert.equal(await page.locator('[data-act="prev"]').isDisabled(), true);
+  const changed = (r) => page.waitForFunction((x) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== x, r);
+  const back = (r) => page.waitForFunction((x) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === x, r);
   await page.locator('[data-act="next"]').click();
-  await page.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText !== r, r0);
-  assert.equal(await page.locator('[data-act="prev"]').isDisabled(), false);
+  await changed(r0);
   await shot("18-pfeile");
   await page.locator('[data-act="prev"]').click();
-  await page.waitForFunction((r) => document.querySelector("familienplaner-card").shadowRoot.querySelector(".range").innerText === r, r0);
+  await back(r0);
+  // von heute aus zurück in die letzte Woche und wieder vor
+  assert.equal(await page.locator('[data-act="prev"]').isDisabled(), false);
+  await page.locator('[data-act="prev"]').click();
+  await changed(r0);
+  const past = await range();
+  assert.notEqual(past, r0);
+  await page.locator('[data-act="next"]').click();
+  await back(r0);
 });
 
 test("Wischen am Touchscreen blättert, und das nächste Tippen funktioniert", async () => {
@@ -607,6 +615,31 @@ test("Volle Woche auf dem Handy: Text bleibt in den Terminen, Tagesansicht nur �
   }
   await page.evaluate(() => localStorage.removeItem("fp-view"));
   assert.deepEqual(bad, []);
+});
+
+test("Handy: Kinderansicht mit ✕ oben neben dem Namen, Figur am Start nicht abgeschnitten", async () => {
+  const DEMO = new URL("../harness/demo.html", import.meta.url).href;
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date(2026, 10, 22, 14, 23));
+  await p.goto(DEMO + "?sprache=de&dunkel=hell");
+  await p.locator('[data-act="fpp-new"]').waitFor();
+  await p.locator('[data-act="kidview"][data-name="Bingo"]').first().click();
+  await p.waitForTimeout(800);
+  const r = await p.evaluate(() => {
+    const k = document.querySelector("familienplaner-card").shadowRoot.querySelector("#kid");
+    const box = (sel) => k.querySelector(sel).getBoundingClientRect();
+    const name = box(".khead .kname"), close = box(".khead .kbtn.close"), count = box(".khead .wcount");
+    // Figur auf 0 Sterne setzen wie ein Kind ohne Sterne: links am Weg
+    const me = k.querySelector(".wboard .wme"); me.style.left = me.style.left.replace(/max\([^,]+,/, "max(0%,");
+    const board = box(".wboard"), m = me.getBoundingClientRect();
+    return { nameMid: name.top + name.height / 2, closeMid: close.top + close.height / 2, countTop: count.top, nameBottom: name.bottom, meLeft: m.left - board.left, closeRight: close.right };
+  });
+  assert.ok(Math.abs(r.nameMid - r.closeMid) < 12, `✕ nicht neben dem Namen: ${JSON.stringify(r)}`);
+  assert.ok(r.countTop >= r.nameBottom - 2, "Sternezahl gehört in die zweite Zeile");
+  assert.ok(r.closeRight <= 412, "✕ ragt über den Rand");
+  assert.ok(r.meLeft >= 0, `Figur am Start abgeschnitten: ${r.meLeft}`);
+  await ctx.close();
 });
 
 test("Essensbewertung: Kreuz zum Schliessen sitzt mittig im Kreis", async () => {

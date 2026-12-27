@@ -11,7 +11,8 @@
 > - **Termine im Planer anlegen:** Knopf «Termin» in der Kopfzeile. Titel, für wen (Familie oder Person), Kalender (falls die Person mehrere beschreibbare hat), ganztägig oder mit Uhrzeit, Ort und Notiz. Der Termin landet direkt im echten Kalender, z. B. in Google, Local Calendar oder CalDAV. Schneller: freie Stelle in der Spalte einer Person antippen, dann sind Person und Tag (in der Tagesansicht auch die Uhrzeit) schon gewählt; die Datumszelle in der Wochenansicht legt einen Familientermin an diesem Tag an.
 > - **Termine bearbeiten und löschen:** Termin antippen → «Bearbeiten» oder «Löschen» (mit Rückfrage). Ein Wechsel zu einer anderen Person verschiebt den Termin in deren Kalender (neu anlegen + alt löschen, mit Hinweis).
 > - **Nur, was der Kalender erlaubt:** Bearbeiten erscheint nur, wenn der Kalender es in Home Assistant unterstützt (Attribut `supported_features`: 1 = anlegen, 2 = löschen, 4 = ändern, 7 = alles). Schreibgeschützte Kalender zeigen einen Hinweis. Bei Serienterminen wählt man beim Ändern und Löschen «nur diesen» oder «diesen und alle folgenden». Ob der Kalender «alle folgenden» umsetzt, hängt von der Integration ab; lehnt sie ab, sagt die Karte das verständlich und zeigt die Meldung der Integration.
-> - **Blättern mit Pfeilen** ‹ › neben «Heute». Wischen funktioniert jetzt zuverlässig auch am Touchscreen.
+> - **Blättern mit Pfeilen** ‹ › neben «Heute», auch in die Vergangenheit (Tag, Woche, Monat). Wischen funktioniert jetzt zuverlässig auch am Touchscreen.
+> - **Kinderansicht abschaltbar:** `kinderansicht: false` blendet Sterne, Sternenweg und Belohnungen aus (Kachel, Kinderansicht, Einstellungen). Die Aufgaben bleiben.
 > - **Handys:** Das Dashboard passt in die Breite (z. B. Pixel 9). Die Knöpfe oben zeigen auf schmalen Bildschirmen nur ihr Symbol.
 > - **Kompakte Ansicht** (optional): `kompakt: true` in der Karten-Konfiguration. Termine stehen einzeilig («15:00 Kino»), der Abfall-Hinweis erscheint als kleines Schild unter dem Datum, die Kopfzeile wird flacher. So passen deutlich mehr Tage auf den Bildschirm.
 >
@@ -25,11 +26,12 @@
 > 2. HACS → ⋮ → «Benutzerdefinierte Repositories» → `https://github.com/m4c3/Familienplaner`, Typ «Dashboard».
 > 3. «Familienplaner Plus» installieren und den Browser bzw. die App neu laden.
 >
-> Der Karten-Typ bleibt `custom:familienplaner-card`. Neue Option:
+> Der Karten-Typ bleibt `custom:familienplaner-card`. Neue Optionen:
 >
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, Standard: false
+> kinderansicht: false   # optional, Standard: an (sobald eine Person «sterne:» hat)
 > ```
 >
 > Änderungen: [CHANGELOG.md](CHANGELOG.md) · Lizenz wie das Original: PolyForm Noncommercial 1.0.0, nur nicht-kommerzielle Nutzung.
@@ -203,6 +205,7 @@ Die Automation im Paket holt alle 15 Minuten neue Termine. Die Privatadresse ist
 | `schulferien_kalender` | Kalender mit ganztägigen Ferienterminen, z. B. ein iCal der Schule |
 | `feiertage` | Auswahl der Feiertage (siehe Beispiel-Dashboard); `[]` blendet alle aus |
 | `eigene_feiertage` | zusätzliche Tage `{datum, name}` |
+| `kinderansicht` | `false` schaltet Sterne, Sternenweg und Belohnungen ab: keine Kachel «Sterne & Ziele», keine Kinderansicht, kein Reiter «Kinder & Sterne» in den Einstellungen (Standard: an, sobald eine Person `sterne:` hat). Aufgaben bleiben |
 | `personen_hinzufuegen` | `false` blendet den Knopf «+ Person» aus (Standard: sichtbar). Am Tablet hinzugefügte Personen werden in der Liste «Planer Bilder» gespeichert |
 | `dunkel` | `auto` (wie Home Assistant, Standard), `sonne` (dunkel zwischen Sonnenuntergang und -aufgang), `hell` oder `dunkel`. Pro Gerät änderbar unter Einstellungen → Anzeige |
 | `mahlzeiten` | `abend` (nur Abendessen, Standard), `wochenende` (am Wochenende auch Mittag) oder `immer` (Mittag und Abend). Auch unter Einstellungen → Essen änderbar |
