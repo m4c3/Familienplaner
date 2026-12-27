@@ -31,10 +31,11 @@ test("Karte: umschalten wirkt sofort, wird gespeichert und lässt sich zurückse
   await shot(p, "karte");
   await box(p, "kompakt").getByText("An", { exact: true }).click();
   assert.deepEqual(await saved(p), { kompakt: true });
-  assert.ok(await p.locator("familienplaner-card[kompakt]").count());
+  // Gezeichnet wird erst im nächsten Frame: auf den Zustand warten
+  await p.locator("familienplaner-card[kompakt]").waitFor();
   await box(p, "kompakt").locator('[data-k="fpo-reset"]').click();
   assert.deepEqual(await saved(p), {});
-  assert.equal(await p.locator("familienplaner-card[kompakt]").count(), 0);
+  await p.locator("familienplaner-card:not([kompakt])").waitFor();
   // Wert wie im YAML: nichts speichern
   await box(p, "kompakt").getByText("An", { exact: true }).click();
   await box(p, "kompakt").getByText("Aus", { exact: true }).click();
@@ -53,7 +54,7 @@ test("Karte: Dashboard-Knopf prüft den Pfad, Sprache wechselt sofort", () => ru
   assert.equal(await saved(p), null);
   await link.fill("/dashboard-test"); await link.press("Tab");
   assert.deepEqual(await saved(p), { zuhause_link: "/dashboard-test" });
-  assert.equal(await p.locator('[data-act="zuhause"]').count(), 1);
+  await p.locator('[data-act="zuhause"]').waitFor({ state: "attached" });
   await box(p, "sprache").getByText("English").click();
   await saved(p);
   await p.locator(".setnav", { hasText: "Calendars & lists" }).waitFor();
