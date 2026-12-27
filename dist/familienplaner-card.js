@@ -54,7 +54,8 @@
     weihnachten: (y) => [new Date(y, 11, 25), "Weihnachten"],
     stephanstag: (y) => [new Date(y, 11, 26), "Stephanstag"],
   };
-  let FEIERTAGE = ["neujahr", "berchtoldstag", "karfreitag", "ostermontag", "auffahrt", "pfingstmontag", "bundesfeier", "weihnachten", "stephanstag"];
+  const FEIERTAGE_STD = ["neujahr", "berchtoldstag", "karfreitag", "ostermontag", "auffahrt", "pfingstmontag", "bundesfeier", "weihnachten", "stephanstag"];
+  let FEIERTAGE = FEIERTAGE_STD;
   let EIGENE_FEIERTAGE = [];   // z. B. [{datum: "2026-07-03", name: "Dorffest"}]
   let holidayCache = {};
   const holidays = (y) => {
@@ -200,7 +201,7 @@
     // Countdowns
     "Countdown hinzufügen": "Add countdown", "Neuer Countdown": "New countdown", "z. B. Ferien in Italien": "e.g. holiday in Italy", "Jetzt! 🎉": "Now! 🎉", "Heute! 🎉": "Today! 🎉",
     // Personen und Fotos
-    "Familienmitglied hinzufügen": "Add family member", "Name & Kalender": "Name & calendar", "Kalender dieser Person": "This person's calendars",
+    "Familienmitglied hinzufügen": "Add family member", "Bearbeiten": "Edit", "Kalender dieser Person": "This person's calendars",
     "Bitte einen Namen eingeben.": "Please enter a name.", "Der Name darf höchstens 30 Zeichen haben.": "The name can have at most 30 characters.",
     "Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.": "Photo and colour can be changed later as usual: long press the photo.",
     "Foto wählen": "Choose photo", "Foto entfernen": "Remove photo", "Eigenes Foto …": "Own photo …", "Foto bereit, jetzt speichern.": "Photo ready, now save.",
@@ -260,7 +261,9 @@
     // Einstellungen
     "Einstellungen": "Settings", "⚙️ Einstellungen": "⚙️ Settings", "Einstellungen öffnen": "Open settings", "Kinder & Sterne": "Kids & stars", "Anzeige": "Display",
     "Foto & Farbe": "Photo & colour", "Kalender": "Calendars", "Ausblenden": "Hide", "Einblenden": "Show", "Kein Kalender": "No calendar", "＋ Familienmitglied hinzufügen": "＋ Add family member",
-    "Ausblenden gilt nur für dieses Gerät. Fest eingerichtete Personen (aus der Konfiguration) lassen sich nicht löschen, ihre Kalender aber hier ändern.": "Hiding only applies to this device. People set up in the configuration can't be deleted here, but you can change their calendars.",
+    "Ausblenden gilt nur für dieses Gerät. Entfernen gilt für alle Geräte; Personen aus der Konfiguration lassen sich hier zurückholen.": "Hiding only applies to this device. Removing applies to all devices; people from the configuration can be brought back here.",
+    "Entfernt": "Removed", "Liste für Aufgaben (leer = keine)": "List for tasks (empty = none)", "Zähler für Sterne": "Counter for stars", "Keine Sterne": "No stars",
+    "Speicherort für das Foto": "Where to store the photo", "Liste «Planer Bilder»": "List “Planer Bilder”",
     "Aufgaben & Ziele": "Tasks & goals", "Sterne auf 0": "Stars to 0", "Für alle Kinder": "For all children", "Ändern": "Change", "Zurücksetzen": "Reset",
     "✓ Sterne erst nach Bestätigung durch Eltern": "✓ Stars only after a parent confirms", "Sterne zählen sofort": "Stars count right away", "🔒 Eltern-Code aktiv": "🔒 Parent code on", "kein Eltern-Code": "no parent code",
     "🔔 Ton an": "🔔 Sound on", "🔕 Ton aus": "🔕 Sound off", "♥ Lieblingsessen": "♥ Favourite meals", "Lieblingsessen": "Favourite",
@@ -346,7 +349,7 @@
     [/^aktuell (\d+) Sterne?$/, "currently $1 stars"], [/^(\w{2,3}) (\d+)\.(\d+)\.( .*)?$/, (m, w, d, mo, x) => `${w} ${+d} ${EN_ARRAYS.MOS[mo - 1]}${x || ""}`],
     [/^Noch eine Liste anlegen:$/, "Create one more list:"], [/^Noch (\d+) Listen anlegen:$/, "Create $1 more lists:"], [/^✓ Eltern bestätigen \((\d+)\)$/, "✓ Parent check ($1)"],
     [/^Ausschnitt für (.+)$/, "Crop for $1"], [/^(\d+) \/ (\d+) ★ → (.*)$/, "$1 / $2 ★ → $3"],
-        [/^Kalender von (.+)$/, "Calendars of $1"], [/^Kalender von (.+) wieder wie in der Konfiguration\?$/, "Reset $1's calendars to the configuration?"],
+        [/^(.+) wieder wie in der Konfiguration\?$/, "Reset $1 to the configuration?"], [/^(.+) \(nicht gefunden\)$/, "$1 (not found)"], [/^«(.+)» gibt es schon\.$/, "“$1” already exists."],
     [/^Wie Karte \((.+)\)$/, "Like the card ($1)"], [/^Diese Einstellungen gelten nur für dieses Gerät\. Familienplaner (.+)\.$/, "These settings only apply to this device. Family planner $1."],
     [/^(\d+) ★ · (\d+) Tagesaufgaben · (\d+) grosse Ziele$/, "$1 ★ · $2 daily tasks · $3 big goals"], [/^📅 (.+)$/, "📅 $1"], [/^(.+) entfernen$/, "Remove $1"],
     [/^(.+) · ohne Bilder$/, (m, a) => `${trEN(a)} · without pictures`], [/^(.+) · ausgeblendet$/, (m, a) => `${trEN(a)} · hidden`],
@@ -449,6 +452,9 @@
     }
 
     static getStubConfig() { return {}; }
+    // Für die Einstellungen: alle bekannten Feiertage als [Schlüssel, Name] und die Vorauswahl
+    static get feiertage() { const e = easter(2026); return Object.entries(FEIERTAG_DEF).map(([k, f]) => [k, f(2026, e)[1]]); }
+    static get feiertageStandard() { return FEIERTAGE_STD.slice(); }
     // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
     // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
     static dayLanes(items) {
@@ -496,22 +502,39 @@
         dunkel: "auto",
         sprache: "auto",
       };
-      this._config = { ...def, ...config };
+      this._cfgBase = { ...def, ...config };
+      this._applyConfig();
+      if (this._hass) this._syncPersons();   // Konfiguration im laufenden Betrieb geändert
+      this._render();
+    }
+
+    // Haken für Erweiterungen: Optionen, die im Einstellungsdialog geändert wurden (überschreiben das YAML)
+    _cardOverrides() { return {}; }
+    // Haken für Erweiterungen: weitere Reiter im Einstellungsdialog ([{ id, icon, name, body }], body liefert HTML)
+    _extraSettingsTabs() { return []; }
+
+    // Wirksame Konfiguration = Standard + YAML + Einstellungsdialog
+    _applyConfig() {
+      // «bilderliste» gilt pro Gerät: In dieser Liste liegen die übrigen Einstellungen, sie kann sich nicht selbst enthalten
+      const liste = lsGet("fp-bilderliste", "");
+      this._config = { ...this._cfgBase, ...(liste ? { bilderliste: liste } : {}) };
+      const ov = this._cardOverrides();
+      this._ovSig = JSON.stringify(ov);
+      this._config = { ...this._config, ...ov };
       this._applyLang();
       FERIEN = (this._config.schulferien || []).filter((f) => f && f.von && f.bis).map((f) => [String(f.von), String(f.bis), f.name || "Ferien"]);
-      if (Array.isArray(this._config.feiertage)) FEIERTAGE = this._config.feiertage.map((k) => String(k).toLowerCase());
+      FEIERTAGE = Array.isArray(this._config.feiertage) ? this._config.feiertage.map((k) => String(k).toLowerCase()) : FEIERTAGE_STD;
       EIGENE_FEIERTAGE = this._config.eigene_feiertage || [];
       holidayCache = {};
       // Kopien, damit Farben am Tablet geändert werden können (Original bleibt als Standard)
       this._config.personen = (this._config.personen || []).map((p) => ({ ...p, farbeStandard: p.farbe }));
       this._basePersonen = this._config.personen.slice();
       this._extraSig = "";
-      this._render();
     }
 
     connectedCallback() {
       this._tick = setInterval(() => this._clock(), 15000);
-      this._poll = setInterval(() => { this._refreshCalendars(true); this._pollN = (this._pollN || 0) + 1; if (this._pollN % 6 === 0) this._loadExtras(); }, 5 * 60000);
+      this._poll = setInterval(() => { this._refreshCalendars(true); { const bl = this._hass && this._bildListe(); if (bl) this._loadTodo(bl); } this._pollN = (this._pollN || 0) + 1; if (this._pollN % 6 === 0) this._loadExtras(); }, 5 * 60000);
       this._mq = window.matchMedia("(orientation: landscape)");
       this._mqH = () => this._render();
       this._rsH = () => this._render();
@@ -803,7 +826,16 @@
       ids.forEach((id) => this._loadTodo(id));
     }
 
+    // Nach geänderter Konfiguration: Listen laden, die bisher nicht gebraucht wurden
+    _loadNewTodos() {
+      if (!this._hass) return;
+      const c = this._config;
+      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aufgabenId(p)), this._findByName("todo", c.countdowns)].filter(Boolean);
+      [...new Set(ids)].filter((id) => !this._todoSeen?.has(id)).forEach((id) => this._loadTodo(id));
+    }
+
     async _loadTodo(id) {
+      (this._todoSeen ||= new Set()).add(id);
       try {
         const r = await this._hass.callWS({ type: "todo/item/list", entity_id: id });
         this._todos[id] = r.items || [];
@@ -815,11 +847,18 @@
 
     _subscribeWeather() {
       if (!this._hass || this._unsubWx || !this._config?.wetter || !this._hass.states[this._config.wetter]) return;
+      const id = this._wxId = this._config.wetter;
       try {
-        this._unsubWx = this._hass.connection.subscribeMessage((m) => { this._forecast = m.forecast || []; this._render(); },
-          { type: "weather/subscribe_forecast", entity_id: this._config.wetter, forecast_type: "daily" });
-        this._unsubWx.catch?.(() => { this._unsubWx = null; });
+        const sub = this._unsubWx = this._hass.connection.subscribeMessage((m) => { if (this._wxId !== id) return; this._forecast = m.forecast || []; this._render(); },
+          { type: "weather/subscribe_forecast", entity_id: id, forecast_type: "daily" });
+        sub.catch?.(() => { if (this._unsubWx === sub) this._unsubWx = null; });
       } catch (e) { this._unsubWx = null; }
+    }
+    // Andere Wetter-Entität gewählt: altes Abo beenden, neues beginnen
+    _resubscribeWeather() {
+      if (this._unsubWx) { this._unsubWx.then((u) => u && u()).catch(() => {}); this._unsubWx = null; }
+      this._wxId = null; this._forecast = [];
+      this._subscribeWeather();
     }
 
     // ---------- Abfragen ----------
@@ -880,12 +919,14 @@
         let d = {};
         try { d = JSON.parse(i.description || "{}") || {}; } catch (e) { d = {}; }
         const farbe = /^#[0-9a-f]{6}$/i.test(d.farbe || "") ? d.farbe : "#1971c2";
-        out.push({ name: m[1].trim(), farbe, farbeStandard: farbe, kalender: Array.isArray(d.kalender) ? d.kalender : [], bilder: d.bilder !== false, extra: true, uid: i.uid });
+        out.push({ name: m[1].trim(), farbe, farbeStandard: farbe, kalender: Array.isArray(d.kalender) ? d.kalender : [], bilder: d.bilder !== false, ...this._personFelder(d), extra: true, uid: i.uid, daten: d });
       });
       const base = new Set((this._basePersonen || []).map((p) => p.name.toLowerCase()));
       return out.filter((p) => !base.has(p.name.toLowerCase()));
     }
-    // Änderungen an den fest eingerichteten Personen (Kalender, Bilder)
+    // Optionen einer Person aus dem Einstellungsdialog; "" = bewusst keine
+    _personFelder(d) { return Object.fromEntries(["aufgaben", "sterne", "foto"].filter((k) => typeof d[k] === "string").map((k) => [k, d[k]])); }
+    // Änderungen an den fest eingerichteten Personen (Name, Kalender, Aufgaben, Sterne, Foto, entfernt)
     _baseOverrides() {
       const base = new Map((this._basePersonen || []).map((p) => [p.name.toLowerCase(), p]));
       const out = {};
@@ -894,22 +935,30 @@
         if (!m || !base.has(m[1].trim().toLowerCase())) return;
         let d = {};
         try { d = JSON.parse(i.description || "{}") || {}; } catch (e) { d = {}; }
-        out[base.get(m[1].trim().toLowerCase()).name] = { kalender: Array.isArray(d.kalender) ? d.kalender : null, bilder: d.bilder, uid: i.uid };
+        out[base.get(m[1].trim().toLowerCase()).name] = { kalender: Array.isArray(d.kalender) ? d.kalender : null, bilder: d.bilder, name: typeof d.name === "string" ? d.name.trim() : "", entfernt: d.entfernt === true, felder: this._personFelder(d), uid: i.uid, daten: d };
       });
       return out;
     }
     _syncPersons() {
+      if (JSON.stringify(this._cardOverrides()) !== this._ovSig) {
+        const wetter = this._config.wetter;
+        this._applyConfig();
+        if (this._config.wetter !== wetter) this._resubscribeWeather();
+        this._render();
+      }
       const ex = this._extraPersons();
       const ov = this._baseOverrides();
-      const sig = JSON.stringify([ex.map((p) => [p.name, p.farbe, p.kalender, p.bilder]), ov]);
+      const sig = JSON.stringify([ex, ov]);
       if (sig === this._extraSig) return;
       this._extraSig = sig;
       const base = (this._basePersonen || []).map((p) => {
         const o = ov[p.name];
         if (!o) return p;
-        return { ...p, kalender: o.kalender || p.kalender, bilder: o.bilder === undefined ? p.bilder : o.bilder !== false, override: o.uid };
+        return { ...p, name: o.name || p.name, yamlName: p.name, kalender: o.kalender || p.kalender, bilder: o.bilder === undefined ? p.bilder : o.bilder !== false, ...o.felder, override: o.uid, daten: o.daten, entfernt: o.entfernt };
       });
-      this._config.personen = [...base, ...ex];
+      this._entfernt = base.filter((p) => p.entfernt);
+      this._config.personen = [...base.filter((p) => !p.entfernt), ...ex];
+      this._loadNewTodos();
       this._refreshCalendars(true);
       this._loadExtras();
     }
@@ -928,64 +977,118 @@
       else await h.callService("todo", "add_item", { item: `Foto ${p.name}`, description: value }, { entity_id: liste });
       await this._loadTodo(liste);
     }
+    // Fest eingerichtete Person (YAML): nur die Abweichungen speichern
+    async _savePersonOverride(p, daten) {
+      const h = this._hass, liste = this._bildListe();
+      const description = JSON.stringify({ ...daten, basis: true });
+      if (p.override) await h.callService("todo", "update_item", { item: p.override, description }, { entity_id: liste });
+      else await h.callService("todo", "add_item", { item: `Person ${p.yamlName || p.name}`, description }, { entity_id: liste });
+    }
+    // Nach dem Umbenennen: Foto, Farbe, Aufgaben, Belohnung und Geburtstag hängen am Namen
+    async _renamePersonData(from, to) {
+      if (from === to) return;
+      const liste = this._bildListe(), items = this._todos[liste] || [];
+      for (const pre of ["Foto ", "Farbe ", "Kind ", "Belohnung ", "Geburtstag: "]) {
+        const it = items.find((i) => i.summary === pre + from);
+        if (it && !items.some((i) => i.summary === pre + to)) await this._hass.callService("todo", "update_item", { item: it.uid, rename: pre + to }, { entity_id: liste });
+      }
+      if (this._hidden.delete(from)) { this._hidden.add(to); lsSet("fp-hidden", JSON.stringify([...this._hidden])); }
+    }
+    _removePerson(p) {
+      const h = this._hass, liste = this._bildListe();
+      this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
+        if (p.extra) {
+          await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
+          const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
+          if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
+        } else await this._savePersonOverride(p, { ...p.daten, entfernt: true });
+        await this._loadTodo(liste);
+      });
+    }
+    // Auswahlliste mit Entitäten; der aktuelle Wert bleibt wählbar, auch wenn es ihn (gerade) nicht gibt
+    _entityOptions(domain, cur, none, filter = () => true) {
+      const st = this._hass.states;
+      const ids = Object.keys(st).filter((id) => id.startsWith(domain + ".") && (id === cur || filter(st[id]))).map((id) => [id, st[id].attributes.friendly_name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+      if (cur && !st[cur]) ids.unshift([cur, `${cur} (nicht gefunden)`]);
+      return `${none == null ? "" : `<option value="">${esc(none)}</option>`}${ids.map(([id, n]) => `<option value="${esc(id)}" ${id === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
+    }
+    // Ankreuzliste mit Entitäten. Nicht gefundene Einträge bleiben angekreuzt, damit sie beim Speichern nicht verloren gehen
+    _entityChecks(domain, list, filter = () => true, attr = "") {
+      const st = this._hass.states, sel = new Set(), fehlt = [];
+      (list || []).forEach((n) => { const id = this._findByName(domain, String(n)); if (id) sel.add(id); else fehlt.push(String(n)); });
+      const rows = Object.keys(st).filter((id) => id.startsWith(domain + ".") && (sel.has(id) || filter(st[id]))).map((id) => [id, st[id].attributes.friendly_name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+      return [...rows, ...fehlt.map((n) => [n, `${n} (nicht gefunden)`])].map(([v, n]) => `<label><input type="checkbox" ${attr} value="${esc(v)}" ${sel.has(v) || fehlt.includes(v) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("");
+    }
     _openPerson(p) {
       const h = this._hass, liste = this._bildListe();
       if (!liste) { this._openConfirm("Dafür braucht es die Liste «Planer Bilder». Oben auf «Jetzt anlegen» tippen.", "OK", async () => {}); return; }
       const FARBEN = ["#d6336c", "#e8590c", "#2b8a3e", "#7048e8", "#1971c2", "#0c8599", "#f08c00", "#c92a2a", "#a61e4d", "#5f3dc4", "#66a80f", "#495057"];
       const used = new Set(this._config.personen.map((x) => x.farbe));
+      const fest = !!p && !p.extra;
+      const yaml = fest ? this._basePersonen.find((x) => x.name === (p.yamlName || p.name)) || p : null;
       let farbe = p?.farbe || FARBEN.find((c) => !used.has(c)) || FARBEN[0];
-      const cals = Object.keys(h.states).filter((id) => id.startsWith("calendar.")).map((id) => ({ id, name: h.states[id].attributes.friendly_name || id }))
-        .filter((c) => !this._cals([this._config.essensplan]).includes(c.id)).sort((a, b) => a.name.localeCompare(b.name));
-      const sel = new Set(p ? this._cals(p.kalender) : []);
+      const ess = this._cals([this._config.essensplan]);
+      const cals = this._entityChecks("calendar", p?.kalender, (x) => !ess.includes(x.entity_id));
+      const root = this.shadowRoot;
+      const auswahl = () => [...root.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
+      const vorher = p ? (p.kalender || []).map((n) => this._findByName("calendar", String(n)) || String(n)) : [];
+      const gleich = (a, b) => JSON.stringify([...new Set(a)].sort()) === JSON.stringify([...new Set(b)].sort());
+      let busy = false;
       this._mh = {
-        farbe: (el) => { farbe = el.dataset.v; this.shadowRoot.querySelectorAll("#modal .sw").forEach((b) => b.classList.toggle("on", b === el)); this.shadowRoot.querySelector("#modal .dlg-h").style.setProperty("--c", farbe); },
+        farbe: (el) => { farbe = el.dataset.v; root.querySelectorAll("#modal .sw").forEach((b) => b.classList.toggle("on", b === el)); root.querySelector("#modal .dlg-h").style.setProperty("--c", farbe); },
         save: async () => {
-          if (p && !p.extra) {
-            const kal0 = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-            const d0 = JSON.stringify({ basis: true, kalender: kal0 });
-            if (p.override) await h.callService("todo", "update_item", { item: p.override, description: d0 }, { entity_id: liste });
-            else await h.callService("todo", "add_item", { item: `Person ${p.name}`, description: d0 }, { entity_id: liste });
-            await this._loadTodo(liste);
-            this._modal("");
-            return;
-          }
-          const name = this.shadowRoot.querySelector("#fp-in").value.trim();
-          const fl = this.shadowRoot.querySelector("#modal .flash");
+          if (busy) return;
+          const name = root.querySelector("#fp-in").value.trim();
+          const fl = root.querySelector("#modal .flash");
           if (!name) { fl.textContent = "Bitte einen Namen eingeben."; return; }
           if (/[|]/.test(name) || name.length > 30) { fl.textContent = "Der Name darf höchstens 30 Zeichen haben."; return; }
-          const clash = this._config.personen.some((x) => x.name.toLowerCase() === name.toLowerCase() && x !== p);
+          const n0 = name.toLowerCase();
+          const clash = this._config.personen.some((x) => x.name.toLowerCase() === n0 && x !== p && !(p && x.name === p.name))
+            || this._basePersonen.some((x) => x.name.toLowerCase() === n0 && x !== yaml);
           if (clash) { fl.textContent = `«${name}» gibt es schon.`; return; }
-          const kal = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-          const description = JSON.stringify({ farbe, kalender: kal });
-          if (p?.uid) {
-            if (p.name !== name) {
-              await h.callService("todo", "update_item", { item: p.uid, rename: `Person ${name}`, description }, { entity_id: liste });
-              const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-              if (foto) await h.callService("todo", "update_item", { item: foto.uid, rename: `Foto ${name}` }, { entity_id: liste });
-            } else await h.callService("todo", "update_item", { item: p.uid, description }, { entity_id: liste });
-          } else await h.callService("todo", "add_item", { item: `Person ${name}`, description }, { entity_id: liste });
-          await this._loadTodo(liste);
-          this._modal("");
+          const kal = auswahl();
+          const felder = { aufgaben: root.querySelector("#fp-aufg").value.trim(), sterne: root.querySelector("#fp-sterne").value, foto: root.querySelector("#fp-foto").value };
+          busy = true;
+          try {
+            if (fest) {
+              const d = { ...(p.daten || {}) };
+              // Nur speichern, was vom YAML abweicht; der Rest folgt weiter der Konfiguration
+              if (name === yaml.name) delete d.name; else d.name = name;
+              if (!gleich(kal, vorher)) d.kalender = kal;
+              const std = { aufgaben: this._aufgabenName(yaml) || "", sterne: yaml.sterne || "", foto: yaml.foto || "" };
+              for (const k of Object.keys(felder)) { if (felder[k] === std[k]) delete d[k]; else d[k] = felder[k]; }
+              await this._savePersonOverride(p, d);
+            } else {
+              const description = JSON.stringify({ ...(p?.daten || {}), farbe, kalender: kal, ...felder });
+              if (p?.uid) await h.callService("todo", "update_item", { item: p.uid, description, ...(p.name !== name ? { rename: `Person ${name}` } : {}) }, { entity_id: liste });
+              else await h.callService("todo", "add_item", { item: `Person ${name}`, description }, { entity_id: liste });
+            }
+            if (p) await this._renamePersonData(p.name, name);
+            await this._loadTodo(liste);
+            this._modal("");
+          } catch (err) { fl.textContent = `Speichern fehlgeschlagen: ${err?.message || err?.code || err}`; }
+          finally { busy = false; }
         },
-        reset: () => this._openConfirm(`Kalender von ${p.name} wieder wie in der Konfiguration?`, "Zurücksetzen", async () => {
+        reset: () => this._openConfirm(`${p.name} wieder wie in der Konfiguration?`, "Zurücksetzen", async () => {
           await h.callService("todo", "remove_item", { item: p.override }, { entity_id: liste });
+          await this._renamePersonData(p.name, p.yamlName);
           await this._loadTodo(liste);
         }),
-        del: () => this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
-          await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
-          const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-          if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
-          await this._loadTodo(liste);
-        }),
+        del: () => this._removePerson(p),
       };
+      const listen = Object.keys(h.states).filter((id) => id.startsWith("todo.")).map((id) => h.states[id].attributes.friendly_name || id).sort();
       this._modal(`
-        <div class="dlg-h" style="--c:${farbe}"><span class="bar"></span><h2>${p ? (p.extra ? `${esc(p.name)} bearbeiten` : `Kalender von ${esc(p.name)}`) : "Familienmitglied hinzufügen"}</h2></div>
+        <div class="dlg-h" style="--c:${farbe}"><span class="bar"></span><h2>${p ? `${esc(p.name)} bearbeiten` : "Familienmitglied hinzufügen"}</h2></div>
         <div class="dlg-b">
-          ${p && !p.extra ? "" : `<label class="kw">Name<input id="fp-in" type="text" maxlength="30" autofocus placeholder="z. B. Grosi, Leo" value="${esc(p?.name || "")}"></label>
-          <div class="farben left"><span class="lbl">Farbe</span>
+          <label class="kw">Name<input id="fp-in" type="text" maxlength="30" ${p ? "" : "autofocus"} placeholder="z. B. Grosi, Leo" value="${esc(p?.name || "")}"></label>
+          ${fest ? "" : `<div class="farben left"><span class="lbl">Farbe</span>
             ${FARBEN.map((c) => `<button class="sw ${c === farbe ? "on" : ""}" data-m="farbe" data-v="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`}
           <div class="sect">Kalender dieser Person</div>
-          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
+          <div class="calpick">${cals || `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
+          <label class="kw">Liste für Aufgaben (leer = keine)<input id="fp-aufg" type="text" list="fp-listen" autocomplete="off" value="${esc(p ? this._aufgabenName(p) || "" : "")}"></label>
+          <datalist id="fp-listen">${listen.map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>
+          <label class="kw">Zähler für Sterne<select id="fp-sterne">${this._entityOptions("counter", p?.sterne || "", "Keine Sterne")}</select></label>
+          <label class="kw">Speicherort für das Foto<select id="fp-foto">${this._entityOptions("input_text", p?.foto || "", "Liste «Planer Bilder»")}</select></label>
           <p class="hint2">Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.</p>
           <div class="flash"></div>
         </div>
@@ -1080,7 +1183,9 @@
       app.querySelectorAll("[data-scroll]").forEach((el) => { if (scrolls[el.dataset.scroll] != null) el.scrollTop = scrolls[el.dataset.scroll]; });
       if (this._slide) { const m = app.querySelector(".main"); if (m) m.classList.add(this._slide > 0 ? "slide-l" : "slide-r"); this._slide = 0; }
       if (this._view === "woche") requestAnimationFrame(() => this._fitWeek());
-      if (this._kidOpen) this._renderKid();
+      // Einstellungen nicht neu zeichnen, solange dort ein Feld bearbeitet wird (Eingabe ginge verloren)
+      const feld = this._kidOpen === "__settings__" ? root.activeElement?.closest?.("#kid select, #kid input:not([type=checkbox])") : null;
+      if (this._kidOpen && !feld) this._renderKid();
       this._bdayAutoParty();
       if (this._needScrollNow) { this._needScrollNow = false; const nl = app.querySelector(".nowline"); if (nl) nl.closest("[data-scroll]").scrollTop = Math.max(0, nl.offsetTop - 120); }
     }
@@ -2311,11 +2416,15 @@
       const tab = this._setTab;
       const tabs = [["familie", "👨‍👩‍👧", "Familie"], ["kinder", "⭐", "Kinder & Sterne"], ["essen", "🍝", "Essen"], ["bald", "⏳", "Bald"], ["anzeige", "🎨", "Anzeige"]]
         .filter(([t]) => t !== "kinder" || this._kids().length);
+      const extra = this._extraSettingsTabs();
+      tabs.push(...extra.map((x) => [x.id, x.icon, x.name]));
       const liste = this._bildListe();
       const items = this._todos[liste] || [];
       const noList = !liste ? `<p class="sethint">Für diese Einstellungen braucht es die Liste «Planer Bilder». Oben auf «Jetzt anlegen» tippen.</p>` : "";
       let body = "";
-      if (tab === "familie") {
+      const ext = extra.find((x) => x.id === tab);
+      if (ext) body = (ext.liste === false ? "" : noList) + ext.body();
+      else if (tab === "familie") {
         body = `<div class="setlist">${this._config.personen.map((p) => {
           const hid = this._hidden.has(p.name);
           const cal = this._calNames(p);
@@ -2324,13 +2433,14 @@
             <div class="settxt"><b>${esc(p.name)}</b><span>${cal ? `📅 ${esc(cal)}` : "Kein Kalender"}${hid ? " · ausgeblendet" : ""}</span></div>
             <button class="btn ghost" data-k="s-bday" data-name="${esc(p.name)}">🎂 ${this._bdayDate(p) ? `${this._bdayDate(p).d}.${this._bdayDate(p).m}.` : "Geburtstag"}</button>
             <button class="btn ghost" data-k="s-photo" data-name="${esc(p.name)}">Foto &amp; Farbe</button>
-            <button class="btn ghost" data-k="s-person" data-name="${esc(p.name)}">${p.extra ? "Name &amp; Kalender" : "Kalender"}</button>
+            <button class="btn ghost" data-k="s-person" data-name="${esc(p.name)}">Bearbeiten</button>
             <button class="btn ghost" data-k="s-hide" data-name="${esc(p.name)}">${hid ? "Einblenden" : "Ausblenden"}</button>
-            ${p.extra ? `<button class="setdel" data-k="s-del" data-name="${esc(p.name)}" aria-label="${esc(p.name)} entfernen">🗑</button>` : `<span class="setdel ph"></span>`}
+            ${this._config.personen.length > 1 ? `<button class="setdel" data-k="s-del" data-name="${esc(p.name)}" aria-label="${esc(p.name)} entfernen">🗑</button>` : `<span class="setdel ph"></span>`}
           </div>`;
         }).join("")}</div>
         ${this._config.personen_hinzufuegen === false ? "" : `<button class="btn setadd" data-k="s-add">＋ Familienmitglied hinzufügen</button>`}
-        <p class="sethint">Ausblenden gilt nur für dieses Gerät. Fest eingerichtete Personen (aus der Konfiguration) lassen sich nicht löschen, ihre Kalender aber hier ändern.</p>`;
+        ${this._entfernt?.length ? `<div class="setcard col"><b>Entfernt</b><div class="setchips">${this._entfernt.map((p) => `<span class="setchip">${esc(p.name)}<button data-k="s-back" data-uid="${esc(p.override)}" aria-label="Wieder zeigen">↺</button></span>`).join("")}</div></div>` : ""}
+        <p class="sethint">Ausblenden gilt nur für dieses Gerät. Entfernen gilt für alle Geräte; Personen aus der Konfiguration lassen sich hier zurückholen.</p>`;
       } else if (tab === "kinder") {
         const st = this._kidSettings();
         body = `<div class="setlist">${this._kids().map((p) => {
@@ -2388,6 +2498,9 @@
         </div></div>`;
       const nb = k.querySelector(".setbody");
       if (nb && scroll) nb.scrollTop = scroll;
+      // Handy: Reiter liegen in einer Zeile; den aktiven sichtbar halten
+      const nav = k.querySelector(".setnav"), on = nav?.querySelector(".on");
+      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
     }
     async _settingsClick(el) {
       const k = el.dataset.k, h = this._hass, liste = this._bildListe();
@@ -2407,13 +2520,13 @@
         case "s-add": if (need()) this._openPerson(null); return;
         case "s-hide": { const n = el.dataset.name; this._hidden.has(n) ? this._hidden.delete(n) : this._hidden.add(n); lsSet("fp-hidden", JSON.stringify([...this._hidden])); this._render(); return; }
         case "s-del": {
-          const p = person(); if (!p || !p.uid) return;
-          return this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
-            await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
-            const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-            if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
-            await this._loadTodo(liste);
-          });
+          const p = person(); if (p && need()) this._removePerson(p);
+          return;
+        }
+        case "s-back": {
+          const p = (this._entfernt || []).find((x) => x.override === el.dataset.uid);
+          if (p && need()) { await this._savePersonOverride(p, { ...p.daten, entfernt: undefined }); await this._loadTodo(liste); }
+          return;
         }
         case "s-kid": { const p = person(); if (p && need()) { this._kidSetTab = "tages"; this._openKidSettings(p); } return; }
         case "s-kidopt": { const p = this._kids()[0]; if (p && need()) { this._kidSetTab = "opt"; this._openKidSettings(p); } return; }
@@ -4231,7 +4344,7 @@
   .setchips { display:flex; flex-wrap:wrap; gap:8px; }
   .setchip { display:inline-flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; border-radius:12px; background:var(--soft); font-size:14px; font-weight:600; }
   .setchip small { color:var(--ink2); font-weight:500; }
-  .setchip button { width:28px; height:28px; border-radius:8px; background:var(--paper); font-size:13px; font-weight:700; color:var(--ink2); }
+  .setchip button { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--paper); font-size:13px; font-weight:700; color:var(--ink2); }
   .seg.big { flex-wrap:wrap; }
   .seg.big button { padding:10px 16px; font-size:15px; }
   .setview .blist { max-height:none; }
@@ -4361,6 +4474,7 @@
   .dlg-b .desc { margin:4px 0 0; color:var(--ink2); font-size:15px; line-height:1.4; }
   .dlg-b .q { font-size:18px; margin:12px 0 4px; }
   .dlg-b input, .dlg-b textarea { width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); resize:vertical; }
+  .dlg-b select { width:100%; font:inherit; font-size:16px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .dlg-b input:focus, .dlg-b textarea:focus { outline:none; border-color:var(--ink2); }
   .sug { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .sug .lbl { width:100%; font-size:13px; color:var(--ink3); }

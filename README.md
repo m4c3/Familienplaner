@@ -13,6 +13,7 @@
 > - **Only what the calendar allows:** editing only appears if the calendar supports it in Home Assistant (attribute `supported_features`: 1 = create, 2 = delete, 4 = update, 7 = all). Read-only calendars show a notice. For recurring events, editing and deleting offer “only this one” or “this and all following”. Whether the calendar supports “all following” depends on the integration; if it refuses, the card explains this in plain words and shows the integration's message.
 > - **Arrows** ‹ › next to "Today", also into the past (day, week, month). Swiping now works reliably on touch screens too.
 > - **Kids' view can be turned off:** `kinderansicht: false` hides stars, star path and rewards (tile, kids' view, settings). Chores stay.
+> - **All options in the settings dialog:** every option of the card can also be changed under ⚙️ "Settings" without YAML (tabs "Card", "Calendars & lists", "Holidays"; name, calendars, tasks, stars and photo storage of each person under "Family"). Saved in the list "Planer Bilder", for all devices.
 > - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
 > - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
 >
@@ -181,7 +182,8 @@ The automation in the package fetches new events every 15 minutes. The secret ad
 |---|---|
 | Open settings | ⚙️ "Settings" button at the top right |
 | Add, edit, hide or delete a family member | Settings → Family (or "+ Person" at the top left of the week view) |
-| Change a person's calendars | Settings → Family → "Calendars" |
+| Change a person's name, calendars, task list or stars | Settings → Family → "Edit" |
+| Change the other options of the card | Settings → Card / Calendars & lists / Holidays |
 | Show or hide a person | tap their photo |
 | Change photo, crop and colour | long press the photo |
 | View, edit or delete an event | tap the event → "Edit" or "Delete" |
@@ -203,6 +205,8 @@ The automation in the package fetches new events every 15 minutes. The secret ad
 
 ## Card options
 
+All options can be set in YAML or under ⚙️ "Settings". Values changed in the dialog take precedence over the YAML and apply to all devices (saved in the list "Planer Bilder"); "Use the configuration" restores the YAML value. The YAML itself is never changed. Exception: in the dialog, `bilderliste` only applies to the device you set it on, because that list holds the settings. The order of the people comes from the YAML.
+
 The option names are German. Here is what they mean:
 
 | Option | Meaning |
@@ -219,6 +223,7 @@ The option names are German. Here is what they mean:
 | `feiertage` | which public holidays to show (see example dashboard); `[]` hides all |
 | `eigene_feiertage` | extra days `{datum, name}` (date, name) |
 | `kinderansicht` | `false` turns off stars, star path and rewards: no "Stars & goals" tile, no kids' view, no "Kids & stars" tab in the settings (default: on as soon as a person has `sterne:`). Chores stay |
+| `kompakt` | `true` = compact view with events on one line (default: `false`) |
 | `personen_hinzufuegen` | `false` hides the "+ Person" button |
 | `dunkel` | dark mode: `auto` (like Home Assistant, default), `sonne` (dark between sunset and sunrise), `hell` (light) or `dunkel` (dark). Can be overridden per device in Settings → Display |
 | `mahlzeiten` | meals to plan: `abend` (dinner only, default), `wochenende` (lunch at weekends too) or `immer` (lunch and dinner). Can also be changed in Settings → Meals |

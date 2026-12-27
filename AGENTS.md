@@ -23,7 +23,7 @@
 - Kalender schreiben nur über die HA-WebSocket-API (`calendar/event/create|update|delete`). Bearbeiten nur anbieten, wenn `supported_features` der Entität es meldet (1 = anlegen, 2 = löschen, 4 = ändern). Nichts annehmen, was eine bestimmte Integration angeblich kann.
 - Keine Laufzeit-Abhängigkeiten, Vanilla JS. Unit-Tests mit `node:test` ohne Pakete (`npm test`); Browsertests mit Playwright als einziger Entwicklungs-Abhängigkeit (`npm run e2e`, Testseite `tests/harness/` mit simuliertem hass, Bildschirmfotos als CI-Artefakt). Die CI nutzt das Playwright-Container-Image; beim Update von Playwright Version in `package.json` und Image-Tag in `ci.yml` gemeinsam ändern.
 - Neue Oberflächentexte: Deutsch und Englisch. Texte in der Basis bekommen ihren englischen Eintrag im Wörterbuch der Basis; Erweiterungen in `src/` bringen ihre eigenen Texte in beiden Sprachen mit (das Wörterbuch der Basis ist von aussen nicht erreichbar).
-- Neue Optionen in der Tabelle der Konfiguration in beiden READMEs dokumentieren.
+- Neue Optionen in der Tabelle der Konfiguration in beiden READMEs dokumentieren und im Einstellungsdialog einstellbar machen (`src/60-karten-optionen.js`; ein Test vergleicht beides). Der Dialog speichert Abweichungen vom YAML in «Planer Bilder» (Eintrag «Karten-Einstellungen»).
 - README: Plus-Funktionen im Block «Familienplaner Plus» direkt unter dem Titel von `README.de.md` und `README.md` beschreiben. Neue Funktionen dort und im CHANGELOG ergänzen.
 
 ## Sicherheit und Daten
