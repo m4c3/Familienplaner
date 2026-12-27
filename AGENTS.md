@@ -55,7 +55,8 @@
 4. ~~Upstream anbieten~~ – entfällt, das Original-Repository ist nicht mehr öffentlich (Dezember 2026).
 5. **Eigenständig** – Fork-Abhängigkeiten gelöst (Upstream-Sync entfernt, README/Installation auf dieses Repo). *(erledigt mit 2.0.0)*
 6. **Aufräumen und Alltag** *(erledigt mit 2.1.0 bis 2.2.0)* – Erweiterungen in die Basis übernommen, Terminbilder und Google Fonts entfernt, «Aufgaben» statt «Ämtli», Bring!-Details, Handy-Darstellung, Essensbewertung geräteübergreifend, Blättern in die Vergangenheit, `kinderansicht: false`, neue Bildschirmfotos.
-7. **Offen**
+7. **Alle Optionen im Einstellungsdialog** *(erledigt mit 2.3.0; Speichern und Übernahme auf ein zweites Gerät noch am eigenen HA zu testen)*
+8. **Offen**
    - «Diesen und alle folgenden» bei Serienterminen am eigenen HA mit CalDAV/SOGo testen.
    - Mehrere Karten auf einem Dashboard: einige Zustände (Ferien, Feiertage, Sprache) gelten in der Basis für alle Karten gemeinsam.
    - Putzplan zurückgestellt: lieber ein bestehendes HA-Projekt verwenden als ihn in die Karte einzubauen.
