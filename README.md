@@ -11,7 +11,8 @@
 > - **Add events in the planner:** "Event" button in the header. Title, for whom (family or person), calendar (if the person has several writable ones), all day or with times, location and note. The event goes straight into the real calendar, e.g. Google, Local Calendar or CalDAV. Quicker: tap a free spot in a person's column, and person and day (in the day view also the time) are already set; tapping the date cell in the week view creates a family event on that day.
 > - **Edit and delete events:** tap an event → "Edit" or "Delete" (with confirmation). Switching to another person moves the event to their calendar (created there, deleted here, with a notice).
 > - **Only what the calendar allows:** editing only appears if the calendar supports it in Home Assistant (attribute `supported_features`: 1 = create, 2 = delete, 4 = update, 7 = all). Read-only calendars show a notice. For recurring events, editing and deleting offer “only this one” or “this and all following”. Whether the calendar supports “all following” depends on the integration; if it refuses, the card explains this in plain words and shows the integration's message.
-> - **Arrows** ‹ › next to "Today". Swiping now works reliably on touch screens too.
+> - **Arrows** ‹ › next to "Today", also into the past (day, week, month). Swiping now works reliably on touch screens too.
+> - **Kids' view can be turned off:** `kinderansicht: false` hides stars, star path and rewards (tile, kids' view, settings). Chores stay.
 > - **Phones:** the dashboard fits the screen width (e.g. Pixel 9). On narrow screens the header buttons show their icon only.
 > - **Compact view** (optional): `kompakt: true` in the card configuration. Events on one line ("15:00 Cinema"), the waste reminder as a small tag under the date, a flatter header. Many more days fit on the screen.
 >
@@ -25,11 +26,12 @@
 > 2. HACS → ⋮ → "Custom repositories" → `https://github.com/m4c3/Familienplaner`, type "Dashboard".
 > 3. Install "Familienplaner Plus" and reload the browser or app.
 >
-> The card type stays `custom:familienplaner-card`. New option:
+> The card type stays `custom:familienplaner-card`. New options:
 >
 > ```yaml
 > type: custom:familienplaner-card
 > kompakt: true   # optional, default: false
+> kinderansicht: false   # optional, default: on (as soon as a person has "sterne:")
 > ```
 >
 > Changes: [CHANGELOG.md](CHANGELOG.md) · License as the original: PolyForm Noncommercial 1.0.0, non-commercial use only.
@@ -216,6 +218,7 @@ The option names are German. Here is what they mean:
 | `schulferien_kalender` | calendar with all-day school holiday events, e.g. your school's iCal |
 | `feiertage` | which public holidays to show (see example dashboard); `[]` hides all |
 | `eigene_feiertage` | extra days `{datum, name}` (date, name) |
+| `kinderansicht` | `false` turns off stars, star path and rewards: no "Stars & goals" tile, no kids' view, no "Kids & stars" tab in the settings (default: on as soon as a person has `sterne:`). Chores stay |
 | `personen_hinzufuegen` | `false` hides the "+ Person" button |
 | `dunkel` | dark mode: `auto` (like Home Assistant, default), `sonne` (dark between sunset and sunrise), `hell` (light) or `dunkel` (dark). Can be overridden per device in Settings → Display |
 | `mahlzeiten` | meals to plan: `abend` (dinner only, default), `wochenende` (lunch at weekends too) or `immer` (lunch and dinner). Can also be changed in Settings → Meals |

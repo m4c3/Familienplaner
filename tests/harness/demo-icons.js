@@ -80,9 +80,10 @@
     attributeChangedCallback() { this._draw(); }
     _draw() {
       const d = P[this.getAttribute("icon")];
+      // wie in Home Assistant: das Element selbst hat keine feste Grösse (die Karte setzt Breite, Höhe und
+      // Hintergrund per CSS), nur das Symbol darin ist --mdc-icon-size gross
       const s = "var(--mdc-icon-size, 24px)";
-      Object.assign(this.style, { display: "inline-flex", alignItems: "center", justifyContent: "center", width: s, height: s, flex: "none" });
-      this.innerHTML = d ? `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>` : "";
+      this.innerHTML = d ? `<svg viewBox="0 0 24 24" style="width:${s};height:${s};display:block;flex:none" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>` : "";
     }
   });
 })();

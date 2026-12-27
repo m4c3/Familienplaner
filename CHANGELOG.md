@@ -3,6 +3,23 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
+## 2.2.0
+
+Zurückblättern in die Vergangenheit, Kinderansicht abschaltbar, Familien-Symbol in allen Ansichten und eine aufgeräumte Kinderansicht am Handy.
+
+### Verbesserungen
+- **Blättern in die Vergangenheit:** Mit ‹ und Wischen geht es jetzt auch zurück, Tag für Tag, Woche für Woche (Montag bis Sonntag) und Monat für Monat. Vorher war bei heute Schluss.
+- **Kinderansicht abschaltbar:** Neue Option `kinderansicht: false` blendet Sterne, Sternenweg und Belohnungen ganz aus (Kachel «Sterne & Ziele», Kinderansicht, Reiter «Kinder & Sterne» in den Einstellungen). Die Aufgaben bleiben.
+- **Familie in Woche und Monat mit Haus-Symbol** wie in der Tagesansicht statt eines farbigen Quadrats.
+- **Kinderansicht am Handy aufgeräumt:** oben Foto, Name und ✕, darunter in einer Reihe Sterne, Geschwister, Album und Einstellungen. Abstand zur Statusleiste des Handys. Die Figur am Anfang des Sternenwegs wird nicht mehr am linken Rand abgeschnitten.
+
+### Hinweise zum Update
+- In HACS auf 2.2.0 aktualisieren und die Seite neu laden (in der HA-App ggf. Cache leeren). Bestehende Konfigurationen laufen ohne Änderung weiter.
+- Wer Sterne und Kinderansicht nicht braucht, schaltet sie mit `kinderansicht: false` ab.
+
+### Intern
+- Demoseite: Der Ersatz für `ha-icon` hat wie in Home Assistant keine feste Grösse mehr, damit die Bildschirmfotos Symbole in Kreisen richtig zeigen.
+
 ## 2.1.1
 
 Korrekturen nach 2.1.0: Essensbewertung, Handy-Darstellung der Gerichte, Hinweis bei Serienterminen.
