@@ -144,3 +144,26 @@ test("Handy: die neuen Reiter passen in die Breite", () => run(async (p) => {
     assert.ok(on, `${id}: aktiver Reiter nicht sichtbar`);
   }
 }, "?listen=1", { width: 412, height: 915 }));
+
+test("Lange Kalendernamen mit E-Mail-Adresse bleiben im Feld, gleiche Namen unterscheidbar", () => run(async (p) => {
+  await p.evaluate(() => {
+    const st = document.querySelector("familienplaner-card")._hass.states;
+    st["calendar.mama"].attributes.friendly_name = "Persönlicher Kalender (Anna Beispiel <anna@example.org>)";
+    st["calendar.papa"].attributes.friendly_name = "Kalender <a@example.org>";
+    st["calendar.kind"].attributes.friendly_name = "Kalender <einesehrlangeadresse.ohneumbruch.nochlaenger@example.org>";
+  });
+  const pruefen = async (sel) => {
+    const label = (id) => p.locator(`${sel} label`, { has: p.locator(`input[value="${id}"]`) }).first();
+    assert.equal(await label("calendar.mama").innerText(), "Persönlicher Kalender (Anna Beispiel)");
+    assert.match(await label("calendar.mama").getAttribute("title"), /anna@example\.org/);
+    assert.equal(await label("calendar.papa").innerText(), "Kalender <a@example.org>");
+    const over = await p.locator(`${sel} .calpick label`).evaluateAll((ls) => ls.filter((l) => { const r = document.createRange(); r.selectNodeContents(l.querySelector("span")); return r.getBoundingClientRect().right > l.getBoundingClientRect().right + 1; }).length);
+    assert.equal(over, 0, `${sel}: Text ragt heraus`);
+  };
+  await tab(p, "fpo-daten");
+  await pruefen(".setbody");
+  await shot(p, "lange-namen");
+  await tab(p, "familie");
+  await p.locator('[data-k="s-person"][data-name="Mama"]').click();
+  await pruefen("#modal");
+}));

@@ -18,6 +18,7 @@ Alle Optionen der Karte lassen sich im Einstellungsdialog ändern, ohne YAML.
 - Beim Umbenennen einer Person bleiben Farbe, Aufgaben, Belohnung und Geburtstag erhalten (bisher nur das Foto).
 - Eingaben in den Einstellungen gehen nicht mehr verloren, wenn sich der Planer währenddessen neu zeichnet.
 - Wird die Karten-Konfiguration im laufenden Betrieb geändert, bleiben am Tablet hinzugefügte Personen sichtbar.
+- Lange Kalendernamen laufen in den Auswahllisten nicht mehr aus ihrem Feld. E-Mail-Adressen im Namen (CalDAV) werden dort weggelassen, solange der Name eindeutig bleibt.
 
 ### Hinweise zum Update
 - In HACS über ⋮ → «Erneut herunterladen» die Version v2.3.0-alpha.1 wählen und die Seite neu laden (in der HA-App ggf. Cache leeren). Bestehende Konfigurationen laufen ohne Änderung weiter; solange im Dialog nichts geändert wird, gilt das YAML.
