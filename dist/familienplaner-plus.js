@@ -1142,8 +1142,6 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
       if (this._view === "tag") label = `${WDL[s.getDay()]}, ${s.getDate()}. ${MO[s.getMonth()]}`;
       else if (this._view === "monat") label = `${MO[this._anchor.getMonth()]} ${this._anchor.getFullYear()}`;
       else { const l = addDays(e, -1); label = `${s.getDate()}.${s.getMonth() !== l.getMonth() ? " " + MOS[s.getMonth()] : ""} – ${l.getDate()}. ${MOS[l.getMonth()]} <span class="kw">KW ${kw(s)}${kw(l) !== kw(s) ? "–" + kw(l) : ""}</span>`; }
-      // Vergangenes zeigt die Karte nicht: steht die Ansicht schon bei heute, geht es nicht weiter zurück
-      const atToday = s <= sod(now);
       // kompakt: Abfall-Hinweis als kleines Schild unter dem Datum statt als eigene Zeile
       const kompakt = !!this._config.kompakt;
       const alerts = this._alertBar();
@@ -1161,7 +1159,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
               ${["tag", "woche", "monat"].map((v) => `<button data-act="view" data-v="${v}" class="${this._view === v ? "on" : ""}">${{ tag: "Tag", woche: "Woche", monat: "Monat" }[v]}</button>`).join("")}
             </div>
             <div class="pager">
-              <button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" ${atToday ? "disabled" : ""}>‹</button>
+              <button class="arr" data-act="prev" title="Zurück" aria-label="Zurück">‹</button>
               <button class="today" data-act="heute">Heute</button>
               <button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›</button>
             </div>
@@ -1299,7 +1297,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
       }
       return `<div class="week">
         <div class="whead" style="grid-template-columns:${cols}">
-          <div class="wcorner">${this._cals(fam.kalender).length ? `<div class="famlegend" style="--c:${fam.farbe}"><span class="dot"></span>${esc(fam.name)}</div>` : ""}${this._config.personen_hinzufuegen !== false ? `<button class="addp" data-act="addperson" title="Familienmitglied hinzufügen"><ha-icon icon="mdi:account-plus"></ha-icon><span>Person</span></button>` : ""}</div>
+          <div class="wcorner">${this._cals(fam.kalender).length ? `<div class="famav" style="--c:${fam.farbe}"><ha-icon icon="mdi:home-heart"></ha-icon><span class="nm">${esc(fam.name)}</span></div>` : ""}${this._config.personen_hinzufuegen !== false ? `<button class="addp" data-act="addperson" title="Familienmitglied hinzufügen"><ha-icon icon="mdi:account-plus"></ha-icon><span>Person</span></button>` : ""}</div>
           ${all.map((p) => `<div class="hcell">${this._avatar(p, this._hidden.has(p.name) ? "mini" : "")}</div>`).join("")}
         </div>
         <div class="wbody" data-scroll="week">${rows}</div>
@@ -1399,7 +1397,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
       setTimeout(() => this._fitMonth(), 0);
       return `<div class="month vmonth">
         <div class="mlegend">${ps.map((p) => this._avatar(p, "mini")).join("")}${this._config.personen.filter((p) => this._hidden.has(p.name)).map((p) => this._avatar(p, "mini")).join("")}
-          ${this._cals(fam.kalender).length ? `<span class="famlegend" style="--c:${fam.farbe}"><span class="dot"></span>${esc(fam.name)}</span>` : ""}</div>
+          ${this._cals(fam.kalender).length ? `<span class="famlegend" style="--c:${fam.farbe}"><ha-icon class="famic" icon="mdi:home-heart"></ha-icon>${esc(fam.name)}</span>` : ""}</div>
         <div class="mhead">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((w) => `<div>${w}</div>`).join("")}</div>
         <div class="vgrid">${cells}</div>
       </div>`;
@@ -1423,7 +1421,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
     _hasChores() {
       return this._config.personen.some((p) => { const id = this._aufgabenId(p); return id && (this._todos[id] || []).length > 0; });
     }
-    _hasStars() { return this._config.personen.some((p) => p.sterne && this._hass.states[p.sterne]); }
+    _hasStars() { return this._kids().length > 0; }
     _sidePanels() {
       return `${this._notePanel()}${this._soonPanel()}${this._shopPanel()}${this._hasChores() ? this._choresPanel() : ""}${this._hasStars() ? this._starsPanel() : ""}`;
     }
@@ -1449,7 +1447,8 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
       else await h.callService("todo", "add_item", { item: `Belohnung ${p.name}`, description }, { entity_id: liste });
       await this._loadTodo(liste);
     }
-    _kids() { return this._config.personen.filter((p) => p.sterne && this._hass.states[p.sterne]); }
+    // «kinderansicht: false» schaltet Sterne, Sternenweg und Belohnungen ganz ab (Kachel, Kinderansicht, Einstellungen)
+    _kids() { return this._config.kinderansicht === false ? [] : this._config.personen.filter((p) => p.sterne && this._hass.states[p.sterne]); }
     _starsPanel() {
       const ks = this._kids();
       const em = (v, d) => (v && !/^(url:|img:)/.test(v) ? v : d);
@@ -2531,7 +2530,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
         <div class="kwrap weg" style="--c:${p.farbe}">
           <header class="khead">${this._kidAvatar(p, 64)}<div class="kname">${esc(p.name)}${d.streak.n >= 2 ? `<span class="fire big">🔥 ${d.streak.n}</span>` : ""}</div>
             ${this._kids().filter((o) => o.name !== p.name).map((o) => `<button class="wswitch" data-k="pick" data-name="${esc(o.name)}" style="--c:${o.farbe}" aria-label="Zu ${esc(o.name)} wechseln">${this._kidAvatar(o, 46)}<span>${esc(o.name)}</span></button>`).join("")}
-            <span class="wcount">⭐ ${n} von ${r.ziel}</span>
+            <span class="kbreak" aria-hidden="true"></span><span class="wcount">⭐ ${n} von ${r.ziel}</span>
             <button class="kbtn ghost" data-k="album" aria-label="Sticker-Album"><ha-icon icon="mdi:book-open-page-variant-outline"></ha-icon></button>
             <button class="kbtn ghost" data-k="settings" aria-label="Einstellungen für Eltern"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
             <button class="kbtn close" data-k="close" aria-label="Schliessen">✕</button></header>
@@ -2578,7 +2577,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
         <span class="wcap">${o.cap || ""}</span>
         ${pts.map(([x, y], i) => i + 1 === n && n < z ? "" : `<span class="wsp ${i < n ? "on" : ""}" style="left:${x}%;top:${y}%">${i < n ? mark : z <= 12 || (i + 1) % 5 === 0 ? i + 1 : ""}</span>`).join("")}
         <${o.act ? `button data-k="${o.act}"${o.actId ? ` data-id="${esc(o.actId)}"` : ""}` : "span"} class="wprize" style="left:${end[0]}%;top:${end[1]}%">${o.bild ? this._bildHtml(o.bild, "wpic") : `<span class="wpic">🎁</span>`}<span class="wpt">${o.done ? (o.goal ? "Geschafft!" : "Einlösen!") : esc(o.text || (o.goal ? "" : "Belohnung wählen"))}</span></${o.act ? "button" : "span"}>
-        <span class="wme" style="left:${me[0]}%;top:${me[1]}%">${img ? `<img src="${esc(img)}" alt="">` : `<span>${esc(p.name[0])}</span>`}</span>
+        <span class="wme" style="left:max(${me[0]}%, 30px);top:${me[1]}%">${img ? `<img src="${esc(img)}" alt="">` : `<span>${esc(p.name[0])}</span>`}</span>
         ${o.extra || ""}
       </div>`;
     }
@@ -3096,16 +3095,11 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
     // Vor/zurück (Wischen). Vergangene Tage werden nicht angezeigt.
     _go(dir) {
       if (this._fppBusy) return; // während ein Termin gespeichert wird, nicht blättern
-      const today = sod(new Date());
+      // Auch in die Vergangenheit: Tag für Tag, Woche für Woche (Mo–So; die laufende Woche ab heute), Monat für Monat
       let a;
-      if (this._view === "tag") { a = addDays(this._anchor, dir); if (a < today) a = today; }
-      else if (this._view === "monat") { a = new Date(this._anchor.getFullYear(), this._anchor.getMonth() + dir, 1); if (a < new Date(today.getFullYear(), today.getMonth(), 1)) a = today; }
-      else {
-        const start = this._visibleRange()[0];
-        a = dir > 0 ? addDays(sow(start), 7) : addDays(sow(start), -7);
-        if (addDays(a, 7) <= today) a = today;
-        if (dir < 0 && +this._visibleRange()[0] === +today) { this._bump(dir); return; }
-      }
+      if (this._view === "tag") a = addDays(this._anchor, dir);
+      else if (this._view === "monat") a = new Date(this._anchor.getFullYear(), this._anchor.getMonth() + dir, 1);
+      else a = addDays(sow(this._visibleRange()[0]), 7 * dir);
       if (+a === +this._anchor) { this._bump(dir); return; }
       this._anchor = a; this._slide = dir; this._dayScrolled = null;
       this._refreshCalendars(); this._render();
@@ -3817,6 +3811,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
   .famav .nm { font-weight:700; font-size:13px; }
   .famlegend { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--ink2); }
   .famlegend .dot { width:12px; height:12px; border-radius:4px; background:var(--c); }
+  /* gleiches Haus-Symbol wie in der Tagesansicht */
+  .famlegend .famic { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--c) 18%, var(--paper)); color:var(--c); --mdc-icon-size:18px; }
+  .wcorner .famav { align-self:center; }
 
   /* Woche */
   .week { display:flex; flex-direction:column; min-height:0; flex:1; }
@@ -4453,7 +4450,24 @@ globalThis.__FP_PLUS_META__ = {"version":"2.1.1","base":"1.17.0"};
     /* Senkrecht scrollen: «overscroll-behavior:contain» passt zum Wandtablet, auf Handys ist die Karte
        so hoch wie ihr Inhalt und die Scrollgeste kam nie bei der Seite an. */
     .wbody, .dbody, .vgrid, .mgrid { overscroll-behavior:auto; }
+    /* Kinderansicht: oben Foto, Name und ✕; darunter eine Reihe mit Sternen, Geschwistern, Album und
+       Einstellungen. Abstand zur Statusleiste des Handys (safe-area). */
+    .kwrap { padding:max(14px, env(safe-area-inset-top)) 16px 24px; gap:14px; }
+    .weg .khead { gap:8px 10px; }
+    .wcorner .famav ha-icon { width:40px; height:40px; --mdc-icon-size:22px; }
+    .wcorner .famav .nm { font-size:12px; }
+    .weg .khead > .kav { order:1; width:52px !important; height:52px !important; font-size:26px; }
+    .weg .khead .kname { order:2; flex:1 1 0; min-width:0; font-size:30px; }
+    .weg .khead .kbtn.close { order:3; }
+    .weg .khead .kbreak { order:4; display:block; flex-basis:100%; height:0; }
+    .weg .khead .wcount { order:5; font-size:17px; padding:8px 14px; }
+    .weg .khead .wswitch { order:6; font-size:15px; }
+    .weg .khead .wswitch .kav { width:34px !important; height:34px !important; font-size:16px; }
+    .weg .khead .kbtn.ghost { order:7; width:44px; height:44px; font-size:20px; }
+    .weg .khead .kbtn.ghost[data-k="album"] { margin-left:auto; }
+    .weg .khead .kbtn.close { width:48px; height:48px; font-size:22px; border-radius:50%; }
   }
+  .kbreak { display:none; }
   /* Avatar-Kreise: Ring und Scheibe aus einem Element (Scheibe + Schatten-Ring), sonst runden beide bei
      krummer Pixeldichte (Pixel 9: 2,625) unterschiedlich und der Ring wirkt oval. Die Scheibe liegt
      absolut im Ring, damit grosse Android-Schrift sie nicht streckt. */

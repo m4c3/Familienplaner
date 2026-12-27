@@ -240,14 +240,13 @@ const headerOf = ({ start = today0(), kompakt = false, alerts = "", targets = []
 };
 const AL = '<div class="alerts"><span class="al">Morgen rausstellen</span></div>';
 
-test("Kopfzeile: Pfeile um «Heute», «zurück» ist bei heute ausgegraut", () => {
+test("Kopfzeile: Pfeile um «Heute», «zurück» geht auch bei heute (in die Vergangenheit)", () => {
   const html = headerOf();
   assert.ok(html.indexOf('data-act="prev"') < html.indexOf('data-act="heute"'));
   assert.ok(html.indexOf('data-act="heute"') < html.indexOf('data-act="next"'));
-  assert.match(html, /<button class="arr" data-act="prev" title="Zurück" aria-label="Zurück" disabled>‹<\/button>/);
+  assert.match(html, /<button class="arr" data-act="prev" title="Zurück" aria-label="Zurück">‹<\/button>/);
   assert.match(html, /<button class="arr" data-act="next" title="Weiter" aria-label="Weiter">›<\/button>/);
-  const later = new Date(+today0() + 7 * 864e5);
-  assert.doesNotMatch(headerOf({ start: later }), /data-act="prev"[^>]*disabled/);
+  assert.doesNotMatch(html, /data-act="prev"[^>]*disabled/);
 });
 
 test("Kopfzeile: Pfeil-Beschriftungen haben eine englische Übersetzung im Wörterbuch der Basis", () => {

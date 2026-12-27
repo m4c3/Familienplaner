@@ -134,3 +134,44 @@ test("Essensbewertung: «✕» gilt für alle Geräte und das Kreuz ist mittig",
   // nur weggeklickte Gerichte ohne Bewertung erscheinen nicht in der Rangliste
   assert.match(base, /\.filter\(\(x\) => Object\.keys\(x\.avg\)\.length\)/);
 });
+
+test("Blättern geht auch in die Vergangenheit (Tag, Woche, Monat)", () => {
+  const { registry } = loadCard(BASE);
+  const proto = registry.get("familienplaner-card").prototype;
+  const sod = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = sod(new Date());
+  const make = (view) => Object.assign(Object.create(proto), { _view: view, _anchor: today, _weekDays: 7, _refreshCalendars() {}, _render() {}, _bump() { throw new Error("blockiert"); } });
+  const tag = make("tag"); tag._go(-1); tag._go(-1);
+  assert.equal(+tag._anchor, +new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2));
+  const woche = make("woche"); woche._go(-1);
+  const [s, e] = woche._visibleRange();
+  assert.ok(e <= today, "letzte Woche liegt ganz vor heute");
+  assert.equal(s.getDay(), 1, "vergangene Woche beginnt am Montag");
+  assert.equal(Math.round((e - s) / 864e5), 7);
+  woche._go(1);
+  assert.equal(+woche._visibleRange()[0], +today, "zurück in der laufenden Woche: ab heute");
+  const monat = make("monat"); monat._go(-1);
+  assert.equal(monat._anchor.getMonth(), new Date(today.getFullYear(), today.getMonth() - 1, 1).getMonth());
+  assert.equal(monat._anchor.getDate(), 1);
+});
+
+test("kinderansicht: false schaltet Sterne und Kinderansicht ab", () => {
+  const { registry } = loadCard(BASE);
+  const proto = registry.get("familienplaner-card").prototype;
+  const make = (extra) => Object.assign(Object.create(proto), {
+    _config: { personen: [{ name: "Anna", sterne: "counter.sterne_anna" }], ...extra },
+    _hass: { states: { "counter.sterne_anna": { state: "3" } } },
+  });
+  assert.equal(make({})._kids().length, 1);
+  assert.equal(make({})._hasStars(), true);
+  assert.equal(make({ kinderansicht: false })._kids().length, 0);
+  assert.equal(make({ kinderansicht: false })._hasStars(), false);
+});
+
+test("Familie hat in Woche und Monat dasselbe Haus-Symbol wie in der Tagesansicht", () => {
+  const base = readFileSync(BASE, "utf8");
+  // Woche: wie die Tagesansicht (Kreis mit Haus, Name darunter); Monat: kleiner Kreis in der Legende
+  assert.match(base, /<div class="wcorner">\$\{this\._cals\(fam\.kalender\)\.length \? `<div class="famav" style="--c:\$\{fam\.farbe\}"><ha-icon icon="mdi:home-heart">/);
+  assert.equal((base.match(/<ha-icon class="famic" icon="mdi:home-heart"><\/ha-icon>\$\{esc\(fam\.name\)\}/g) || []).length, 1);
+  assert.doesNotMatch(base, /<span class="dot"><\/span>\$\{esc\(fam\.name\)\}/);
+});
