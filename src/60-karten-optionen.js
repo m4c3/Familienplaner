@@ -172,7 +172,7 @@
   };
 
   const STYLE = `<style>
-  .setview .calpick { max-height:none; width:100%; }
+  .setview .calpick { max-height:none; width:100%; grid-template-columns:repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
   .setview .calpick label { background:var(--soft); }
   .setview .calpick input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); }
   .setview .setcard[data-opt] input[type=text], .setview .setcard[data-opt] select { box-sizing:border-box; width:100%; max-width:460px; min-height:44px; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }

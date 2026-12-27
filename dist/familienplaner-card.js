@@ -1017,7 +1017,12 @@
       const st = this._hass.states, sel = new Set(), fehlt = [];
       (list || []).forEach((n) => { const id = this._findByName(domain, String(n)); if (id) sel.add(id); else fehlt.push(String(n)); });
       const rows = Object.keys(st).filter((id) => id.startsWith(domain + ".") && (sel.has(id) || filter(st[id]))).map((id) => [id, st[id].attributes.friendly_name || id]).sort((a, b) => a[1].localeCompare(b[1]));
-      return [...rows, ...fehlt.map((n) => [n, `${n} (nicht gefunden)`])].map(([v, n]) => `<label><input type="checkbox" ${attr} value="${esc(v)}" ${sel.has(v) || fehlt.includes(v) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("");
+      // CalDAV-Namen wie «Kalender (Name <adresse>)» ohne Adresse zeigen, solange sie eindeutig bleiben; ganz im Tooltip
+      const kurz = (n) => n.replace(/\s*<[^<>\s]+@[^<>\s]+>/g, "").trim() || n;
+      const anzahl = {};
+      rows.forEach(([, n]) => (anzahl[kurz(n)] = (anzahl[kurz(n)] || 0) + 1));
+      const alle = [...rows.map(([v, n]) => [v, anzahl[kurz(n)] > 1 ? n : kurz(n), n]), ...fehlt.map((n) => [n, `${n} (nicht gefunden)`, n])];
+      return alle.map(([v, n, voll]) => `<label title="${esc(voll)}"><input type="checkbox" ${attr} value="${esc(v)}" ${sel.has(v) || fehlt.includes(v) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("");
     }
     _openPerson(p) {
       const h = this._hass, liste = this._bildListe();
@@ -3929,6 +3934,7 @@
   .farben.left .lbl { text-align:left; }
   .calpick { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:6px; max-height:220px; overflow:auto; }
   .calpick label, .chk { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:var(--soft); font-size:14px; cursor:pointer; }
+  .calpick label span { min-width:0; overflow-wrap:anywhere; }
   .dlg-b .calpick input, .dlg-b .chk input { width:20px; height:20px; padding:0; margin:0; border:0; flex:none; accent-color:var(--accent); }
   .chk { background:none; padding:4px 0; }
   .hcell { display:flex; justify-content:center; }
