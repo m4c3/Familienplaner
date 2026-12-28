@@ -1,6 +1,6 @@
 {
   "name": "familienplaner-plus",
-  "version": "2.2.0",
+  "version": "2.3.0-alpha.1",
   "private": true,
   "description": "Familienplaner Plus für Home Assistant (basiert auf dem Familienplaner von Waechti) mit Terminbearbeitung im Dashboard",
   "license": "SEE LICENSE IN LICENSE",

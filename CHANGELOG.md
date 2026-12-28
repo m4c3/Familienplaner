@@ -3,6 +3,28 @@
 Familienplaner Plus basiert auf dem Familienplaner von Waechti (Stand 1.17.0). Das Original-Repository ist seit
 Dezember 2026 nicht mehr öffentlich; seither wird die Karte hier eigenständig weiterentwickelt.
 
+## 2.3.0-alpha.1
+
+Vorabversion zum Testen.
+
+Alle Optionen der Karte lassen sich im Einstellungsdialog ändern, ohne YAML.
+
+### Verbesserungen
+- **Alle Optionen im Einstellungsdialog:** Was bisher nur im YAML ging, lässt sich jetzt unter ⚙️ «Einstellungen» ändern. Neue Reiter «Karte» (Sprache, dunkles Design, kompakte Ansicht, Kinderansicht, «+ Person», Knopf zu einem anderen Dashboard), «Kalender & Listen» (Familie, Geburtstage, Essensplan, Countdowns, Einkaufslisten, Wetter, Aussentemperatur, Abfall, Pinnwand, Bilderliste) und «Ferien» (Schulferien, Feiertage, eigene Feiertage). Die Werte liegen in der Liste «Planer Bilder», gelten für alle Geräte und gehen dem YAML vor; jede Option lässt sich auf das YAML zurücksetzen. `bilderliste` gilt im Dialog nur pro Gerät.
+- **Personen vollständig bearbeiten:** Name, Kalender, Aufgabenliste, Sterne-Zähler und Speicherort des Fotos unter Einstellungen → Familie → «Bearbeiten». Personen aus dem YAML lassen sich entfernen und wieder zurückholen.
+- Änderungen an den Einstellungen kommen auf anderen Geräten nach spätestens fünf Minuten an, ohne neu zu laden.
+
+### Fehlerbehebungen
+- Beim Umbenennen einer Person bleiben Farbe, Aufgaben, Belohnung und Geburtstag erhalten (bisher nur das Foto).
+- Eingaben in den Einstellungen gehen nicht mehr verloren, wenn sich der Planer währenddessen neu zeichnet.
+- Wird die Karten-Konfiguration im laufenden Betrieb geändert, bleiben am Tablet hinzugefügte Personen sichtbar.
+- Lange Kalendernamen laufen in den Auswahllisten nicht mehr aus ihrem Feld. E-Mail-Adressen im Namen (CalDAV) werden dort weggelassen, solange der Name eindeutig bleibt.
+
+### Hinweise zum Update
+- In HACS über ⋮ → «Erneut herunterladen» die Version v2.3.0-alpha.1 wählen und die Seite neu laden (in der HA-App ggf. Cache leeren). Bestehende Konfigurationen laufen ohne Änderung weiter; solange im Dialog nichts geändert wird, gilt das YAML.
+- Auf allen Geräten aktualisieren: Ältere Versionen kennen die im Dialog geänderten Optionen nicht und zeigen weiter die Werte aus dem YAML.
+- Zum Speichern braucht es die Liste «Planer Bilder». Wer eine Option im Dialog geändert hat und danach das YAML anpasst, setzt sie im Dialog mit «Wie in der Konfiguration» zurück, sonst gilt weiter der Wert aus dem Dialog.
+
 ## 2.2.0
 
 Zurückblättern in die Vergangenheit, Kinderansicht abschaltbar, Familien-Symbol in allen Ansichten und eine aufgeräumte Kinderansicht am Handy.

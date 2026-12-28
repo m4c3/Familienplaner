@@ -1,5 +1,5 @@
 /*
- * Familienplaner Plus 2.2.0 – basiert auf Familienplaner 1.17.0
+ * Familienplaner Plus 2.3.0-alpha.1 – basiert auf Familienplaner 1.17.0
  * Projekt: https://github.com/m4c3/Familienplaner
  *
  * Required Notice: Copyright (c) 2026 Waechti (https://github.com/Waechti/familienplaner)
@@ -9,7 +9,7 @@
  * GENERIERTE DATEI – nicht von Hand bearbeiten. Quelle: dist/familienplaner-card.js (Basis) + src/*.js,
  * erzeugt mit `npm run build`.
  */
-globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
+globalThis.__FP_PLUS_META__ = {"version":"2.3.0-alpha.1","base":"1.17.0"};
 // ---- dist/familienplaner-card.js (Basis 1.17.0) ----
 /*
  * Familienplaner – Lovelace-Karte für Home Assistant
@@ -67,7 +67,8 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     weihnachten: (y) => [new Date(y, 11, 25), "Weihnachten"],
     stephanstag: (y) => [new Date(y, 11, 26), "Stephanstag"],
   };
-  let FEIERTAGE = ["neujahr", "berchtoldstag", "karfreitag", "ostermontag", "auffahrt", "pfingstmontag", "bundesfeier", "weihnachten", "stephanstag"];
+  const FEIERTAGE_STD = ["neujahr", "berchtoldstag", "karfreitag", "ostermontag", "auffahrt", "pfingstmontag", "bundesfeier", "weihnachten", "stephanstag"];
+  let FEIERTAGE = FEIERTAGE_STD;
   let EIGENE_FEIERTAGE = [];   // z. B. [{datum: "2026-07-03", name: "Dorffest"}]
   let holidayCache = {};
   const holidays = (y) => {
@@ -213,7 +214,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     // Countdowns
     "Countdown hinzufügen": "Add countdown", "Neuer Countdown": "New countdown", "z. B. Ferien in Italien": "e.g. holiday in Italy", "Jetzt! 🎉": "Now! 🎉", "Heute! 🎉": "Today! 🎉",
     // Personen und Fotos
-    "Familienmitglied hinzufügen": "Add family member", "Name & Kalender": "Name & calendar", "Kalender dieser Person": "This person's calendars",
+    "Familienmitglied hinzufügen": "Add family member", "Bearbeiten": "Edit", "Kalender dieser Person": "This person's calendars",
     "Bitte einen Namen eingeben.": "Please enter a name.", "Der Name darf höchstens 30 Zeichen haben.": "The name can have at most 30 characters.",
     "Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.": "Photo and colour can be changed later as usual: long press the photo.",
     "Foto wählen": "Choose photo", "Foto entfernen": "Remove photo", "Eigenes Foto …": "Own photo …", "Foto bereit, jetzt speichern.": "Photo ready, now save.",
@@ -273,7 +274,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     // Einstellungen
     "Einstellungen": "Settings", "⚙️ Einstellungen": "⚙️ Settings", "Einstellungen öffnen": "Open settings", "Kinder & Sterne": "Kids & stars", "Anzeige": "Display",
     "Foto & Farbe": "Photo & colour", "Kalender": "Calendars", "Ausblenden": "Hide", "Einblenden": "Show", "Kein Kalender": "No calendar", "＋ Familienmitglied hinzufügen": "＋ Add family member",
-    "Ausblenden gilt nur für dieses Gerät. Fest eingerichtete Personen (aus der Konfiguration) lassen sich nicht löschen, ihre Kalender aber hier ändern.": "Hiding only applies to this device. People set up in the configuration can't be deleted here, but you can change their calendars.",
+    "Ausblenden gilt nur für dieses Gerät. Entfernen gilt für alle Geräte; Personen aus der Konfiguration lassen sich hier zurückholen.": "Hiding only applies to this device. Removing applies to all devices; people from the configuration can be brought back here.",
+    "Entfernt": "Removed", "Liste für Aufgaben (leer = keine)": "List for tasks (empty = none)", "Zähler für Sterne": "Counter for stars", "Keine Sterne": "No stars",
+    "Speicherort für das Foto": "Where to store the photo", "Liste «Planer Bilder»": "List “Planer Bilder”",
     "Aufgaben & Ziele": "Tasks & goals", "Sterne auf 0": "Stars to 0", "Für alle Kinder": "For all children", "Ändern": "Change", "Zurücksetzen": "Reset",
     "✓ Sterne erst nach Bestätigung durch Eltern": "✓ Stars only after a parent confirms", "Sterne zählen sofort": "Stars count right away", "🔒 Eltern-Code aktiv": "🔒 Parent code on", "kein Eltern-Code": "no parent code",
     "🔔 Ton an": "🔔 Sound on", "🔕 Ton aus": "🔕 Sound off", "♥ Lieblingsessen": "♥ Favourite meals", "Lieblingsessen": "Favourite",
@@ -359,7 +362,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     [/^aktuell (\d+) Sterne?$/, "currently $1 stars"], [/^(\w{2,3}) (\d+)\.(\d+)\.( .*)?$/, (m, w, d, mo, x) => `${w} ${+d} ${EN_ARRAYS.MOS[mo - 1]}${x || ""}`],
     [/^Noch eine Liste anlegen:$/, "Create one more list:"], [/^Noch (\d+) Listen anlegen:$/, "Create $1 more lists:"], [/^✓ Eltern bestätigen \((\d+)\)$/, "✓ Parent check ($1)"],
     [/^Ausschnitt für (.+)$/, "Crop for $1"], [/^(\d+) \/ (\d+) ★ → (.*)$/, "$1 / $2 ★ → $3"],
-        [/^Kalender von (.+)$/, "Calendars of $1"], [/^Kalender von (.+) wieder wie in der Konfiguration\?$/, "Reset $1's calendars to the configuration?"],
+        [/^(.+) wieder wie in der Konfiguration\?$/, "Reset $1 to the configuration?"], [/^(.+) \(nicht gefunden\)$/, "$1 (not found)"], [/^«(.+)» gibt es schon\.$/, "“$1” already exists."],
     [/^Wie Karte \((.+)\)$/, "Like the card ($1)"], [/^Diese Einstellungen gelten nur für dieses Gerät\. Familienplaner (.+)\.$/, "These settings only apply to this device. Family planner $1."],
     [/^(\d+) ★ · (\d+) Tagesaufgaben · (\d+) grosse Ziele$/, "$1 ★ · $2 daily tasks · $3 big goals"], [/^📅 (.+)$/, "📅 $1"], [/^(.+) entfernen$/, "Remove $1"],
     [/^(.+) · ohne Bilder$/, (m, a) => `${trEN(a)} · without pictures`], [/^(.+) · ausgeblendet$/, (m, a) => `${trEN(a)} · hidden`],
@@ -462,6 +465,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     }
 
     static getStubConfig() { return {}; }
+    // Für die Einstellungen: alle bekannten Feiertage als [Schlüssel, Name] und die Vorauswahl
+    static get feiertage() { const e = easter(2026); return Object.entries(FEIERTAG_DEF).map(([k, f]) => [k, f(2026, e)[1]]); }
+    static get feiertageStandard() { return FEIERTAGE_STD.slice(); }
     // Tagesansicht: Spuren für Termine einer Spalte ([{ top, end }] in px). Nur Termine, die sich (transitiv)
     // überschneiden, teilen sich die Breite; ein allein stehender Termin bleibt voll breit. → [{ lane, n }]
     static dayLanes(items) {
@@ -509,22 +515,39 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
         dunkel: "auto",
         sprache: "auto",
       };
-      this._config = { ...def, ...config };
+      this._cfgBase = { ...def, ...config };
+      this._applyConfig();
+      if (this._hass) this._syncPersons();   // Konfiguration im laufenden Betrieb geändert
+      this._render();
+    }
+
+    // Haken für Erweiterungen: Optionen, die im Einstellungsdialog geändert wurden (überschreiben das YAML)
+    _cardOverrides() { return {}; }
+    // Haken für Erweiterungen: weitere Reiter im Einstellungsdialog ([{ id, icon, name, body }], body liefert HTML)
+    _extraSettingsTabs() { return []; }
+
+    // Wirksame Konfiguration = Standard + YAML + Einstellungsdialog
+    _applyConfig() {
+      // «bilderliste» gilt pro Gerät: In dieser Liste liegen die übrigen Einstellungen, sie kann sich nicht selbst enthalten
+      const liste = lsGet("fp-bilderliste", "");
+      this._config = { ...this._cfgBase, ...(liste ? { bilderliste: liste } : {}) };
+      const ov = this._cardOverrides();
+      this._ovSig = JSON.stringify(ov);
+      this._config = { ...this._config, ...ov };
       this._applyLang();
       FERIEN = (this._config.schulferien || []).filter((f) => f && f.von && f.bis).map((f) => [String(f.von), String(f.bis), f.name || "Ferien"]);
-      if (Array.isArray(this._config.feiertage)) FEIERTAGE = this._config.feiertage.map((k) => String(k).toLowerCase());
+      FEIERTAGE = Array.isArray(this._config.feiertage) ? this._config.feiertage.map((k) => String(k).toLowerCase()) : FEIERTAGE_STD;
       EIGENE_FEIERTAGE = this._config.eigene_feiertage || [];
       holidayCache = {};
       // Kopien, damit Farben am Tablet geändert werden können (Original bleibt als Standard)
       this._config.personen = (this._config.personen || []).map((p) => ({ ...p, farbeStandard: p.farbe }));
       this._basePersonen = this._config.personen.slice();
       this._extraSig = "";
-      this._render();
     }
 
     connectedCallback() {
       this._tick = setInterval(() => this._clock(), 15000);
-      this._poll = setInterval(() => { this._refreshCalendars(true); this._pollN = (this._pollN || 0) + 1; if (this._pollN % 6 === 0) this._loadExtras(); }, 5 * 60000);
+      this._poll = setInterval(() => { this._refreshCalendars(true); { const bl = this._hass && this._bildListe(); if (bl) this._loadTodo(bl); } this._pollN = (this._pollN || 0) + 1; if (this._pollN % 6 === 0) this._loadExtras(); }, 5 * 60000);
       this._mq = window.matchMedia("(orientation: landscape)");
       this._mqH = () => this._render();
       this._rsH = () => this._render();
@@ -816,7 +839,16 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
       ids.forEach((id) => this._loadTodo(id));
     }
 
+    // Nach geänderter Konfiguration: Listen laden, die bisher nicht gebraucht wurden
+    _loadNewTodos() {
+      if (!this._hass) return;
+      const c = this._config;
+      const ids = [...this._bringLists(), ...c.personen.map((p) => this._aufgabenId(p)), this._findByName("todo", c.countdowns)].filter(Boolean);
+      [...new Set(ids)].filter((id) => !this._todoSeen?.has(id)).forEach((id) => this._loadTodo(id));
+    }
+
     async _loadTodo(id) {
+      (this._todoSeen ||= new Set()).add(id);
       try {
         const r = await this._hass.callWS({ type: "todo/item/list", entity_id: id });
         this._todos[id] = r.items || [];
@@ -828,11 +860,18 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
 
     _subscribeWeather() {
       if (!this._hass || this._unsubWx || !this._config?.wetter || !this._hass.states[this._config.wetter]) return;
+      const id = this._wxId = this._config.wetter;
       try {
-        this._unsubWx = this._hass.connection.subscribeMessage((m) => { this._forecast = m.forecast || []; this._render(); },
-          { type: "weather/subscribe_forecast", entity_id: this._config.wetter, forecast_type: "daily" });
-        this._unsubWx.catch?.(() => { this._unsubWx = null; });
+        const sub = this._unsubWx = this._hass.connection.subscribeMessage((m) => { if (this._wxId !== id) return; this._forecast = m.forecast || []; this._render(); },
+          { type: "weather/subscribe_forecast", entity_id: id, forecast_type: "daily" });
+        sub.catch?.(() => { if (this._unsubWx === sub) this._unsubWx = null; });
       } catch (e) { this._unsubWx = null; }
+    }
+    // Andere Wetter-Entität gewählt: altes Abo beenden, neues beginnen
+    _resubscribeWeather() {
+      if (this._unsubWx) { this._unsubWx.then((u) => u && u()).catch(() => {}); this._unsubWx = null; }
+      this._wxId = null; this._forecast = [];
+      this._subscribeWeather();
     }
 
     // ---------- Abfragen ----------
@@ -893,12 +932,14 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
         let d = {};
         try { d = JSON.parse(i.description || "{}") || {}; } catch (e) { d = {}; }
         const farbe = /^#[0-9a-f]{6}$/i.test(d.farbe || "") ? d.farbe : "#1971c2";
-        out.push({ name: m[1].trim(), farbe, farbeStandard: farbe, kalender: Array.isArray(d.kalender) ? d.kalender : [], bilder: d.bilder !== false, extra: true, uid: i.uid });
+        out.push({ name: m[1].trim(), farbe, farbeStandard: farbe, kalender: Array.isArray(d.kalender) ? d.kalender : [], bilder: d.bilder !== false, ...this._personFelder(d), extra: true, uid: i.uid, daten: d });
       });
       const base = new Set((this._basePersonen || []).map((p) => p.name.toLowerCase()));
       return out.filter((p) => !base.has(p.name.toLowerCase()));
     }
-    // Änderungen an den fest eingerichteten Personen (Kalender, Bilder)
+    // Optionen einer Person aus dem Einstellungsdialog; "" = bewusst keine
+    _personFelder(d) { return Object.fromEntries(["aufgaben", "sterne", "foto"].filter((k) => typeof d[k] === "string").map((k) => [k, d[k]])); }
+    // Änderungen an den fest eingerichteten Personen (Name, Kalender, Aufgaben, Sterne, Foto, entfernt)
     _baseOverrides() {
       const base = new Map((this._basePersonen || []).map((p) => [p.name.toLowerCase(), p]));
       const out = {};
@@ -907,22 +948,30 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
         if (!m || !base.has(m[1].trim().toLowerCase())) return;
         let d = {};
         try { d = JSON.parse(i.description || "{}") || {}; } catch (e) { d = {}; }
-        out[base.get(m[1].trim().toLowerCase()).name] = { kalender: Array.isArray(d.kalender) ? d.kalender : null, bilder: d.bilder, uid: i.uid };
+        out[base.get(m[1].trim().toLowerCase()).name] = { kalender: Array.isArray(d.kalender) ? d.kalender : null, bilder: d.bilder, name: typeof d.name === "string" ? d.name.trim() : "", entfernt: d.entfernt === true, felder: this._personFelder(d), uid: i.uid, daten: d };
       });
       return out;
     }
     _syncPersons() {
+      if (JSON.stringify(this._cardOverrides()) !== this._ovSig) {
+        const wetter = this._config.wetter;
+        this._applyConfig();
+        if (this._config.wetter !== wetter) this._resubscribeWeather();
+        this._render();
+      }
       const ex = this._extraPersons();
       const ov = this._baseOverrides();
-      const sig = JSON.stringify([ex.map((p) => [p.name, p.farbe, p.kalender, p.bilder]), ov]);
+      const sig = JSON.stringify([ex, ov]);
       if (sig === this._extraSig) return;
       this._extraSig = sig;
       const base = (this._basePersonen || []).map((p) => {
         const o = ov[p.name];
         if (!o) return p;
-        return { ...p, kalender: o.kalender || p.kalender, bilder: o.bilder === undefined ? p.bilder : o.bilder !== false, override: o.uid };
+        return { ...p, name: o.name || p.name, yamlName: p.name, kalender: o.kalender || p.kalender, bilder: o.bilder === undefined ? p.bilder : o.bilder !== false, ...o.felder, override: o.uid, daten: o.daten, entfernt: o.entfernt };
       });
-      this._config.personen = [...base, ...ex];
+      this._entfernt = base.filter((p) => p.entfernt);
+      this._config.personen = [...base.filter((p) => !p.entfernt), ...ex];
+      this._loadNewTodos();
       this._refreshCalendars(true);
       this._loadExtras();
     }
@@ -941,64 +990,123 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
       else await h.callService("todo", "add_item", { item: `Foto ${p.name}`, description: value }, { entity_id: liste });
       await this._loadTodo(liste);
     }
+    // Fest eingerichtete Person (YAML): nur die Abweichungen speichern
+    async _savePersonOverride(p, daten) {
+      const h = this._hass, liste = this._bildListe();
+      const description = JSON.stringify({ ...daten, basis: true });
+      if (p.override) await h.callService("todo", "update_item", { item: p.override, description }, { entity_id: liste });
+      else await h.callService("todo", "add_item", { item: `Person ${p.yamlName || p.name}`, description }, { entity_id: liste });
+    }
+    // Nach dem Umbenennen: Foto, Farbe, Aufgaben, Belohnung und Geburtstag hängen am Namen
+    async _renamePersonData(from, to) {
+      if (from === to) return;
+      const liste = this._bildListe(), items = this._todos[liste] || [];
+      for (const pre of ["Foto ", "Farbe ", "Kind ", "Belohnung ", "Geburtstag: "]) {
+        const it = items.find((i) => i.summary === pre + from);
+        if (it && !items.some((i) => i.summary === pre + to)) await this._hass.callService("todo", "update_item", { item: it.uid, rename: pre + to }, { entity_id: liste });
+      }
+      if (this._hidden.delete(from)) { this._hidden.add(to); lsSet("fp-hidden", JSON.stringify([...this._hidden])); }
+    }
+    _removePerson(p) {
+      const h = this._hass, liste = this._bildListe();
+      this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
+        if (p.extra) {
+          await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
+          const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
+          if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
+        } else await this._savePersonOverride(p, { ...p.daten, entfernt: true });
+        await this._loadTodo(liste);
+      });
+    }
+    // Auswahlliste mit Entitäten; der aktuelle Wert bleibt wählbar, auch wenn es ihn (gerade) nicht gibt
+    _entityOptions(domain, cur, none, filter = () => true) {
+      const st = this._hass.states;
+      const ids = Object.keys(st).filter((id) => id.startsWith(domain + ".") && (id === cur || filter(st[id]))).map((id) => [id, st[id].attributes.friendly_name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+      if (cur && !st[cur]) ids.unshift([cur, `${cur} (nicht gefunden)`]);
+      return `${none == null ? "" : `<option value="">${esc(none)}</option>`}${ids.map(([id, n]) => `<option value="${esc(id)}" ${id === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
+    }
+    // Ankreuzliste mit Entitäten. Nicht gefundene Einträge bleiben angekreuzt, damit sie beim Speichern nicht verloren gehen
+    _entityChecks(domain, list, filter = () => true, attr = "") {
+      const st = this._hass.states, sel = new Set(), fehlt = [];
+      (list || []).forEach((n) => { const id = this._findByName(domain, String(n)); if (id) sel.add(id); else fehlt.push(String(n)); });
+      const rows = Object.keys(st).filter((id) => id.startsWith(domain + ".") && (sel.has(id) || filter(st[id]))).map((id) => [id, st[id].attributes.friendly_name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+      // CalDAV-Namen wie «Kalender (Name <adresse>)» ohne Adresse zeigen, solange sie eindeutig bleiben; ganz im Tooltip
+      const kurz = (n) => n.replace(/\s*<[^<>\s]+@[^<>\s]+>/g, "").trim() || n;
+      const anzahl = {};
+      rows.forEach(([, n]) => (anzahl[kurz(n)] = (anzahl[kurz(n)] || 0) + 1));
+      const alle = [...rows.map(([v, n]) => [v, anzahl[kurz(n)] > 1 ? n : kurz(n), n]), ...fehlt.map((n) => [n, `${n} (nicht gefunden)`, n])];
+      return alle.map(([v, n, voll]) => `<label title="${esc(voll)}"><input type="checkbox" ${attr} value="${esc(v)}" ${sel.has(v) || fehlt.includes(v) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("");
+    }
     _openPerson(p) {
       const h = this._hass, liste = this._bildListe();
       if (!liste) { this._openConfirm("Dafür braucht es die Liste «Planer Bilder». Oben auf «Jetzt anlegen» tippen.", "OK", async () => {}); return; }
       const FARBEN = ["#d6336c", "#e8590c", "#2b8a3e", "#7048e8", "#1971c2", "#0c8599", "#f08c00", "#c92a2a", "#a61e4d", "#5f3dc4", "#66a80f", "#495057"];
       const used = new Set(this._config.personen.map((x) => x.farbe));
+      const fest = !!p && !p.extra;
+      const yaml = fest ? this._basePersonen.find((x) => x.name === (p.yamlName || p.name)) || p : null;
       let farbe = p?.farbe || FARBEN.find((c) => !used.has(c)) || FARBEN[0];
-      const cals = Object.keys(h.states).filter((id) => id.startsWith("calendar.")).map((id) => ({ id, name: h.states[id].attributes.friendly_name || id }))
-        .filter((c) => !this._cals([this._config.essensplan]).includes(c.id)).sort((a, b) => a.name.localeCompare(b.name));
-      const sel = new Set(p ? this._cals(p.kalender) : []);
+      const ess = this._cals([this._config.essensplan]);
+      const cals = this._entityChecks("calendar", p?.kalender, (x) => !ess.includes(x.entity_id));
+      const root = this.shadowRoot;
+      const auswahl = () => [...root.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
+      const vorher = p ? (p.kalender || []).map((n) => this._findByName("calendar", String(n)) || String(n)) : [];
+      const gleich = (a, b) => JSON.stringify([...new Set(a)].sort()) === JSON.stringify([...new Set(b)].sort());
+      let busy = false;
       this._mh = {
-        farbe: (el) => { farbe = el.dataset.v; this.shadowRoot.querySelectorAll("#modal .sw").forEach((b) => b.classList.toggle("on", b === el)); this.shadowRoot.querySelector("#modal .dlg-h").style.setProperty("--c", farbe); },
+        farbe: (el) => { farbe = el.dataset.v; root.querySelectorAll("#modal .sw").forEach((b) => b.classList.toggle("on", b === el)); root.querySelector("#modal .dlg-h").style.setProperty("--c", farbe); },
         save: async () => {
-          if (p && !p.extra) {
-            const kal0 = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-            const d0 = JSON.stringify({ basis: true, kalender: kal0 });
-            if (p.override) await h.callService("todo", "update_item", { item: p.override, description: d0 }, { entity_id: liste });
-            else await h.callService("todo", "add_item", { item: `Person ${p.name}`, description: d0 }, { entity_id: liste });
-            await this._loadTodo(liste);
-            this._modal("");
-            return;
-          }
-          const name = this.shadowRoot.querySelector("#fp-in").value.trim();
-          const fl = this.shadowRoot.querySelector("#modal .flash");
+          if (busy) return;
+          const name = root.querySelector("#fp-in").value.trim();
+          const fl = root.querySelector("#modal .flash");
           if (!name) { fl.textContent = "Bitte einen Namen eingeben."; return; }
           if (/[|]/.test(name) || name.length > 30) { fl.textContent = "Der Name darf höchstens 30 Zeichen haben."; return; }
-          const clash = this._config.personen.some((x) => x.name.toLowerCase() === name.toLowerCase() && x !== p);
+          const n0 = name.toLowerCase();
+          const clash = this._config.personen.some((x) => x.name.toLowerCase() === n0 && x !== p && !(p && x.name === p.name))
+            || this._basePersonen.some((x) => x.name.toLowerCase() === n0 && x !== yaml);
           if (clash) { fl.textContent = `«${name}» gibt es schon.`; return; }
-          const kal = [...this.shadowRoot.querySelectorAll("#modal .calpick input:checked")].map((i) => i.value);
-          const description = JSON.stringify({ farbe, kalender: kal });
-          if (p?.uid) {
-            if (p.name !== name) {
-              await h.callService("todo", "update_item", { item: p.uid, rename: `Person ${name}`, description }, { entity_id: liste });
-              const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-              if (foto) await h.callService("todo", "update_item", { item: foto.uid, rename: `Foto ${name}` }, { entity_id: liste });
-            } else await h.callService("todo", "update_item", { item: p.uid, description }, { entity_id: liste });
-          } else await h.callService("todo", "add_item", { item: `Person ${name}`, description }, { entity_id: liste });
-          await this._loadTodo(liste);
-          this._modal("");
+          const kal = auswahl();
+          const felder = { aufgaben: root.querySelector("#fp-aufg").value.trim(), sterne: root.querySelector("#fp-sterne").value, foto: root.querySelector("#fp-foto").value };
+          busy = true;
+          try {
+            if (fest) {
+              const d = { ...(p.daten || {}) };
+              // Nur speichern, was vom YAML abweicht; der Rest folgt weiter der Konfiguration
+              if (name === yaml.name) delete d.name; else d.name = name;
+              if (!gleich(kal, vorher)) d.kalender = kal;
+              const std = { aufgaben: this._aufgabenName(yaml) || "", sterne: yaml.sterne || "", foto: yaml.foto || "" };
+              for (const k of Object.keys(felder)) { if (felder[k] === std[k]) delete d[k]; else d[k] = felder[k]; }
+              await this._savePersonOverride(p, d);
+            } else {
+              const description = JSON.stringify({ ...(p?.daten || {}), farbe, kalender: kal, ...felder });
+              if (p?.uid) await h.callService("todo", "update_item", { item: p.uid, description, ...(p.name !== name ? { rename: `Person ${name}` } : {}) }, { entity_id: liste });
+              else await h.callService("todo", "add_item", { item: `Person ${name}`, description }, { entity_id: liste });
+            }
+            if (p) await this._renamePersonData(p.name, name);
+            await this._loadTodo(liste);
+            this._modal("");
+          } catch (err) { fl.textContent = `Speichern fehlgeschlagen: ${err?.message || err?.code || err}`; }
+          finally { busy = false; }
         },
-        reset: () => this._openConfirm(`Kalender von ${p.name} wieder wie in der Konfiguration?`, "Zurücksetzen", async () => {
+        reset: () => this._openConfirm(`${p.name} wieder wie in der Konfiguration?`, "Zurücksetzen", async () => {
           await h.callService("todo", "remove_item", { item: p.override }, { entity_id: liste });
+          await this._renamePersonData(p.name, p.yamlName);
           await this._loadTodo(liste);
         }),
-        del: () => this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
-          await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
-          const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-          if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
-          await this._loadTodo(liste);
-        }),
+        del: () => this._removePerson(p),
       };
+      const listen = Object.keys(h.states).filter((id) => id.startsWith("todo.")).map((id) => h.states[id].attributes.friendly_name || id).sort();
       this._modal(`
-        <div class="dlg-h" style="--c:${farbe}"><span class="bar"></span><h2>${p ? (p.extra ? `${esc(p.name)} bearbeiten` : `Kalender von ${esc(p.name)}`) : "Familienmitglied hinzufügen"}</h2></div>
+        <div class="dlg-h" style="--c:${farbe}"><span class="bar"></span><h2>${p ? `${esc(p.name)} bearbeiten` : "Familienmitglied hinzufügen"}</h2></div>
         <div class="dlg-b">
-          ${p && !p.extra ? "" : `<label class="kw">Name<input id="fp-in" type="text" maxlength="30" autofocus placeholder="z. B. Grosi, Leo" value="${esc(p?.name || "")}"></label>
-          <div class="farben left"><span class="lbl">Farbe</span>
+          <label class="kw">Name<input id="fp-in" type="text" maxlength="30" ${p ? "" : "autofocus"} placeholder="z. B. Grosi, Leo" value="${esc(p?.name || "")}"></label>
+          ${fest ? "" : `<div class="farben left"><span class="lbl">Farbe</span>
             ${FARBEN.map((c) => `<button class="sw ${c === farbe ? "on" : ""}" data-m="farbe" data-v="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`}
           <div class="sect">Kalender dieser Person</div>
-          <div class="calpick">${cals.length ? cals.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") : `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
+          <div class="calpick">${cals || `<p class="hint2">Noch keine Kalender in Home Assistant. Zuerst einen Kalender einbinden (z. B. «Local Calendar» oder CalDAV).</p>`}</div>
+          <label class="kw">Liste für Aufgaben (leer = keine)<input id="fp-aufg" type="text" list="fp-listen" autocomplete="off" value="${esc(p ? this._aufgabenName(p) || "" : "")}"></label>
+          <datalist id="fp-listen">${listen.map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>
+          <label class="kw">Zähler für Sterne<select id="fp-sterne">${this._entityOptions("counter", p?.sterne || "", "Keine Sterne")}</select></label>
+          <label class="kw">Speicherort für das Foto<select id="fp-foto">${this._entityOptions("input_text", p?.foto || "", "Liste «Planer Bilder»")}</select></label>
           <p class="hint2">Foto und Farbe lassen sich danach wie gewohnt ändern: lange auf das Foto drücken.</p>
           <div class="flash"></div>
         </div>
@@ -1093,7 +1201,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
       app.querySelectorAll("[data-scroll]").forEach((el) => { if (scrolls[el.dataset.scroll] != null) el.scrollTop = scrolls[el.dataset.scroll]; });
       if (this._slide) { const m = app.querySelector(".main"); if (m) m.classList.add(this._slide > 0 ? "slide-l" : "slide-r"); this._slide = 0; }
       if (this._view === "woche") requestAnimationFrame(() => this._fitWeek());
-      if (this._kidOpen) this._renderKid();
+      // Einstellungen nicht neu zeichnen, solange dort ein Feld bearbeitet wird (Eingabe ginge verloren)
+      const feld = this._kidOpen === "__settings__" ? root.activeElement?.closest?.("#kid select, #kid input:not([type=checkbox])") : null;
+      if (this._kidOpen && !feld) this._renderKid();
       this._bdayAutoParty();
       if (this._needScrollNow) { this._needScrollNow = false; const nl = app.querySelector(".nowline"); if (nl) nl.closest("[data-scroll]").scrollTop = Math.max(0, nl.offsetTop - 120); }
     }
@@ -2324,11 +2434,15 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
       const tab = this._setTab;
       const tabs = [["familie", "👨‍👩‍👧", "Familie"], ["kinder", "⭐", "Kinder & Sterne"], ["essen", "🍝", "Essen"], ["bald", "⏳", "Bald"], ["anzeige", "🎨", "Anzeige"]]
         .filter(([t]) => t !== "kinder" || this._kids().length);
+      const extra = this._extraSettingsTabs();
+      tabs.push(...extra.map((x) => [x.id, x.icon, x.name]));
       const liste = this._bildListe();
       const items = this._todos[liste] || [];
       const noList = !liste ? `<p class="sethint">Für diese Einstellungen braucht es die Liste «Planer Bilder». Oben auf «Jetzt anlegen» tippen.</p>` : "";
       let body = "";
-      if (tab === "familie") {
+      const ext = extra.find((x) => x.id === tab);
+      if (ext) body = (ext.liste === false ? "" : noList) + ext.body();
+      else if (tab === "familie") {
         body = `<div class="setlist">${this._config.personen.map((p) => {
           const hid = this._hidden.has(p.name);
           const cal = this._calNames(p);
@@ -2337,13 +2451,14 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
             <div class="settxt"><b>${esc(p.name)}</b><span>${cal ? `📅 ${esc(cal)}` : "Kein Kalender"}${hid ? " · ausgeblendet" : ""}</span></div>
             <button class="btn ghost" data-k="s-bday" data-name="${esc(p.name)}">🎂 ${this._bdayDate(p) ? `${this._bdayDate(p).d}.${this._bdayDate(p).m}.` : "Geburtstag"}</button>
             <button class="btn ghost" data-k="s-photo" data-name="${esc(p.name)}">Foto &amp; Farbe</button>
-            <button class="btn ghost" data-k="s-person" data-name="${esc(p.name)}">${p.extra ? "Name &amp; Kalender" : "Kalender"}</button>
+            <button class="btn ghost" data-k="s-person" data-name="${esc(p.name)}">Bearbeiten</button>
             <button class="btn ghost" data-k="s-hide" data-name="${esc(p.name)}">${hid ? "Einblenden" : "Ausblenden"}</button>
-            ${p.extra ? `<button class="setdel" data-k="s-del" data-name="${esc(p.name)}" aria-label="${esc(p.name)} entfernen">🗑</button>` : `<span class="setdel ph"></span>`}
+            ${this._config.personen.length > 1 ? `<button class="setdel" data-k="s-del" data-name="${esc(p.name)}" aria-label="${esc(p.name)} entfernen">🗑</button>` : `<span class="setdel ph"></span>`}
           </div>`;
         }).join("")}</div>
         ${this._config.personen_hinzufuegen === false ? "" : `<button class="btn setadd" data-k="s-add">＋ Familienmitglied hinzufügen</button>`}
-        <p class="sethint">Ausblenden gilt nur für dieses Gerät. Fest eingerichtete Personen (aus der Konfiguration) lassen sich nicht löschen, ihre Kalender aber hier ändern.</p>`;
+        ${this._entfernt?.length ? `<div class="setcard col"><b>Entfernt</b><div class="setchips">${this._entfernt.map((p) => `<span class="setchip">${esc(p.name)}<button data-k="s-back" data-uid="${esc(p.override)}" aria-label="Wieder zeigen">↺</button></span>`).join("")}</div></div>` : ""}
+        <p class="sethint">Ausblenden gilt nur für dieses Gerät. Entfernen gilt für alle Geräte; Personen aus der Konfiguration lassen sich hier zurückholen.</p>`;
       } else if (tab === "kinder") {
         const st = this._kidSettings();
         body = `<div class="setlist">${this._kids().map((p) => {
@@ -2401,6 +2516,9 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
         </div></div>`;
       const nb = k.querySelector(".setbody");
       if (nb && scroll) nb.scrollTop = scroll;
+      // Handy: Reiter liegen in einer Zeile; den aktiven sichtbar halten
+      const nav = k.querySelector(".setnav"), on = nav?.querySelector(".on");
+      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
     }
     async _settingsClick(el) {
       const k = el.dataset.k, h = this._hass, liste = this._bildListe();
@@ -2420,13 +2538,13 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
         case "s-add": if (need()) this._openPerson(null); return;
         case "s-hide": { const n = el.dataset.name; this._hidden.has(n) ? this._hidden.delete(n) : this._hidden.add(n); lsSet("fp-hidden", JSON.stringify([...this._hidden])); this._render(); return; }
         case "s-del": {
-          const p = person(); if (!p || !p.uid) return;
-          return this._openConfirm(`${p.name} aus dem Planer entfernen? Die Kalender selbst bleiben unverändert.`, "Entfernen", async () => {
-            await h.callService("todo", "remove_item", { item: p.uid }, { entity_id: liste });
-            const foto = (this._todos[liste] || []).find((i) => i.summary === `Foto ${p.name}`);
-            if (foto) await h.callService("todo", "remove_item", { item: foto.uid }, { entity_id: liste });
-            await this._loadTodo(liste);
-          });
+          const p = person(); if (p && need()) this._removePerson(p);
+          return;
+        }
+        case "s-back": {
+          const p = (this._entfernt || []).find((x) => x.override === el.dataset.uid);
+          if (p && need()) { await this._savePersonOverride(p, { ...p.daten, entfernt: undefined }); await this._loadTodo(liste); }
+          return;
         }
         case "s-kid": { const p = person(); if (p && need()) { this._kidSetTab = "tages"; this._openKidSettings(p); } return; }
         case "s-kidopt": { const p = this._kids()[0]; if (p && need()) { this._kidSetTab = "opt"; this._openKidSettings(p); } return; }
@@ -3829,6 +3947,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
   .farben.left .lbl { text-align:left; }
   .calpick { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:6px; max-height:220px; overflow:auto; }
   .calpick label, .chk { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:var(--soft); font-size:14px; cursor:pointer; }
+  .calpick label span { min-width:0; overflow-wrap:anywhere; }
   .dlg-b .calpick input, .dlg-b .chk input { width:20px; height:20px; padding:0; margin:0; border:0; flex:none; accent-color:var(--accent); }
   .chk { background:none; padding:4px 0; }
   .hcell { display:flex; justify-content:center; }
@@ -4244,7 +4363,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
   .setchips { display:flex; flex-wrap:wrap; gap:8px; }
   .setchip { display:inline-flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; border-radius:12px; background:var(--soft); font-size:14px; font-weight:600; }
   .setchip small { color:var(--ink2); font-weight:500; }
-  .setchip button { width:28px; height:28px; border-radius:8px; background:var(--paper); font-size:13px; font-weight:700; color:var(--ink2); }
+  .setchip button { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--paper); font-size:13px; font-weight:700; color:var(--ink2); }
   .seg.big { flex-wrap:wrap; }
   .seg.big button { padding:10px 16px; font-size:15px; }
   .setview .blist { max-height:none; }
@@ -4374,6 +4493,7 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
   .dlg-b .desc { margin:4px 0 0; color:var(--ink2); font-size:15px; line-height:1.4; }
   .dlg-b .q { font-size:18px; margin:12px 0 4px; }
   .dlg-b input, .dlg-b textarea { width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); resize:vertical; }
+  .dlg-b select { width:100%; font:inherit; font-size:16px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
   .dlg-b input:focus, .dlg-b textarea:focus { outline:none; border-color:var(--ink2); }
   .sug { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .sug .lbl { width:100%; font-size:13px; color:var(--ink3); }
@@ -4549,7 +4669,8 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
   const TAG = "familienplaner-card";
 
   // Methoden der Basis, auf die sich die Erweiterungen verlassen
-  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo"];
+  const BASE_CONTRACT = ["_headerExtraButtons", "_draw", "_click", "_openEvent", "_modal", "_modalClick", "_refreshCalendars", "_calInvalidate", "_cals", "_loadTodo",
+    "_cardOverrides", "_extraSettingsTabs", "_settingsClick", "_settingsChange", "_applyConfig", "_syncPersons", "_loadTodos", "_bildListe", "_bringLists", "_findByName", "_entityOptions", "_entityChecks", "_renderKid"];
 
   const Card = customElements.get(TAG);
   if (!Card) {
@@ -5423,4 +5544,312 @@ globalThis.__FP_PLUS_META__ = {"version":"2.2.0","base":"1.17.0"};
     name?.addEventListener("keydown", enter);
     details.addEventListener("keydown", enter);
   }
+})();
+// ---- src/60-karten-optionen.js ----
+// Familienplaner Plus – alle Optionen der Karte im Einstellungsdialog (Reiter «Karte», «Kalender & Listen», «Ferien»).
+// Gespeichert wird in der Liste «Planer Bilder» (Eintrag «Karten-Einstellungen», JSON), wie die übrigen
+// Einstellungen für alle Geräte. Diese Werte überschreiben das YAML; gespeichert wird nur, was davon abweicht.
+// Ausnahme «bilderliste»: Sie bestimmt, wo die Einstellungen liegen, und gilt deshalb pro Gerät (localStorage).
+// Optionen einzelner Personen (Name, Kalender, Aufgaben, Sterne, Foto) stehen im Personendialog der Basis.
+(() => {
+  const P = globalThis.__FP_PLUS__;
+  if (!P || !P.active) return;
+  const Card = P.Card;
+  const ITEM = "Karten-Einstellungen";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Texte ----------
+  const TXT = {
+    de: {
+      tabKarte: "Karte", tabDaten: "Kalender & Listen", tabFerien: "Ferien",
+      all: "Gilt für alle Geräte und geht der YAML-Konfiguration vor. Andere Geräte übernehmen Änderungen nach spätestens fünf Minuten.",
+      reset: "↺ Wie in der Konfiguration", on: "An", off: "Aus", auto: "Automatisch", none: "Keine",
+      sprache: "Sprache", dunkel: "Dunkles Design (Standard)", dunkelHint: "Unter «Anzeige» lässt sich das für einzelne Geräte ändern.",
+      ha: "Wie Home Assistant", sonne: "Nach Sonnenuntergang", hell: "Immer hell", dark: "Immer dunkel",
+      kompakt: "Kompakte Ansicht", kinderansicht: "Sterne und Kinderansicht", kinderHint: "Erscheint, sobald eine Person einen Zähler für Sterne hat.", personen: "Knopf «+ Person»",
+      zuhause: "Knopf zu einem anderen Dashboard", link: "Pfad, z. B. /dashboard-zuhause (leer = kein Knopf)", label: "Beschriftung", linkErr: "Der Pfad muss mit einem einzelnen / beginnen.",
+      familie: "Familie (gemeinsamer Kalender)", name: "Name", farbe: "Farbe", nameErr: "Bitte einen Namen eingeben.",
+      geburtstage: "Kalender mit Geburtstagen", essensplan: "Kalender für den Essensplan", countdowns: "Liste für Countdowns", listHint: "Leer = aus. Gibt es den Namen noch nicht, bietet der Planer oben «Jetzt anlegen» an.",
+      bring: "Einkaufslisten", bringHint: "Nichts angekreuzt = alle Bring!-Listen.",
+      wetter: "Wetter", aussen: "Aussentemperatur", aussenOff: "Aus der Wetter-Entität", abfall: "Abfallsensor", notiz: "Pinnwand",
+      bilderliste: "Liste für Einstellungen und Bilder", bilderHint: "Gilt nur für dieses Gerät: In dieser Liste liegen alle Einstellungen, Personen und Bilder. Mit einer anderen Liste gelten deren Einstellungen; es wird nichts kopiert.",
+      schulferien: "Schulferien", schulferienKal: "Kalender mit Schulferien", feiertage: "Feiertage", eigene: "Eigene Feiertage",
+      empty: "Noch keine Einträge.", add: "＋ Hinzufügen", from: "Von", to: "Bis (inklusive)", date: "Datum", edit: "Eintrag bearbeiten", create: "Eintrag hinzufügen", del: "Entfernen", cancel: "Abbrechen", save: "Speichern",
+      dateErr: "Bitte ein gültiges Datum wählen.", orderErr: "Das Ende liegt vor dem Beginn.", err: "Nicht gespeichert", noList: "Zuerst die Liste «Planer Bilder» anlegen.", ferien: "Ferien", feiertag: "Feiertag", noEnt: "Nichts Passendes in Home Assistant gefunden.",
+    },
+    en: {
+      tabKarte: "Card", tabDaten: "Calendars & lists", tabFerien: "Holidays",
+      all: "Applies to all devices and takes precedence over the YAML configuration. Other devices pick up changes within five minutes.",
+      reset: "↺ Use the configuration", on: "On", off: "Off", auto: "Automatic", none: "None",
+      sprache: "Language", dunkel: "Dark design (default)", dunkelHint: "Individual devices can override this under “Display”.",
+      ha: "Like Home Assistant", sonne: "After sunset", hell: "Always light", dark: "Always dark",
+      kompakt: "Compact view", kinderansicht: "Stars and kids' view", kinderHint: "Appears once a person has a counter for stars.", personen: "“+ Person” button",
+      zuhause: "Button to another dashboard", link: "Path, e.g. /dashboard-home (empty = no button)", label: "Label", linkErr: "The path must start with a single /.",
+      familie: "Family (shared calendar)", name: "Name", farbe: "Colour", nameErr: "Please enter a name.",
+      geburtstage: "Calendars with birthdays", essensplan: "Calendar for the meal plan", countdowns: "List for countdowns", listHint: "Empty = off. If the name doesn't exist yet, the planner offers “Create now” at the top.",
+      bring: "Shopping lists", bringHint: "Nothing ticked = all Bring! lists.",
+      wetter: "Weather", aussen: "Outdoor temperature", aussenOff: "From the weather entity", abfall: "Waste sensor", notiz: "Message board",
+      bilderliste: "List for settings and pictures", bilderHint: "Only applies to this device: this list holds all settings, people and pictures. Another list brings its own settings; nothing is copied.",
+      schulferien: "School holidays", schulferienKal: "Calendars with school holidays", feiertage: "Public holidays", eigene: "Your own holidays",
+      empty: "No entries yet.", add: "＋ Add", from: "From", to: "To (inclusive)", date: "Date", edit: "Edit entry", create: "Add entry", del: "Remove", cancel: "Cancel", save: "Save",
+      dateErr: "Please choose a valid date.", orderErr: "The end is before the start.", err: "Not saved", noList: "Create the list “Planer Bilder” first.", ferien: "Holidays", feiertag: "Holiday", noEnt: "Nothing suitable found in Home Assistant.",
+    },
+  };
+  const T = (card) => {
+    const want = String(card._config?.sprache || "auto").toLowerCase();
+    const ha = String(card._hass?.locale?.language || card._hass?.language || globalThis.navigator?.language || "de").toLowerCase();
+    return TXT[want === "de" || want === "en" ? want : ha.startsWith("de") ? "de" : "en"];
+  };
+
+  // ---------- Optionen: Prüfung beim Lesen ----------
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const isDate = (s) => {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s ?? ""));
+    if (!m) return false;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  };
+  const str = (v) => typeof v === "string";
+  const bool = (v) => typeof v === "boolean";
+  const strs = (v) => Array.isArray(v) && v.every(str);
+  const oneOf = (...o) => (v) => o.includes(v);
+  const isLink = (v) => v === "" || (str(v) && /^\/(?![/\\])/.test(v));
+  const VALID = {
+    sprache: oneOf("auto", "de", "en"), dunkel: oneOf("auto", "sonne", "hell", "dunkel"),
+    kompakt: bool, kinderansicht: bool, personen_hinzufuegen: bool,
+    zuhause_link: isLink, zuhause_name: str,
+    familie: (v) => !!v && str(v.name) && HEX.test(v.farbe) && strs(v.kalender),
+    geburtstage: strs, essensplan: str, countdowns: str, bring: strs,
+    wetter: str, aussentemperatur: (v) => v === null || v === false || str(v), abfall: str, notiz: str,
+    schulferien: (v) => Array.isArray(v) && v.every((f) => f && isDate(f.von) && isDate(f.bis)),
+    schulferien_kalender: strs, feiertage: strs,
+    eigene_feiertage: (v) => Array.isArray(v) && v.every((f) => f && isDate(f.datum)),
+  };
+  const clean = (raw) => Object.fromEntries(Object.entries(raw || {}).filter(([k, v]) => Object.hasOwn(VALID, k) && VALID[k](v)));
+
+  // ---------- Lesen und Speichern ----------
+  const item = (card) => (card._todos?.[card._bildListe()] || []).find((i) => i.summary === ITEM);
+  const stored = (card) => {
+    try { const d = JSON.parse(item(card)?.description || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch { return {}; }
+  };
+  // patch: { option: Wert } bzw. undefined = zurück zum YAML
+  const merge = (base, patch) => {
+    const out = { ...base };
+    for (const [k, v] of Object.entries(patch || {})) { if (v === undefined) delete out[k]; else out[k] = v; }
+    return out;
+  };
+  P.patch("_cardOverrides", () => function () { return clean(merge(stored(this), this._fpoPatch)); });
+
+  // Sofort anwenden, dann der Reihe nach speichern. Vor dem Schreiben die Liste frisch laden,
+  // damit Änderungen anderer Geräte an anderen Optionen erhalten bleiben.
+  const change = (card, patch) => {
+    const liste = card._bildListe();
+    if (!liste) { card._fpoErr = T(card).noList; card._renderKid(); return Promise.resolve(); }
+    card._fpoErr = "";
+    card._fpoPatch = { ...card._fpoPatch, ...patch };
+    card._syncPersons();
+    card._renderKid();
+    const run = async () => {
+      try {
+        const h = card._hass;
+        const r = await h.callWS({ type: "todo/item/list", entity_id: liste });
+        const it = (r.items || []).find((i) => i.summary === ITEM);
+        let cur = {};
+        try { cur = JSON.parse(it?.description || "{}") || {}; } catch { cur = {}; }
+        const description = JSON.stringify(merge(cur, patch));
+        if (it) await h.callService("todo", "update_item", { item: it.uid, description }, { entity_id: liste });
+        else await h.callService("todo", "add_item", { item: ITEM, description }, { entity_id: liste });
+        await card._loadTodo(liste);
+      } catch (err) {
+        console.warn("Familienplaner Plus: Einstellungen", err);
+        card._fpoErr = `${T(card).err}: ${err?.message || err?.code || err}`;
+      }
+      // Erledigt (oder fehlgeschlagen): ab jetzt zählt der gespeicherte Stand, ausser es kam schon eine neuere Änderung
+      const rest = { ...card._fpoPatch };
+      for (const k of Object.keys(patch)) if (rest[k] === patch[k]) delete rest[k];
+      card._fpoPatch = rest;
+      card._syncPersons();
+      card._render();
+    };
+    return (card._fpoQueue = (card._fpoQueue || Promise.resolve()).then(run));
+  };
+
+  // ---------- Vergleich mit dem YAML ----------
+  const ids = (card, domain, list) => [...new Set((Array.isArray(list) ? list : []).map((n) => card._findByName(domain, String(n)) || String(n)))].sort();
+  const single = (domain) => (card, v) => (v === false ? false : v ? card._findByName(domain, String(v)) || String(v) : "");
+  const NORM = {
+    kompakt: (c, v) => !!v, kinderansicht: (c, v) => v !== false, personen_hinzufuegen: (c, v) => v !== false,
+    sprache: (c, v) => String(v || "auto").toLowerCase(), dunkel: (c, v) => String(v || "auto").toLowerCase(),
+    familie: (c, v) => [v?.name || "", String(v?.farbe || "").toLowerCase(), ids(c, "calendar", v?.kalender)],
+    geburtstage: (c, v) => ids(c, "calendar", v), schulferien_kalender: (c, v) => ids(c, "calendar", v), bring: (c, v) => ids(c, "todo", v),
+    feiertage: (c, v) => (Array.isArray(v) ? v.map((k) => String(k).toLowerCase()) : Card.feiertageStandard).sort(),
+    wetter: single("weather"), aussentemperatur: single("sensor"), abfall: single("sensor"), notiz: single("input_text"),
+  };
+  const norm = (card, key, v) => JSON.stringify((NORM[key] || ((c, x) => x || ""))(card, v));
+  // Gleich wie im YAML → nichts speichern, damit spätere Änderungen im YAML weiter wirken
+  const set = (card, values) => change(card, Object.fromEntries(Object.entries(values).map(([k, v]) => [k, norm(card, k, v) === norm(card, k, card._cfgBase[k]) ? undefined : v])));
+
+  P.options = { keys: Object.keys(VALID), clean, isDate, isLink, set, change };
+
+  // ---------- Bausteine der Oberfläche ----------
+  const box = (card, keys, title, content, hint = "") => {
+    const ov = card._cardOverrides();
+    const own = keys.some((k) => k in ov);
+    return `<div class="setcard col" data-opt="${keys[0]}"><b>${esc(title)}</b>${content}${hint ? `<p class="sethint">${esc(hint)}</p>` : ""}${own ? `<button class="btn ghost" data-k="fpo-reset" data-opt="${keys.join(",")}">${esc(T(card).reset)}</button>` : ""}</div>`;
+  };
+  const seg = (key, cur, opts) => `<div class="seg big">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? "on" : ""}" data-k="fpo-seg" data-opt="${key}" data-v="${v}">${esc(t)}</button>`).join("")}</div>`;
+  const onOff = (card, key, title, hint) => { const t = T(card); return box(card, [key], title, seg(key, JSON.parse(norm(card, key, card._config[key])), [[true, t.on], [false, t.off]]), hint); };
+  const field = (label, input) => `<label class="fpo-f"><span>${esc(label)}</span>${input}</label>`;
+  const text = (key, v, extra = "") => `<input type="text" data-k="fpo-text" data-opt="${key}" autocomplete="off" value="${esc(v)}" ${extra}>`;
+  const checks = (card, key, domain, list, filter) => `<div class="calpick">${card._entityChecks(domain, list, filter, `data-k="fpo-check" data-opt="${key}"`) || `<p class="sethint">${esc(T(card).noEnt)}</p>`}</div>`;
+  const byName = (card, key, domain, title, hint, extraKey = key) => {
+    const st = card._hass.states;
+    const names = [...new Set(Object.keys(st).filter((id) => id.startsWith(domain + ".")).map((id) => st[id].attributes.friendly_name || id))].sort();
+    return box(card, [extraKey], title, `${text(key, card._config[key] || "", `list="fpo-dl-${key}" aria-label="${esc(title)}"`)}<datalist id="fpo-dl-${key}">${names.map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>`, hint);
+  };
+  const select = (card, key, domain, title, none, filter, first = "") => {
+    const cur = JSON.parse(norm(card, key, card._config[key]));
+    return box(card, [key], title, `<select data-k="fpo-select" data-opt="${key}" aria-label="${esc(title)}">${first}${card._entityOptions(domain, cur || "", none, filter)}</select>`);
+  };
+  const dmy = (s) => (isDate(s) ? `${+s.slice(8)}.${+s.slice(5, 7)}.${s.slice(0, 4)}` : String(s ?? ""));
+  const rows = (card, key, title) => {
+    const t = T(card), list = Array.isArray(card._config[key]) ? card._config[key] : [];
+    const when = (f) => (key === "schulferien" ? `${dmy(f?.von)} – ${dmy(f?.bis)}` : dmy(f?.datum));
+    return box(card, [key], title, `${list.length ? `<div class="setchips">${list.map((f, i) => `<span class="setchip"><button class="fpo-edit" data-k="fpo-row" data-opt="${key}" data-i="${i}">${esc(f?.name || (key === "schulferien" ? t.ferien : t.feiertag))} <small>${esc(when(f))}</small></button><button data-k="fpo-rowdel" data-opt="${key}" data-i="${i}" aria-label="${esc(t.del)}">✕</button></span>`).join("")}</div>` : `<span class="sethint">${esc(t.empty)}</span>`}
+      <button class="btn ghost" data-k="fpo-row" data-opt="${key}" data-i="-1">${esc(t.add)}</button>`);
+  };
+
+  const STYLE = `<style>
+  .setview .calpick { max-height:none; width:100%; grid-template-columns:repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+  .setview .calpick label { background:var(--soft); }
+  .setview .calpick input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); }
+  .setview .setcard[data-opt] input[type=text], .setview .setcard[data-opt] select { box-sizing:border-box; width:100%; max-width:460px; min-height:44px; font:inherit; font-size:16px; padding:9px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); }
+  .setview .setcard[data-opt] input[type=color] { width:64px; height:44px; padding:4px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); }
+  .fpo-f { display:flex; flex-direction:column; gap:6px; width:100%; font-size:14px; font-weight:600; color:var(--ink2); }
+  .setview .setchip .fpo-edit { display:inline-flex; gap:6px; width:auto; height:auto; min-height:28px; background:none; color:var(--ink); font-size:14px; }
+  .fpo-err { margin:0; color:#b0413e; font-weight:600; font-size:15px; }
+  .dark .fpo-err { color:#ff9c96; }
+  </style>`;
+  const page = (card, inner) => `${STYLE}<p class="sethint">${esc(T(card).all)}</p>${card._fpoErr ? `<p class="fpo-err" role="alert">${esc(card._fpoErr)}</p>` : ""}${inner}`;
+
+  // ---------- Reiter ----------
+  const tabKarte = (card) => {
+    const t = T(card), c = card._config;
+    return page(card, [
+      box(card, ["sprache"], t.sprache, seg("sprache", String(c.sprache || "auto").toLowerCase(), [["auto", t.ha], ["de", "Deutsch"], ["en", "English"]])),
+      box(card, ["dunkel"], t.dunkel, seg("dunkel", String(c.dunkel || "auto").toLowerCase(), [["auto", t.ha], ["sonne", t.sonne], ["hell", t.hell], ["dunkel", t.dark]]), t.dunkelHint),
+      onOff(card, "kompakt", t.kompakt),
+      onOff(card, "kinderansicht", t.kinderansicht, t.kinderHint),
+      onOff(card, "personen_hinzufuegen", t.personen),
+      box(card, ["zuhause_link", "zuhause_name"], t.zuhause, field(t.link, text("zuhause_link", c.zuhause_link || "")) + field(t.label, text("zuhause_name", c.zuhause_name || "", 'maxlength="30"'))),
+    ].join(""));
+  };
+  const familie = (card) => { const f = card._config.familie || {}; return { name: f.name || "Familie", farbe: HEX.test(f.farbe || "") ? f.farbe : "#1971c2", kalender: Array.isArray(f.kalender) ? f.kalender.map(String) : [] }; };
+  const tabDaten = (card) => {
+    const t = T(card), c = card._config, f = familie(card), h = card._hass;
+    const c0 = c.aussentemperatur;
+    const aussen = `<option value="" ${!c0 && c0 !== false ? "selected" : ""}>${esc(t.auto)}</option><option value="false" ${c0 === false ? "selected" : ""}>${esc(t.aussenOff)}</option>`;
+    const istBring = (s) => (h.entities?.[s.entity_id]?.platform === "bring");
+    const alleTodos = Object.keys(h.states).filter((id) => id.startsWith("todo."));
+    const intern = new Set([card._bildListe(), card._findByName("todo", c.countdowns), ...c.personen.map((p) => card._findByName("todo", p.aufgaben ?? p.aemtli))]);
+    return page(card, [
+      box(card, ["familie"], t.familie, field(t.name, text("familie.name", f.name, 'maxlength="30"')) + field(t.farbe, `<input type="color" data-k="fpo-text" data-opt="familie.farbe" value="${esc(f.farbe)}">`) + checks(card, "familie.kalender", "calendar", f.kalender)),
+      box(card, ["geburtstage"], t.geburtstage, checks(card, "geburtstage", "calendar", c.geburtstage)),
+      byName(card, "essensplan", "calendar", t.essensplan, t.listHint),
+      byName(card, "countdowns", "todo", t.countdowns, t.listHint),
+      box(card, ["bring"], t.bring, alleTodos.length ? checks(card, "bring", "todo", c.bring, (s) => istBring(s) || !intern.has(s.entity_id)) : `<p class="sethint">${esc(t.noEnt)}</p>`, t.bringHint),
+      select(card, "wetter", "weather", t.wetter, t.none),
+      select(card, "aussentemperatur", "sensor", t.aussen, null, (s) => s.attributes.device_class === "temperature", aussen),
+      select(card, "abfall", "sensor", t.abfall, t.none, (s) => Array.isArray(s.attributes.termine)),
+      select(card, "notiz", "input_text", t.notiz, t.none),
+      byName(card, "bilderliste", "todo", t.bilderliste, t.bilderHint),
+      localListe() ? `<button class="btn ghost setadd" data-k="fpo-listreset">${esc(t.bilderliste)}: ${esc(t.reset)}</button>` : "",
+    ].join(""));
+  };
+  const tabFerien = (card) => {
+    const t = T(card), c = card._config, on = new Set(JSON.parse(norm(card, "feiertage", c.feiertage)));
+    return page(card, [
+      rows(card, "schulferien", t.schulferien),
+      box(card, ["schulferien_kalender"], t.schulferienKal, checks(card, "schulferien_kalender", "calendar", c.schulferien_kalender)),
+      box(card, ["feiertage"], t.feiertage, `<div class="calpick">${Card.feiertage.map(([k, n]) => `<label><input type="checkbox" data-k="fpo-check" data-opt="feiertage" value="${k}" ${on.has(k) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("")}</div>`),
+      rows(card, "eigene_feiertage", t.eigene),
+    ].join(""));
+  };
+  P.patch("_extraSettingsTabs", (orig) => function () {
+    const t = T(this);
+    return [...orig.call(this),
+      { id: "fpo-karte", icon: "🧩", name: esc(t.tabKarte), body: () => tabKarte(this) },
+      { id: "fpo-daten", icon: "📅", name: esc(t.tabDaten), body: () => tabDaten(this) },
+      { id: "fpo-ferien", icon: "🏖️", name: esc(t.tabFerien), body: () => tabFerien(this) }];
+  });
+
+  // ---------- «bilderliste» pro Gerät ----------
+  const LS = "fp-bilderliste";
+  const localListe = () => { try { return localStorage.getItem(LS) || ""; } catch { return ""; } };
+  const setListe = (card, v) => {
+    try { if (v && v !== card._cfgBase.bilderliste) localStorage.setItem(LS, v); else localStorage.removeItem(LS); } catch { /* ohne Speicher nicht änderbar */ }
+    card._fpoErr = "";
+    card._applyConfig();
+    card._syncPersons();
+    card._loadTodos();
+    card._renderKid();
+    card._render();
+  };
+
+  // ---------- Dialog für Ferien und eigene Feiertage ----------
+  const openRow = (card, key, i) => {
+    const t = T(card), ferien = key === "schulferien";
+    const list = (Array.isArray(card._config[key]) ? card._config[key] : []).slice();
+    const cur = i >= 0 ? list[i] || {} : {};
+    const $ = (id) => card.shadowRoot.querySelector(`#modal #${id}`);
+    card._mh = {
+      "fpo-save": () => {
+        const a = $("fpo-a").value, b = ferien ? $("fpo-b").value : a, name = $("fpo-n").value.trim() || (ferien ? t.ferien : t.feiertag);
+        const err = !isDate(a) || !isDate(b) ? t.dateErr : b < a ? t.orderErr : "";
+        if (err) { card.shadowRoot.querySelector("#modal .flash").textContent = err; return; }
+        const entry = ferien ? { von: a, bis: b, name } : { datum: a, name };
+        if (i >= 0) list[i] = entry; else list.push(entry);
+        const at = ferien ? "von" : "datum";
+        list.sort((x, y) => String(x?.[at]).localeCompare(String(y?.[at])));
+        card._modal("");
+        set(card, { [key]: list });
+      },
+    };
+    const date = (id, label, v) => `<label class="kw">${esc(label)}<input id="${id}" type="date" value="${esc(isDate(v) ? v : "")}"></label>`;
+    card._modal(`<div class="dlg-h"><h2>${esc(i >= 0 ? t.edit : t.create)}</h2></div>
+      <div class="dlg-b"><label class="kw">${esc(t.name)}<input id="fpo-n" type="text" maxlength="60" autofocus value="${esc(cur.name || "")}"></label>
+        ${ferien ? date("fpo-a", t.from, cur.von) + date("fpo-b", t.to, cur.bis) : date("fpo-a", t.date, cur.datum)}<div class="flash"></div></div>
+      <div class="dlg-f"><span class="sp"></span><button class="btn ghost" data-m="close">${esc(t.cancel)}</button><button class="btn" data-m="fpo-save">${esc(t.save)}</button></div>`);
+  };
+
+  // ---------- Ereignisse ----------
+  P.patch("_settingsClick", (orig) => async function (el) {
+    const k = el.dataset.k || "";
+    if (!k.startsWith("fpo-")) { if (k === "s-tab") this._fpoErr = ""; return orig.call(this, el); }
+    const key = el.dataset.opt;
+    if (k === "fpo-seg") { const v = el.dataset.v; return set(this, { [key]: v === "true" ? true : v === "false" ? false : v }); }
+    if (k === "fpo-reset") return change(this, Object.fromEntries(key.split(",").map((x) => [x, undefined])));
+    if (k === "fpo-listreset") return setListe(this, "");
+    if (k === "fpo-row") return openRow(this, key, +el.dataset.i);
+    if (k === "fpo-rowdel") return set(this, { [key]: this._config[key].filter((_, i) => i !== +el.dataset.i) });
+  });
+
+  P.patch("_settingsChange", (orig) => function (e) {
+    const el = e.target, k = el?.dataset?.k || "", key = el?.dataset?.opt;
+    if (this._kidOpen !== "__settings__" || !k.startsWith("fpo-")) return orig.call(this, e);
+    const t = T(this);
+    const fail = (msg) => { this._fpoErr = msg; this._renderKid(); };
+    if (k === "fpo-check") {
+      const list = [...this.shadowRoot.querySelectorAll('#kid input[data-k="fpo-check"]')].filter((i) => i.dataset.opt === key && i.checked).map((i) => i.value);
+      return key === "familie.kalender" ? set(this, { familie: { ...familie(this), kalender: list } }) : set(this, { [key]: list });
+    }
+    if (k === "fpo-select") return set(this, { [key]: key === "aussentemperatur" ? (el.value === "false" ? false : el.value || null) : el.value });
+    if (k !== "fpo-text") return;
+    const v = el.value.trim();
+    if (key === "bilderliste") return setListe(this, v);
+    if (key === "zuhause_link" && !isLink(v)) return fail(t.linkErr);
+    if (key === "familie.name") return v ? set(this, { familie: { ...familie(this), name: v } }) : fail(t.nameErr);
+    if (key === "familie.farbe") return set(this, { familie: { ...familie(this), farbe: v } });
+    return set(this, { [key]: v });
+  });
 })();
